@@ -1,0 +1,78 @@
+# ========================
+# CREDENCIALES Y SECRETOS
+# ========================
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+*.env
+
+# Documentos internos sensibles
+docs/internal/
+dato_cifrado.txt
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# ========================
+# PYTHON
+# ========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+
+# Entorno virtual
+venv/
+env/
+.venv/
+.env/
+ENV/
+
+# Bases de datos SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+uvicorn.log
+
+# Distribución / empaquetado
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ========================
+# NODE / FRONTEND
+# ========================
+node_modules/
+dist/
+.next/
+out/
+
+# Build outputs Vite
+frontend/dist/
+
+# ========================
+# SISTEMA OPERATIVO
+# ========================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ========================
+# IDEs
+# ========================
+.vscode/
+.idea/
+*.swp
+*.swo
