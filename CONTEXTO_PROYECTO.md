@@ -87,32 +87,31 @@ Free Tier (3 tipos), RAM, Service Catalog, STS, Control Tower (también D4)
 
 ---
 
-## Estado actual del trabajo — Servicios pendientes (15 restantes)
+## Estado actual del trabajo — TODOS LOS SERVICIOS COMPLETADOS ✅
 
-Estamos cubriendo los últimos servicios uno por uno, con teoría + lab en Floci.
-**Se empezó por los más difíciles.** El orden sugerido para continuar:
+**Completado el 2026-05-14.** Los 17 servicios fueron cubiertos con teoría + labs + flashcards + preguntas simulacro.
 
-| # | Servicio | Dificultad | Soporte Floci |
-|---|----------|-----------|--------------|
-| ~~1~~ | ~~AWS Control Tower~~ | ~~Alta~~ | ~~Simulado~~|
-| ~~2~~ | ~~AWS Security Hub~~ | ~~Alta~~ | ~~Simulado~~|
-| 3 | Amazon OpenSearch | Media-Alta | Posible |
-| 4 | Amazon EMR | Media-Alta | Limitado |
-| 5 | AWS DMS | Media | Limitado |
-| 6 | Amazon MQ | Media | Posible |
-| 7 | AWS IoT Core | Media | Posible |
-| 8 | Amazon SES | Media | Sí |
-| 9 | ACM | Media | Sí |
-| 10 | AWS Global Accelerator | Media | Limitado |
-| 11 | AWS Migration Hub | Baja | No |
-| 12 | AWS Artifact | Baja | No |
-| 13 | Amazon Lightsail | Baja | No |
-| 14 | AWS Outposts | Baja | No |
-| 15 | Amazon Connect | Baja | No |
-| 16 | Amazon WorkSpaces | Baja | No |
-| 17 | AWS Wavelength / Local Zones | Baja | No |
+| # | Servicio | Estado |
+|---|----------|--------|
+| ~~1~~ | ~~AWS Control Tower~~ | ~~✅ Completado~~ |
+| ~~2~~ | ~~AWS Security Hub~~ | ~~✅ Completado~~ |
+| ~~3~~ | ~~Amazon OpenSearch~~ | ~~✅ Completado~~ |
+| ~~4~~ | ~~Amazon EMR~~ | ~~✅ Completado~~ |
+| ~~5~~ | ~~AWS DMS~~ | ~~✅ Completado~~ |
+| ~~6~~ | ~~Amazon MQ~~ | ~~✅ Completado~~ |
+| ~~7~~ | ~~AWS IoT Core~~ | ~~✅ Completado~~ |
+| ~~8~~ | ~~Amazon SES~~ | ~~✅ Completado~~ |
+| ~~9~~ | ~~ACM~~ | ~~✅ Completado~~ |
+| ~~10~~ | ~~AWS Global Accelerator~~ | ~~✅ Completado~~ |
+| ~~11~~ | ~~AWS Migration Hub~~ | ~~✅ Completado~~ |
+| ~~12~~ | ~~AWS Artifact~~ | ~~✅ Completado~~ |
+| ~~13~~ | ~~Amazon Lightsail~~ | ~~✅ Completado~~ |
+| ~~14~~ | ~~AWS Outposts~~ | ~~✅ Completado~~ |
+| ~~15~~ | ~~Amazon Connect~~ | ~~✅ Completado~~ |
+| ~~16~~ | ~~Amazon WorkSpaces~~ | ~~✅ Completado~~ |
+| ~~17~~ | ~~AWS Wavelength / Local Zones~~ | ~~✅ Completado~~ |
 
-**Próximo a cubrir:** Amazon OpenSearch (o el que Claude recomiende)
+**Siguiente fase: construir App Flask** (ver sección "Plan a futuro")
 
 ---
 
@@ -230,8 +229,13 @@ aws --endpoint-url=http://localhost:4566 s3 ls
 
 1. Abrir Docker Desktop y asegurarse que Floci esté corriendo
 2. Verificar: `docker ps --filter "name=floci"` → debe decir "healthy"
-3. Abrir `aws-ccp-study.html` en el navegador para estudiar flashcards/simulacro
-4. Decirle a Claude: **"Continuemos con los servicios pendientes, siguiente es OpenSearch"**
+3. Abrir `aws-ccp-study.html` en el navegador para repasar flashcards/simulacro
+4. Decirle a Claude: **"Todos los servicios están cubiertos. ¿Empezamos la app Flask?"**
+
+**Estado de la app:**
+- 112 flashcards (ids 1–112) cubriendo D1, D2, D3, D4
+- 160 preguntas simulacro (ids 1–160) con explicaciones
+- 9 secciones de repaso rápido actualizadas con todos los servicios
 
 ---
 

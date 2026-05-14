@@ -191,6 +191,129 @@ a:'5 categorías: Optimización de costos, Rendimiento, Seguridad, Tolerancia a 
 a:'RAM = comparte recursos AWS propios con otras cuentas (sin necesidad de copiar)\nService Catalog = portal self-service para que usuarios lancen productos preaprobados por admins'},
 {id:72,d:'D4',q:'¿AWS STS (Security Token Service) y Cognito?',
 a:'STS = credenciales temporales con privilegios limitados. Para federación de identidades, roles cross-account, roles para EC2/Lambda.\nCognito = autenticación para usuarios FINALES de tus apps web/móviles. Login con Google/Facebook (federación).'},
+// ── OpenSearch ──
+{id:78,d:'D3',q:'¿Qué es Amazon OpenSearch Service y cuáles son sus casos de uso?',
+a:'Servicio gestionado de búsqueda y análisis. Sucesor de Amazon Elasticsearch Service (AWS hizo fork en 2021).\n\nCasos de uso:\n• Análisis de logs en tiempo real (app logs, CloudTrail, VPC Flow)\n• Búsqueda full-text (buscadores de productos)\n• Monitoreo de aplicaciones\n• Análisis de clickstream\n\nOpenSearch Dashboards = visualización (equivalente a Kibana)\nDominio = tu cluster OpenSearch'},
+{id:79,d:'D3',q:'OpenSearch vs Athena vs CloudWatch vs Kendra — ¿cuándo usar cada uno?',
+a:'OpenSearch = búsqueda full-text, análisis de logs en tiempo real\nAthena = consultas SQL serverless sobre datos en S3 ($5/TB), sin carga previa\nCloudWatch = métricas y alarmas de infraestructura AWS\nKendra = búsqueda inteligente en documentos empresariales con IA\n\nREGLA: "buscar en logs" → OpenSearch. "SQL sobre S3" → Athena. "métricas/alarmas" → CloudWatch. "documentos empresariales" → Kendra'},
+{id:80,d:'D3',q:'¿Cómo se ingesta data en Amazon OpenSearch desde otras fuentes AWS?',
+a:'Fuentes típicas → OpenSearch:\n• Kinesis Data Firehose → OpenSearch (streaming en tiempo real)\n• CloudWatch Logs → OpenSearch (via suscripción)\n• Lambda → OpenSearch (procesa y carga datos)\n• S3 → OpenSearch (datos históricos)\n\nEjemplo arquitectura: App → Kinesis → Firehose → OpenSearch → Dashboards'},
+// ── EMR ──
+{id:81,d:'D3',q:'¿Qué es Amazon EMR y para qué se usa?',
+a:'Elastic MapReduce — clúster gestionado para Big Data.\nFrameworks: Hadoop, Spark, Hive, Presto, Flink.\n\nCasos de uso:\n• ETL a escala (transformar TBs/PBs)\n• Análisis de logs masivos\n• Machine Learning con Spark MLlib\n• Análisis genómico / financiero\n\nAWS gestiona el aprovisionamiento del clúster. Tú pones el código y los datos.'},
+{id:82,d:'D3',q:'¿Tipos de nodos en EMR y almacenamiento?',
+a:'NODOS:\n• Primary (Master) = coordina el clúster → On-Demand/Reserved\n• Core nodes = ejecutan tareas + almacenan en HDFS → estables\n• Task nodes = solo ejecutan tareas, sin storage → perfectos para Spot\n\nALMACENAMIENTO:\n• HDFS = dentro del clúster, ephemeral (desaparece al terminar)\n• EMRFS (S3) = persistente, sobrevive si el clúster se termina → recomendado'},
+{id:83,d:'D3',q:'EMR vs Glue vs Athena vs Redshift — ¿cuándo usar cada uno?',
+a:'EMR = "Big Data", "Hadoop", "Spark", "MapReduce" → clúster que tú controlas\nGlue = ETL serverless, sin gestionar servidores → "preparar datos para analítica"\nAthena = SQL serverless sobre S3, pago por consulta → "consultar datos en S3"\nRedshift = Data Warehouse OLAP para BI → "analítica de negocio a gran escala"\n\nREGLA: Si mencionan Hadoop/Spark → EMR. Si dicen "serverless ETL" → Glue.'},
+// ── DMS ──
+{id:84,d:'D3',q:'¿Qué es AWS DMS y cuáles son sus dos tipos de migración?',
+a:'Database Migration Service — migra bases de datos a AWS con mínimo downtime. La BD origen sigue operativa durante la migración.\n\nTIPOS:\n• Homogénea = mismo motor (MySQL→MySQL, Oracle→Oracle) → solo DMS\n• Heterogénea = diferente motor (Oracle→Aurora, SQL Server→PostgreSQL) → SCT primero, luego DMS\n\nReplication Instance = EC2 gestionada por DMS que conecta origen y destino'},
+{id:85,d:'D3',q:'¿Qué es AWS SCT y cuándo se usa?',
+a:'Schema Conversion Tool — convierte el esquema de la BD (tablas, vistas, stored procedures) entre motores distintos.\n\nSe usa ANTES de DMS en migraciones HETEROGÉNEAS.\nEs una aplicación de escritorio, no un servicio web.\n\nEjemplos que requieren SCT:\n• Oracle → Aurora PostgreSQL\n• SQL Server → MySQL\n• IBM DB2 → Amazon Aurora'},
+{id:86,d:'D3',q:'¿Modos de replicación en AWS DMS?',
+a:'• Full Load = migra todos los datos existentes de una vez (downtime necesario al cortar)\n• Full Load + CDC = migra datos existentes Y replica cambios continuos → MÍNIMO DOWNTIME\n• CDC solo = solo replica cambios en curso (base ya migrada previamente)\n\nCDC = Change Data Capture: captura INSERT/UPDATE/DELETE en tiempo real del origen\n\nPara mínimo downtime: Full Load + CDC es la opción estándar'},
+// ── Amazon MQ ──
+{id:87,d:'D3',q:'¿Qué es Amazon MQ y por qué existe si ya hay SQS y SNS?',
+a:'Message broker gestionado para Apache ActiveMQ y RabbitMQ.\n\nExiste para migrar apps on-premises que ya usan brokers tradicionales SIN reescribir el código. Habla protocolos estándar del sector:\nJMS · AMQP · MQTT · OpenWire · STOMP\n\nSQS y SNS solo hablan AWS SDK/API — no soportan JMS ni AMQP.\n\nBrokers: ActiveMQ (almacena en EFS) y RabbitMQ (almacena en EBS)'},
+{id:88,d:'D3',q:'Amazon MQ vs SQS vs SNS — ¿cuándo usar cada uno?',
+a:'Amazon MQ = migración desde on-prem con ActiveMQ/RabbitMQ, protocolo JMS/AMQP/MQTT, no puedes modificar el código\nSQS = app nueva cloud-native, colas, escala ilimitada serverless\nSNS = pub/sub, fan-out a múltiples suscriptores, notificaciones\n\nREGLA EXAMEN:\n• "ActiveMQ / RabbitMQ / JMS / AMQP" → Amazon MQ\n• "nueva app en la nube" → SQS o SNS\n• "no puede modificar código" → Amazon MQ'},
+// ── IoT Core ──
+{id:89,d:'D3',q:'¿Qué es AWS IoT Core y cuáles son sus componentes clave?',
+a:'Servicio gestionado que conecta dispositivos IoT a la nube de forma segura. Soporta miles de millones de devices y billones de mensajes.\n\nComponentes:\n• Message Broker = recibe/envía mensajes usando protocolo MQTT\n• Rules Engine = enruta mensajes de dispositivos a otros servicios AWS (Lambda, DynamoDB, S3, Kinesis) con reglas SQL\n• Device Shadow = copia virtual del estado del dispositivo — mantiene el último estado aunque el device esté OFFLINE\n• Thing = representación del dispositivo en el Registry'},
+{id:90,d:'D3',q:'¿Qué es el Device Shadow en IoT Core y para qué sirve?',
+a:'Copia virtual (JSON) del estado de un dispositivo en la nube. Tiene dos secciones:\n• desired = estado que quieres que tenga el dispositivo\n• reported = último estado que reportó el dispositivo\n\nUtilidad clave: si el dispositivo está OFFLINE, el Device Shadow guarda los comandos pendientes. Cuando vuelve a conectarse, IoT Core sincroniza el estado.\n\nEjemplo: bajas el termostato desde la app mientras el device está apagado → el cambio se aplica cuando enciende'},
+{id:91,d:'D3',q:'¿Qué protocolo usa AWS IoT Core y por qué es el adecuado para dispositivos IoT?',
+a:'Protocolo principal: MQTT (Message Queuing Telemetry Transport)\n\nPor qué MQTT para IoT:\n• Ligero = consume muy poco CPU y memoria\n• Pub/Subscribe = un sensor publica, múltiples servicios suscriben\n• Diseñado para redes con alta latencia o bajo ancho de banda\n• Ideal para dispositivos con batería limitada\n\nIoT Core también soporta HTTP y WebSocket, pero MQTT es el protocolo nativo del sector IoT'},
+// ── Amazon SES ──
+{id:92,d:'D3',q:'¿Qué es Amazon SES y cuáles son sus dos grandes casos de uso?',
+a:'Simple Email Service — servicio de envío de email a escala con alta entregabilidad.\n\nCasos de uso:\n• Transaccional = confirmación de pedido, reseteo de contraseña, factura, alerta (uno a uno, disparado por evento)\n• Marketing / Bulk = newsletter, campaña, promoción (masivo, a listas de suscriptores)\n\nTambién puede RECIBIR emails y enrutarlos a S3, Lambda o SNS.\nNuevas cuentas inician en sandbox — solo envía a emails verificados.'},
+{id:93,d:'D3',q:'Amazon SES vs Amazon SNS para envío de emails — ¿cuál usar cuándo?',
+a:'Amazon SES:\n• Emails ricos (HTML, plantillas, adjuntos)\n• Alta escala (millones/día)\n• Tracking: bounces, quejas, aperturas, clics\n• Para: confirmaciones, newsletters, campañas\n\nAmazon SNS (endpoint email):\n• Solo texto plano\n• Para notificaciones simples como parte de pub/sub\n• No diseñado para bulk emailing\n\nREGLA: "enviar email desde app", "transaccional", "marketing" → SES. "notificar suscriptores" → SNS.'},
+// ── ACM ──
+{id:94,d:'D3',q:'¿Qué es AWS Certificate Manager (ACM) y qué ventaja clave ofrece?',
+a:'Servicio que aprovisiona y gestiona certificados SSL/TLS para HTTPS.\n\nVentaja clave: los certificados PÚBLICOS son GRATUITOS y se renuevan AUTOMÁTICAMENTE (con validación DNS).\n\nDónde se usan:\n✅ ALB, CloudFront, API Gateway, Elastic Beanstalk\n❌ NO directamente en EC2 (no se puede exportar el cert público)\n\nDos tipos:\n• Público = gratis, para sitios web públicos\n• Privado (ACM Private CA) = de pago, para recursos internos'},
+{id:95,d:'D3',q:'¿Métodos de validación de dominio en ACM y diferencia clave?',
+a:'DNS (recomendado):\n• Añades un CNAME en tu DNS\n• ACM renueva AUTOMÁTICAMENTE antes de expirar\n• Ideal si controlas el DNS del dominio\n\nEmail:\n• Amazon envía email al propietario del dominio\n• Renovación MANUAL — debes hacer clic en el link\n• Riesgo: el cert expira si no ves el email a tiempo\n\nREGLA: siempre usa DNS validation para renovación automática'},
+{id:96,d:'D3',q:'¿Qué restricción especial existe con ACM y CloudFront?',
+a:'Para usar un certificado ACM con una distribución CloudFront, el certificado DEBE estar creado en la región us-east-1 (N. Virginia).\n\nPor qué: CloudFront es un servicio global y lee los certificados desde us-east-1, independientemente de dónde estén tus orígenes.\n\nError común en el examen: crear el cert en otra región y asignarlo a CloudFront → no funciona'},
+// ── Global Accelerator ──
+{id:97,d:'D3',q:'¿Qué es AWS Global Accelerator y cómo mejora el rendimiento?',
+a:'Servicio de red que enruta tráfico de usuarios a través de la RED PRIVADA de AWS en lugar del internet público.\n\nFlujo: Usuario → Edge Location más cercano (internet público) → Red privada AWS → Tu app\n\nCaracterísticas:\n• 2 IPs Anycast estáticas = puntos de entrada fijos globales\n• Failover automático < 1 minuto si un endpoint falla\n• Traffic dials = controla % de tráfico por endpoint group\n• Endpoints: ALB, NLB, EC2, Elastic IP'},
+{id:98,d:'D3',q:'Global Accelerator vs CloudFront — diferencia clave para el examen',
+a:'Global Accelerator:\n• NO cachea — solo enruta por red privada AWS\n• Protocolos TCP y UDP\n• Para: gaming, VoIP, APIs dinámicas, IoT global\n• IPs estáticas Anycast\n\nCloudFront:\n• SÍ cachea contenido en Edge Locations\n• Solo HTTP/HTTPS\n• Para: imágenes, videos, HTML, CSS estáticos\n• Nombre de dominio DNS\n\nREGLA: "caché / contenido estático" → CloudFront. "baja latencia global / gaming / UDP / sin caché" → Global Accelerator'},
+// ── Migration Hub ──
+{id:99,d:'D3',q:'¿Qué es AWS Migration Hub y qué NO hace?',
+a:'Panel centralizado para descubrir, planificar y hacer seguimiento de migraciones a AWS.\n\nLO QUE HACE:\n• Inventario de servidores on-prem (via Application Discovery Service)\n• Agrupa servidores por aplicación\n• Panel único con el estado de cada migración\n• Consolida datos de MGN, DMS y herramientas de partners\n\nLO QUE NO HACE:\n• NO mueve datos ni servidores — solo hace tracking\n\nFlujo: Discovery Service → Migration Hub (planifica) → MGN/DMS (ejecutan) → Migration Hub (seguimiento)'},
+{id:100,d:'D3',q:'Migration Hub vs MGN vs DMS vs Migration Evaluator — ¿cuál hace qué?',
+a:'Migration Hub = tracking centralizado del ESTADO de las migraciones\nApplication Migration Service (MGN) = mueve SERVIDORES físicos/virtuales a AWS (lift & shift)\nDMS = migra BASES DE DATOS a AWS\nMigration Evaluator = analiza el entorno actual para crear el caso de negocio de migración\nApplication Discovery Service = descubre e inventaria servidores on-prem\n\nREGLA: "ver estado de migraciones" → Migration Hub. "mover servidores" → MGN. "mover BD" → DMS.'},
+// ── AWS Artifact ──
+{id:101,d:'D2',q:'¿Qué es AWS Artifact y qué dos secciones tiene?',
+a:'Portal de autoservicio para acceder bajo demanda a documentación de cumplimiento de AWS.\nNO es un servicio de seguridad activo — solo descarga documentos.\n\nArtifact REPORTS = reportes de auditores terceros sobre AWS:\n• SOC 1, SOC 2, SOC 3\n• PCI DSS (pagos con tarjeta)\n• ISO 27001, 27017, 27018\n• HIPAA, FedRAMP\n\nArtifact AGREEMENTS = acuerdos legales con AWS:\n• BAA (Business Associate Addendum) para HIPAA\n• NDA (Non-Disclosure Agreement)'},
+{id:102,d:'D2',q:'AWS Artifact vs Security Hub vs Config vs GuardDuty — la trampa del examen',
+a:'Artifact = DESCARGA documentos de compliance (SOC, PCI, ISO). Es un portal, no monitorea nada.\nSecurity Hub = panel activo de hallazgos de seguridad + cumplimiento CIS Benchmark\nConfig = rastrea cambios de configuración de recursos en tiempo real\nGuardDuty = detecta amenazas activas con ML\n\nTRAMPA EXAMEN: "cumplimiento normativo" puede ser Artifact (si piden documentos) o Security Hub (si piden verificación activa de estándares CIS/PCI)\n\nClave: "descargar reportes / demostrar a auditor" → Artifact. "monitorear activamente" → Security Hub'},
+// ── Amazon Lightsail ──
+{id:103,d:'D3',q:'¿Qué es Amazon Lightsail y para quién está diseñado?',
+a:'VPS (Servidor Privado Virtual) con precio fijo mensual que incluye todo en un paquete:\n• Instancia virtual + SSD + transferencia de datos + IP estática + DNS\n\nPara quién: usuarios sin experiencia en cloud, pequeñas empresas, apps simples.\n\nBlueprintspreconfigurados: WordPress, LAMP, Node.js, Django, Drupal, Joomla\n\nPrecio desde ~$3.50/mes. Sin sorpresas en la factura.\nUsa EC2 internamente pero oculta toda la complejidad.'},
+{id:104,d:'D3',q:'Amazon Lightsail vs Amazon EC2 — ¿cuándo usar cada uno?',
+a:'Lightsail:\n• Precio fijo predecible\n• Configuración mínima, todo incluido\n• WordPress, blogs, sitios simples\n• Sin auto scaling, control limitado\n• Para principiantes o migraciones desde hosting tradicional\n\nEC2:\n• Precio variable según uso\n• Control total (tipo, VPC, SG, AMI, auto scaling)\n• Apps complejas, alta escala, microservicios\n• Para usuarios avanzados\n\nREGLA: "simple / precio fijo / WordPress / principiante" → Lightsail. "escala / control granular" → EC2'},
+// ── AWS Outposts ──
+{id:105,d:'D1',q:'¿Qué es AWS Outposts y cuáles son sus casos de uso principales?',
+a:'Racks físicos de hardware AWS instalados en TU propio datacenter o instalación on-premises. AWS entrega, instala y gestiona el hardware. Tú ejecutas servicios AWS localmente.\n\nFormatos: Outposts Rack (42U) y Outposts Server (1U/2U)\n\nCasos de uso:\n• Residencia de datos = ley exige que los datos no salgan del país\n• Latencia ultra-baja (<1ms) a sistemas locales\n• Procesamiento local de datos\n• Modelo híbrido con las mismas APIs que AWS en la nube'},
+{id:106,d:'D1',q:'Outposts vs Local Zones vs Wavelength vs Snow — diferencias clave',
+a:'Outposts = hardware AWS en TU datacenter. Permanente. Para residencia de datos y latencia on-prem.\nLocal Zones = extensión de AWS cerca de ciudades grandes (instalación de AWS, no tuya). Para baja latencia a usuarios de esa ciudad.\nWavelength = AWS dentro de redes 5G de operadoras. Para apps móviles ultra-baja latencia.\nSnow Family = dispositivos temporales para migración offline de datos sin internet.\n\nREGLA: "mi datacenter / mis instalaciones" → Outposts. "ciudad cercana" → Local Zones. "5G" → Wavelength. "migrar datos sin red" → Snow.'},
+// ── Amazon Connect ──
+{id:107,d:'D3',q:'¿Qué es Amazon Connect y qué lo hace diferente de un call center tradicional?',
+a:'Centro de contacto (call center) en la nube. La misma tecnología que usa Amazon para su servicio al cliente.\n\nCaracterísticas:\n• Omnicanal: voz + chat en una plataforma\n• Contact Flows: flujos de llamada visuales sin código\n• IVR inteligente con Amazon Lex (bots que atienden llamadas)\n• Grabaciones en S3, métricas en CloudWatch\n• Contact Lens: análisis de sentimiento ML en llamadas\n\nPrecio: solo por minuto de uso, sin infraestructura física'},
+{id:108,d:'D3',q:'Amazon Connect vs Amazon Lex — ¿cuál es el rol de cada uno?',
+a:'Amazon Connect = la PLATAFORMA del call center. Gestiona la llamada completa: routing, agentes, grabación, métricas.\n\nAmazon Lex = el MOTOR del bot. Entiende lenguaje natural (NLU), detecta intenciones y entidades dentro de la llamada.\n\nJuntos: Connect recibe la llamada → Lex la entiende y responde → si no puede, transfiere a un agente humano en Connect.\n\nLex también funciona solo (sin Connect) en apps web, móviles o cualquier chatbot.'},
+// ── Amazon WorkSpaces ──
+{id:109,d:'D3',q:'¿Qué es Amazon WorkSpaces y cuál es su caso de uso principal?',
+a:'Desktop-as-a-Service (DaaS) — escritorios virtuales Windows o Linux completos en la nube.\n\nEl usuario accede desde cualquier dispositivo (PC, Mac, iPad, thin client) y tiene su escritorio completo con datos, apps y configuración persistentes.\n\nAWS gestiona toda la infraestructura — sin servidores VDI que administrar.\n\nCasos de uso: teletrabajo, contratistas, BYOD, datos sensibles que no pueden estar en el dispositivo local, reemplazar PCs físicos'},
+{id:110,d:'D3',q:'Amazon WorkSpaces vs Amazon AppStream 2.0 — diferencia clave',
+a:'WorkSpaces = escritorio COMPLETO y PERSISTENTE en la nube\n• Datos y apps se guardan entre sesiones\n• Para trabajadores remotos que necesitan su "PC en la nube"\n• Precio por usuario/mes\n\nAppStream 2.0 = solo APLICACIONES específicas, NO es escritorio completo\n• Sin persistencia — sesión temporal\n• Para distribuir una app a muchos usuarios sin instalarla\n• Acceso desde navegador web\n\nREGLA: "escritorio completo" → WorkSpaces. "solo una app específica" → AppStream 2.0'},
+// ── AWS Wavelength + Local Zones ──
+{id:111,d:'D1',q:'¿Qué es AWS Wavelength y cuál es su caso de uso principal?',
+a:'Lleva cómputo AWS (EC2, EBS) DENTRO de las redes 5G de operadores de telecomunicaciones. El tráfico no sale de la red 5G para llegar a AWS — latencia de un dígito de milisegundos.\n\nCasos de uso:\n• Vehículos conectados (V2V, navegación tiempo real)\n• AR/VR en dispositivos 5G\n• Gaming en la nube desde móvil\n• Inferencia ML en el edge\n\nClave: el cómputo está DENTRO de la red del operador, no en instalación AWS separada.\nPalabra clave examen: "5G" o "latencia mínima en móvil" → Wavelength'},
+{id:112,d:'D1',q:'¿Qué es AWS Local Zones y en qué se diferencia de Wavelength y Outposts?',
+a:'Extensión de una Región AWS colocada cerca de grandes ciudades. Instalación gestionada por AWS (no del cliente). Latencia <10ms a usuarios de esa ciudad.\n\nCOMPARATIVA "AWS cerca de ti":\n• Wavelength = DENTRO de red 5G del operador → apps 5G/móvil\n• Local Zones = cerca de ciudades (instalación AWS) → media, trading, gaming en ciudad\n• Outposts = TU datacenter (instalación cliente) → residencia de datos, on-prem\n• Edge Locations = caché CloudFront/Route53 global → distribución de contenido\n\nREGLA: "5G/móvil" → Wavelength. "ciudad específica/baja latencia local" → Local Zones. "mi DC" → Outposts'},
+// ── AWS Systems Manager (SSM) ──
+{id:113,d:'D3',q:'¿Qué es AWS Systems Manager (SSM) y cuáles son sus herramientas más importantes?',
+a:'Suite centralizada para gestionar infraestructura AWS y on-premises. No es un único servicio, es un conjunto de herramientas:\n\n• Parameter Store = almacena configuración y secretos en jerarquía (gratis para parámetros estándar)\n• Session Manager = acceso shell a EC2 SIN abrir puerto 22 ni SSH, desde la consola web\n• Patch Manager = parcheo automático de SO en EC2\n• Run Command = ejecuta scripts en múltiples instancias a la vez\n• Fleet Manager = inventario y gestión de servidores\n\nClave: gestión de EC2 y servidores on-prem sin necesidad de SSH ni agentes de terceros'},
+{id:114,d:'D2',q:'SSM Parameter Store vs AWS Secrets Manager — diferencia clave',
+a:'Parameter Store:\n• Almacena configuración (strings, listas, SecureString cifrada con KMS)\n• GRATUITO para parámetros estándar (hasta 10,000)\n• NO rota automáticamente\n• Para: config de apps, variables de entorno, parámetros no tan sensibles\n\nSecrets Manager:\n• Almacena secretos con ROTACIÓN AUTOMÁTICA (RDS, Redshift, etc.)\n• De pago (~$0.40/secreto/mes)\n• Para: contraseñas de BD, API keys que necesitan rotación\n\nREGLA: "rotar automáticamente / contraseña BD" → Secrets Manager. "config / string / más barato" → Parameter Store'},
+// ── AWS Step Functions ──
+{id:115,d:'D3',q:'¿Qué es AWS Step Functions y cuál es su propósito principal?',
+a:'Orquestador visual de workflows serverless. Coordina múltiples servicios AWS en una serie de pasos definidos como máquina de estados.\n\nCaracterísticas:\n• Visual = puedes ver el flujo del workflow en tiempo real\n• Reintentos automáticos ante fallos (retry logic)\n• Estados: Task, Choice (decisión), Parallel, Wait, Map (loop)\n• Integra con Lambda, ECS, DynamoDB, SNS, SQS, EMR, Glue\n\nCasos de uso:\n• Procesar pedidos e-commerce (validar → cobrar → enviar → notificar)\n• Pipelines de ML (preparar datos → entrenar → evaluar → desplegar)\n• Automatización multi-paso con aprobación humana'},
+{id:116,d:'D3',q:'Step Functions vs Lambda vs EventBridge — ¿cuándo usar cada uno?',
+a:'Lambda = una FUNCIÓN individual, evento → respuesta, máximo 15 minutos\nStep Functions = ORQUESTA múltiples Lambdas/servicios en pasos secuenciales o paralelos con retry y error handling\nEventBridge = enruta EVENTOS entre servicios (trigger, reaccionar a cambios), no es orquestador de pasos\n\nEjemplo práctico:\n• Lambda sola: procesar una imagen\n• Step Functions: redimensionar imagen → guardar en S3 → actualizar BD → notificar usuario (4 pasos coordinados)\n• EventBridge: cuando S3 recibe archivo → dispara Step Functions\n\nREGLA: "flujo de trabajo / pipeline / pasos secuenciales" → Step Functions'},
+// ── Amazon API Gateway ──
+{id:117,d:'D3',q:'¿Qué es Amazon API Gateway y por qué es central en arquitecturas serverless?',
+a:'Servicio completamente gestionado para crear, publicar y gestionar APIs REST, HTTP y WebSocket a cualquier escala.\n\nRol: "puerta de entrada" entre los clientes y el backend.\n\nFuncionalidades:\n• Autenticación: IAM, Cognito, Lambda Authorizer\n• Rate limiting (throttling) y cuotas por API key\n• Caché de respuestas\n• Gestión de versiones y entornos (dev/staging/prod)\n\nTRÍO SERVERLESS clásico en el examen:\nCliente → API Gateway → Lambda → DynamoDB\n\nREGLA: "crear API / exponer backend / REST API / serverless" → API Gateway'},
+{id:118,d:'D3',q:'Amazon API Gateway vs ALB — ¿cuándo usar cada uno?',
+a:'API Gateway:\n• Para APIs REST/HTTP/WebSocket\n• Integra nativamente con Lambda (serverless)\n• Autenticación avanzada, rate limiting, caché\n• Precio por llamada a la API\n• Para: microservicios, backends móviles, APIs públicas\n\nALB (Application Load Balancer):\n• Para tráfico HTTP/HTTPS a instancias EC2, contenedores ECS\n• Routing por path/host, balanceo de carga\n• Precio por hora + LCU usadas\n• Para: apps web tradicionales, microservicios en contenedores\n\nREGLA: "Lambda + API" → API Gateway. "EC2/contenedores + balanceo" → ALB'},
+// ── Amazon EKS + ECR ──
+{id:119,d:'D3',q:'¿Qué es Amazon EKS y en qué se diferencia de Amazon ECS?',
+a:'EKS (Elastic Kubernetes Service) = Kubernetes gestionado por AWS. AWS gestiona el plano de control (master nodes). Tú gestionas los worker nodes (EC2 o Fargate).\n\nECS (Elastic Container Service) = Orquestador propio de AWS para contenedores Docker.\n\nCOMPARATIVA:\n• ECS = propietario AWS, más simple, menos configuración\n• EKS = Kubernetes estándar open-source, más complejo, más control\n• Fargate = modo serverless disponible para AMBOS\n\nREGLA EXAMEN:\n• "Kubernetes" → EKS\n• "Contenedores Docker sin Kubernetes" → ECS\n• "Contenedores sin gestionar servidores" → Fargate (con ECS o EKS)'},
+{id:120,d:'D3',q:'¿Qué es Amazon ECR y cómo se integra con ECS y EKS?',
+a:'Elastic Container Registry = registro privado y gestionado de imágenes Docker en AWS.\n\nEquivalente a Docker Hub pero dentro de AWS:\n• Privado y seguro (cifrado con KMS, acceso via IAM)\n• Alta disponibilidad y redundancia\n• Escaneo de vulnerabilidades automático (integrado con Inspector)\n• Sin servidores que gestionar\n\nFlujo típico DevOps:\nCódigo → CodeBuild (construye imagen) → ECR (almacena imagen) → ECS/EKS (ejecuta contenedor)\n\nREGLA: "almacenar imagen Docker en AWS / repositorio de contenedores" → ECR'},
+// ── AWS Batch ──
+{id:121,d:'D3',q:'¿Qué es AWS Batch y cuándo usarlo?',
+a:'Servicio gestionado para ejecutar trabajos batch (por lotes) a cualquier escala. AWS provisiona automáticamente EC2 (On-Demand o Spot) para ejecutar los jobs y los elimina al terminar.\n\nConceptos:\n• Job = unidad de trabajo (script, comando, contenedor Docker)\n• Job Queue = cola donde esperan los jobs\n• Compute Environment = recursos EC2 que Batch aprovisiona\n\nCasos de uso:\n• Análisis genómico\n• Modelado de riesgo financiero\n• Renderizado de imágenes/video\n• Simulaciones científicas (weather modeling)\n\nREGLA: "batch / por lotes / cómputo a gran escala sin tiempo real / horas de procesamiento" → AWS Batch'},
+// ── AWS Health Dashboard ──
+{id:122,d:'D3',q:'¿Qué es AWS Health Dashboard y en qué se diferencia de CloudWatch?',
+a:'Muestra el estado de salud de los servicios AWS y el impacto en TUS recursos específicos.\n\nDos vistas:\n• Service Health = estado global de todos los servicios AWS en todas las regiones (antes llamado "Service Health Dashboard")\n• Account Health = impacto en TU cuenta específica (antes "Personal Health Dashboard")\n\nCaracterísticas:\n• Alertas proactivas cuando AWS tiene un evento que afecta TUS recursos\n• Integra con EventBridge para automatizar respuestas\n• Diferente de CloudWatch: CloudWatch = métricas de TUS apps; Health Dashboard = salud de los SERVICIOS AWS en sí\n\nREGLA: "AWS está teniendo problemas / estado de servicio AWS" → Health Dashboard'},
+// ── Amazon Pinpoint ──
+{id:123,d:'D3',q:'¿Qué es Amazon Pinpoint y en qué se diferencia de SES y SNS?',
+a:'Plataforma de engagement con clientes: envía mensajes personalizados y segmentados por múltiples canales.\n\nCanales: email, SMS, push notifications (móvil), voz, mensajería in-app\n\nCapacidades únicas:\n• Segmentación de audiencia (usuarios que no abrieron un email, usuarios activos)\n• Campañas programadas y journeys automatizados\n• Analytics detallada: aperturas, clics, bajas\n• A/B testing de mensajes\n\nVs SES: SES = email transaccional/bulk sin segmentación avanzada\nVs SNS: SNS = notificaciones técnicas punto a punto, no campañas de marketing\n\nREGLA: "email marketing / SMS campaña / engagement / segmentación de usuarios" → Pinpoint'},
+// ── IAM Identity Center ──
+{id:124,d:'D2',q:'¿Qué es AWS IAM Identity Center (antes AWS SSO) y para qué sirve?',
+a:'Servicio centralizado de Single Sign-On (SSO) para acceder a múltiples cuentas AWS y aplicaciones empresariales con una sola identidad.\n\nFuncionalidades:\n• Un solo login para todas las cuentas de AWS Organizations\n• Integra con Active Directory (on-prem o AWS Managed AD)\n• Acceso a apps de negocio: Salesforce, Office 365, GitHub\n• Portal de usuario donde ven todos sus accesos\n• AWS Control Tower usa IAM Identity Center automáticamente\n\nAntes se llamaba "AWS Single Sign-On (SSO)"\n\nREGLA: "SSO / un solo inicio de sesión para múltiples cuentas / federar usuarios corporativos con AD" → IAM Identity Center'},
+// ── AWS Firewall Manager ──
+{id:125,d:'D2',q:'¿Qué es AWS Firewall Manager y cuándo se usa?',
+a:'Servicio de gestión centralizada de políticas de seguridad a través de múltiples cuentas y recursos en AWS Organizations.\n\nGestiona de forma centralizada:\n• Reglas de AWS WAF (Web ACLs) en ALB, CloudFront, API Gateway\n• Políticas de Shield Advanced\n• Security Groups en EC2\n• AWS Network Firewall\n\nVentaja clave: aplica automáticamente las reglas a cuentas y recursos NUEVOS — no tienes que configurar manualmente cada cuenta.\n\nRequiere AWS Organizations.\n\nVs WAF solo: WAF = proteges UN recurso. Firewall Manager = WAF aplicado a TODA la organización automáticamente\n\nREGLA: "múltiples cuentas / organización / WAF centralizado" → Firewall Manager'},
+// ── Kinesis Data Firehose ──
+{id:126,d:'D3',q:'¿Qué es Amazon Kinesis Data Firehose y en qué se diferencia de Kinesis Data Streams?',
+a:'Servicio de entrega de datos en streaming COMPLETAMENTE gestionado hacia destinos AWS.\n\nDestinos disponibles: S3, Redshift, Amazon OpenSearch, Splunk, HTTP endpoints\n\nCaracterísticas:\n• Sin administración de infraestructura, sin consumidores que programar\n• Puede transformar datos en vuelo con Lambda\n• Comprime y cifra antes de entregar\n• Buffer configurable (tamaño o tiempo)\n\nVs Kinesis Data Streams:\n• Streams = tú programas los consumidores, retiene datos 1-7 días, tiempo real sub-segundo\n• Firehose = entrega automática a destinos, latencia ~60s mínimo, sin código de consumidor\n\nREGLA: "cargar datos en S3/Redshift/OpenSearch automáticamente desde stream" → Firehose'},
 ];
 
 // ─── QUIZ QUESTIONS ────────────────────────────────────────────────────────
@@ -514,6 +637,241 @@ c:1,exp:'Los Guardrails Preventivos se implementan usando Service Control Polici
 {id:101,d:'D2',q:'¿Cuáles son las tres cuentas AWS que Control Tower crea automáticamente al configurar una Landing Zone?',
 opts:['Management, Development, Production','Management, Log Archive, Audit','Root, Admin, Security','Master, Logging, Compliance'],
 c:1,exp:'Control Tower crea automáticamente: (1) Management Account = administra Control Tower; (2) Log Archive Account = centraliza todos los logs de CloudTrail y Config; (3) Audit Account = acceso de solo lectura para auditores y herramientas de seguridad. Estas cuentas no se pueden eliminar.'},
+// OpenSearch
+{id:105,d:'D3',q:'Una empresa necesita implementar búsqueda full-text sobre millones de logs de aplicación en tiempo casi real. ¿Qué servicio AWS usar?',
+opts:['Amazon Athena','Amazon CloudWatch','Amazon OpenSearch Service','Amazon Redshift'],
+c:2,exp:'Amazon OpenSearch Service está diseñado para búsqueda y análisis en tiempo real sobre grandes volúmenes de datos como logs. Athena usa SQL sobre S3 (no es búsqueda full-text). CloudWatch es para métricas de infraestructura. Redshift es Data Warehouse para OLAP con SQL.'},
+{id:106,d:'D3',q:'¿Cuál era el nombre anterior de Amazon OpenSearch Service?',
+opts:['Amazon ElasticSearch Service','Amazon Solr Service','Amazon Lucene Service','Amazon Search Engine'],
+c:0,exp:'Antes se llamaba Amazon Elasticsearch Service. En 2021, Elastic cambió la licencia de Elasticsearch a una licencia propietaria. AWS hizo un fork open-source creando OpenSearch y renombró el servicio a Amazon OpenSearch Service.'},
+{id:107,d:'D3',q:'Una empresa quiere analizar eventos de clickstream en tiempo real que vienen de una web con picos de tráfico. Los datos llegan vía streaming y deben ser buscables. ¿Qué arquitectura usar?',
+opts:['S3 → Athena','Kinesis Data Firehose → Amazon OpenSearch','SQS → Lambda → RDS','CloudWatch → QuickSight'],
+c:1,exp:'Kinesis Data Firehose puede entregar streams de datos directamente a Amazon OpenSearch Service. Esta es la arquitectura estándar para análisis de logs y eventos en tiempo real: los datos llegan via Kinesis, Firehose los entrega a OpenSearch donde son indexados y buscables casi al instante.'},
+{id:108,d:'D3',q:'¿Cuál es la diferencia principal entre Amazon OpenSearch y Amazon Athena para análisis de datos?',
+opts:['OpenSearch usa SQL, Athena usa índices invertidos','OpenSearch es para búsqueda full-text y logs en tiempo real; Athena es para consultas SQL sobre datos en S3','OpenSearch requiere clúster, Athena es más caro','Son equivalentes, solo difieren en precio'],
+c:1,exp:'OpenSearch: búsqueda full-text, análisis de logs, dashboards en tiempo real. Usa índices invertidos. Necesitas cargar los datos en el clúster. Athena: consultas SQL serverless directamente sobre archivos en S3 (CSV, Parquet, JSON). Pagas $5/TB escaneado. No necesitas cargar datos. Clave: si dicen "buscar" → OpenSearch. Si dicen "SQL sobre S3" → Athena.'},
+{id:109,d:'D3',q:'¿Cómo se llama la interfaz de visualización y dashboards integrada en Amazon OpenSearch Service?',
+opts:['Amazon QuickSight','Kibana Dashboard','OpenSearch Dashboards','Amazon Grafana'],
+c:2,exp:'OpenSearch Dashboards es la interfaz de visualización integrada en Amazon OpenSearch Service. Es el equivalente a Kibana (de hecho fue un fork de Kibana cuando AWS creó OpenSearch). Permite crear dashboards, gráficas y explorar datos indexados. QuickSight es el servicio BI separado de AWS.'},
+// EMR
+{id:110,d:'D3',q:'Una empresa necesita procesar 50 TB de logs web diarios usando Apache Spark para extraer patrones de comportamiento. ¿Qué servicio AWS usar?',
+opts:['AWS Glue','Amazon Athena','Amazon EMR','Amazon Kinesis'],
+c:2,exp:'Amazon EMR es el servicio correcto para ejecutar Apache Spark (y Hadoop, Hive, Presto) a escala. Glue es ETL serverless pero más limitado para jobs complejos de Spark. Athena es para consultas SQL sobre S3, no para procesamiento Spark. Kinesis es para ingesta de streams, no procesamiento batch.'},
+{id:111,d:'D3',q:'En un clúster EMR, ¿qué tipo de nodo es seguro usar con Spot Instances sin riesgo de perder datos?',
+opts:['Primary node (Master)','Core nodes','Task nodes','Todos los tipos por igual'],
+c:2,exp:'Los Task nodes en EMR ejecutan tareas pero NO almacenan datos (no tienen HDFS). Si un Task node Spot es interrumpido, el job puede reintentarse sin pérdida de datos. Core nodes sí almacenan datos en HDFS, por lo que perder un Core node causaría pérdida de datos. El Primary node coordina el clúster y nunca debe ser Spot.'},
+{id:112,d:'D3',q:'¿Cuál es la diferencia clave entre AWS Glue y Amazon EMR para procesamiento de datos?',
+opts:['Glue usa Hadoop, EMR usa Spark','Glue es ETL serverless sin gestionar infraestructura; EMR es un clúster gestionado donde tú controlas los frameworks','EMR es más barato siempre','Glue solo funciona con RDS, EMR con S3'],
+c:1,exp:'Glue = ETL serverless: defines el job (Python/Scala), AWS ejecuta sin que gestiones servidores. Perfecto para preparar datos simples. EMR = clúster gestionado: tú eliges Spark, Hadoop, Hive, configuras los nodos. Más potente y flexible pero más complejo. Clave en el examen: "serverless ETL" → Glue. "Hadoop/Spark/MapReduce" → EMR.'},
+{id:113,d:'D3',q:'Un clúster EMR almacena datos en HDFS. ¿Qué ocurre con esos datos cuando el clúster se termina?',
+opts:['Se migran automáticamente a S3','Se persisten en EBS permanentemente','Se pierden — HDFS es almacenamiento efímero del clúster','Se archivan en Glacier automáticamente'],
+c:2,exp:'HDFS (Hadoop Distributed File System) en EMR es almacenamiento local en los nodos del clúster. Cuando el clúster termina, los datos HDFS se pierden. La práctica recomendada es usar EMRFS: almacenar los datos en S3 (persistente). S3 como fuente y destino de datos, EMR solo para el procesamiento.'},
+{id:114,d:'D3',q:'¿Qué servicio AWS debes recomendar cuando el escenario menciona "MapReduce", "Hadoop" o procesamiento distribuido de Big Data?',
+opts:['AWS Lambda','Amazon Athena','Amazon EMR','AWS Batch'],
+c:2,exp:'Amazon EMR es el servicio de AWS para ejecutar frameworks de Big Data distribuidos como Hadoop, Spark, Hive, Presto y Flink. Cuando el examen menciona MapReduce, Hadoop o Spark para procesamiento de grandes volúmenes, la respuesta es EMR. AWS Batch es para trabajos por lotes genéricos sin frameworks Big Data específicos.'},
+// DMS
+{id:115,d:'D3',q:'Una empresa quiere migrar su base de datos Oracle on-premises a Amazon Aurora PostgreSQL con el menor tiempo de inactividad posible. ¿Qué combinación de servicios usar?',
+opts:['Solo AWS DMS con Full Load','AWS SCT para convertir el esquema + AWS DMS con Full Load y CDC','AWS Snowball + RDS Import','AWS DataSync + Aurora'],
+c:1,exp:'Oracle → Aurora PostgreSQL es una migración heterogénea (motores distintos). Requiere dos pasos: (1) AWS SCT convierte el esquema (tablas, vistas, stored procedures) de Oracle a PostgreSQL. (2) AWS DMS con Full Load + CDC migra los datos existentes y replica los cambios continuos, minimizando el downtime.'},
+{id:116,d:'D3',q:'¿Qué componente de AWS DMS realiza el trabajo de conectar la base de datos origen con el destino durante la migración?',
+opts:['AWS SCT','Replication Instance','DMS Endpoint','Migration Agent'],
+c:1,exp:'La Replication Instance es una instancia EC2 gestionada por DMS que se crea en tu VPC. Actúa como intermediaria: se conecta al endpoint origen, lee los datos, y los escribe en el endpoint destino. Tú eliges el tamaño (dms.t3.micro para pequeñas, dms.r5 para grandes volúmenes).'},
+{id:117,d:'D3',q:'Una empresa migra una BD MySQL on-premises a Amazon RDS MySQL. ¿Necesita AWS SCT?',
+opts:['Sí, SCT siempre es obligatorio antes de DMS','No, es migración homogénea (mismo motor) — solo necesita DMS','Sí, SCT convierte el esquema de on-premises a cloud','No, pero SCT acelera la migración'],
+c:1,exp:'MySQL → RDS MySQL es una migración homogénea: mismo motor de base de datos. No se necesita convertir el esquema porque es idéntico. Solo se usa AWS DMS directamente. SCT solo es necesario en migraciones heterogéneas donde cambia el motor (ej: Oracle → Aurora, SQL Server → PostgreSQL).'},
+{id:118,d:'D3',q:'¿Qué modo de migración DMS permite que la base de datos origen siga recibiendo transacciones mientras se migra, con mínimo downtime?',
+opts:['Full Load únicamente','CDC únicamente','Full Load + CDC','Snapshot Migration'],
+c:2,exp:'Full Load + CDC es el modo estándar para migraciones con mínimo downtime: (1) Full Load migra todos los datos existentes mientras la BD sigue operativa. (2) CDC (Change Data Capture) captura todos los cambios que ocurren durante el Full Load. Al finalizar, ambas bases están sincronizadas y el cutover es instantáneo.'},
+{id:119,d:'D3',q:'¿Cuál es la diferencia entre AWS DMS y AWS DataSync?',
+opts:['Son equivalentes, DataSync es más moderno','DMS migra bases de datos; DataSync transfiere archivos y datos no estructurados entre sistemas de almacenamiento','DMS es para datos en S3, DataSync para RDS','DataSync requiere SCT, DMS no'],
+c:1,exp:'DMS = migración de bases de datos relacionales y NoSQL (Oracle, MySQL, DynamoDB, etc.). DataSync = transferencia de datos de archivos: NFS, SMB, HDFS → S3, EFS, FSx. Son para propósitos distintos. Si el escenario habla de migrar una base de datos → DMS. Si habla de sincronizar archivos/directorios entre almacenamiento → DataSync.'},
+// Amazon MQ
+{id:120,d:'D3',q:'Una empresa tiene una aplicación on-premises que usa Apache ActiveMQ con el protocolo JMS. Quiere migrar a AWS sin reescribir el código. ¿Qué servicio usar?',
+opts:['Amazon SQS','Amazon SNS','Amazon MQ','Amazon Kinesis'],
+c:2,exp:'Amazon MQ es el servicio correcto cuando la aplicación ya usa un broker tradicional (ActiveMQ, RabbitMQ) con protocolos estándar como JMS, AMQP o MQTT. SQS y SNS son servicios AWS-nativos que requieren cambiar el código para usar la API de AWS. Amazon MQ soporta JMS nativamente, permitiendo migrar sin modificar la aplicación.'},
+{id:121,d:'D3',q:'¿Qué protocolos de mensajería soporta Amazon MQ que NO soportan SQS ni SNS?',
+opts:['HTTP y WebSocket','JMS, AMQP, MQTT, OpenWire y STOMP','gRPC y Thrift','XMPP y IRC'],
+c:1,exp:'Amazon MQ soporta los protocolos estándar de mensajería: JMS (Java Message Service), AMQP, MQTT, OpenWire y STOMP. Estos son estándares del sector usados por brokers tradicionales como ActiveMQ y RabbitMQ. SQS y SNS solo se integran mediante el SDK de AWS y sus propias APIs, no hablan estos protocolos de mensajería estándar.'},
+{id:122,d:'D3',q:'¿Cuándo deberías elegir Amazon SQS en lugar de Amazon MQ para una nueva aplicación en la nube?',
+opts:['Cuando la app ya usa RabbitMQ on-premises','Cuando necesitas protocolo AMQP','Cuando construyes una app cloud-native que necesita colas con escala ilimitada y sin gestionar infraestructura','Cuando necesitas compatibilidad con JMS'],
+c:2,exp:'SQS es la elección correcta para aplicaciones nuevas cloud-native: es serverless, escala automáticamente a cualquier volumen, no necesitas gestionar brokers ni instancias. Amazon MQ es para migración de aplicaciones existentes que ya usan ActiveMQ/RabbitMQ. Si el examen dice "nueva aplicación" o "cloud-native" → SQS/SNS. Si dice "migrar" o "JMS/AMQP" → Amazon MQ.'},
+// IoT Core
+{id:123,d:'D3',q:'Una empresa tiene miles de sensores de temperatura en fábricas enviando datos cada 5 segundos. ¿Qué servicio AWS gestiona la conexión segura de todos esos dispositivos a la nube?',
+opts:['Amazon SQS','Amazon Kinesis','AWS IoT Core','Amazon MQ'],
+c:2,exp:'AWS IoT Core está diseñado específicamente para conectar dispositivos IoT a AWS de forma segura y escalable. Soporta miles de millones de dispositivos usando el protocolo MQTT (ligero, ideal para sensores). Los datos recibidos pueden enrutarse a Kinesis, DynamoDB, Lambda u otros servicios mediante el Rules Engine.'},
+{id:124,d:'D3',q:'Un termostato inteligente se desconecta de internet. Mientras está offline, el usuario cambia la temperatura deseada desde la app. ¿Qué componente de IoT Core garantiza que el dispositivo reciba ese cambio cuando vuelva a conectarse?',
+opts:['Rules Engine','IoT Registry','Device Shadow','IoT Certificate'],
+c:2,exp:'El Device Shadow (o Thing Shadow) es una representación virtual del dispositivo en la nube. Almacena el estado "desired" (lo que quieres) y el "reported" (lo que reportó el dispositivo). Cuando el dispositivo vuelve a conectarse, IoT Core sincroniza automáticamente el estado deseado con el dispositivo, asegurando que no se pierdan los comandos enviados mientras estaba offline.'},
+{id:125,d:'D3',q:'¿Qué componente de AWS IoT Core permite que los mensajes de un sensor se almacenen automáticamente en DynamoDB cuando la temperatura supere 35°C?',
+opts:['Device Shadow','IoT Registry','Rules Engine','IoT Greengrass'],
+c:2,exp:'El Rules Engine de IoT Core evalúa los mensajes entrantes con reglas tipo SQL (ej: SELECT * FROM sensores WHERE temperatura > 35) y enruta el mensaje a servicios AWS como DynamoDB, Lambda, S3, Kinesis o SNS. Es el componente de integración que conecta IoT Core con el resto del ecosistema AWS.'},
+{id:126,d:'D3',q:'¿Qué protocolo de comunicación usa principalmente AWS IoT Core y por qué es el más adecuado para dispositivos IoT?',
+opts:['HTTP/REST porque es el más universal','gRPC porque es binario y rápido','MQTT porque es ligero y diseñado para dispositivos con recursos limitados','AMQP porque es el estándar empresarial'],
+c:2,exp:'MQTT (Message Queuing Telemetry Transport) es el protocolo principal de IoT Core. Fue diseñado específicamente para dispositivos con recursos limitados (poca CPU, poca batería) y redes con alta latencia o poco ancho de banda. Usa un modelo publish/subscribe donde los dispositivos publican en topics y los servicios suscritos reciben los mensajes. Consume mucho menos ancho de banda que HTTP.'},
+// Amazon SES
+{id:127,d:'D3',q:'Una tienda online necesita enviar automáticamente un email de confirmación a cada cliente cuando realiza un pedido. ¿Qué servicio AWS usar?',
+opts:['Amazon SNS','Amazon SQS','Amazon SES','Amazon Pinpoint'],
+c:2,exp:'Amazon SES es el servicio diseñado para enviar emails transaccionales (confirmaciones de pedido, facturas, reseteo de contraseña) desde aplicaciones. Es confiable, escalable y con alta entregabilidad. SNS puede enviar emails pero solo en texto plano como parte de un sistema pub/sub — no está diseñado para emails transaccionales ricos con plantillas HTML.'},
+{id:128,d:'D3',q:'¿Cuál es el modo inicial de las cuentas nuevas de Amazon SES y qué limitación impone?',
+opts:['Modo producción — sin limitaciones desde el inicio','Modo sandbox — solo puede enviar a direcciones de email verificadas','Modo trial — máximo 100 emails por día','Modo restringido — requiere aprobación de AWS por email'],
+c:1,exp:'Las cuentas nuevas de SES comienzan en sandbox. En este modo solo puedes enviar emails a direcciones que hayas verificado previamente en SES (ideal para pruebas). Para enviar a cualquier destinatario, debes solicitar a AWS el acceso a producción, demostrando que tienes una política anti-spam y una razón legítima de negocio.'},
+{id:129,d:'D3',q:'Una empresa quiere enviar newsletters mensuales a 500.000 suscriptores con imágenes, links y tracking de aperturas. ¿Qué servicio AWS es el más adecuado?',
+opts:['Amazon SNS con endpoints de email','Amazon SES','Amazon SQS con Lambda','AWS Pinpoint con SES'],
+c:1,exp:'Amazon SES está diseñado para envío de emails en bulk (masivo) con capacidad de millones de emails por día, soporte de HTML completo, plantillas, y métricas de entregabilidad (bounces, quejas, tasas de apertura y clics). SNS con email endpoint solo envía texto plano y no tiene capacidades de marketing email. SES es la base del email marketing en AWS.'},
+{id:130,d:'D3',q:'¿Qué puede hacer Amazon SES además de enviar emails?',
+opts:['Solo envía emails, no tiene otras funcionalidades','Puede recibir emails entrantes y enrutarlos a S3, Lambda o SNS','Puede enviar SMS además de emails','Puede gestionar calendarios y reuniones'],
+c:1,exp:'Amazon SES tiene capacidad bidireccional: además de enviar, puede RECIBIR emails entrantes. Cuando llega un email a tu dominio configurado en SES, puedes enrutarlo automáticamente a: S3 (almacenar el email), Lambda (procesar el contenido), SNS (notificar). Útil para sistemas de soporte, procesamiento de respuestas o formularios por email.'},
+// ACM
+{id:131,d:'D3',q:'Una empresa necesita habilitar HTTPS en su Application Load Balancer. ¿Qué servicio AWS provee el certificado SSL/TLS de forma gratuita con renovación automática?',
+opts:['AWS KMS','AWS Certificate Manager (ACM)','AWS Secrets Manager','AWS IAM con certificados X.509'],
+c:1,exp:'AWS Certificate Manager (ACM) emite certificados SSL/TLS públicos de forma gratuita para usar con servicios AWS como ALB, CloudFront y API Gateway. La renovación es automática cuando se usa validación DNS, eliminando el riesgo de expiración. KMS gestiona claves de cifrado, no certificados TLS para HTTPS.'},
+{id:132,d:'D3',q:'Un equipo configura una distribución CloudFront con HTTPS usando ACM. El certificado fue creado en eu-west-1. ¿Qué problema tendrán?',
+opts:['Ninguno, CloudFront acepta certificados de cualquier región','El certificado no funcionará — CloudFront requiere certificados ACM en us-east-1','Deberán pagar por el certificado al ser de otra región','CloudFront solo soporta certificados de terceros, no ACM'],
+c:1,exp:'CloudFront es un servicio global que requiere que los certificados ACM estén en us-east-1 (N. Virginia). Aunque tu origen esté en Europa, el certificado para CloudFront debe crearse en us-east-1. Es una de las trampas más comunes del examen. La solución: crear un nuevo certificado ACM en us-east-1 y asignarlo a la distribución.'},
+{id:133,d:'D3',q:'¿Cuál es la diferencia entre validación DNS y validación por email en ACM?',
+opts:['No hay diferencia, ambas renuevan automáticamente','DNS validation renueva automáticamente; email validation requiere acción manual en cada renovación','Email validation es más segura y siempre se recomienda','DNS validation cuesta dinero, email validation es gratis'],
+c:1,exp:'Con DNS validation, ACM añade un registro CNAME a tu DNS y puede verificar y renovar el certificado automáticamente sin intervención humana. Con email validation, AWS envía un correo al propietario del dominio que debe hacer clic para aprobar la renovación — si el correo se pierde o no se ve, el certificado expira. DNS validation es siempre la opción recomendada.'},
+{id:134,d:'D3',q:'¿En qué caso NO puedes usar un certificado público de ACM directamente?',
+opts:['En un ALB con múltiples dominios','En una distribución CloudFront','Instalado directamente en una instancia EC2','En API Gateway con dominio personalizado'],
+c:2,exp:'Los certificados públicos de ACM no pueden exportarse ni descargarse para instalarlos manualmente en servidores como EC2. Están "bound" a los servicios AWS que los usan (ALB, CloudFront, API Gateway). Para HTTPS directo en EC2, necesitas: obtener un certificado de otra CA (DigiCert, Let\'s Encrypt) o usar ACM Private CA que sí permite exportar certificados.'},
+// Global Accelerator
+{id:135,d:'D3',q:'Una empresa tiene usuarios en Asia, Europa y América conectándose a su app en us-east-1. La latencia es alta e inconsistente. ¿Qué servicio AWS mejora esto sin cachear contenido?',
+opts:['Amazon CloudFront','AWS Global Accelerator','Amazon Route 53 con latency routing','AWS Direct Connect'],
+c:1,exp:'AWS Global Accelerator enruta el tráfico de los usuarios al Edge Location más cercano y luego lo mueve por la red privada de AWS hasta la app en us-east-1. Esto elimina la variabilidad del internet público. CloudFront también reduce latencia pero lo hace cacheando contenido estático — no sirve para contenido dinámico. Global Accelerator no cachea, simplemente optimiza el routing.'},
+{id:136,d:'D3',q:'¿Cuál es la diferencia principal entre AWS Global Accelerator y Amazon CloudFront?',
+opts:['Global Accelerator cachea contenido, CloudFront no','CloudFront es para TCP/UDP, Global Accelerator solo para HTTP','Global Accelerator mejora el routing por red privada AWS sin cachear; CloudFront cachea contenido estático en Edge Locations','Son equivalentes, Global Accelerator es más nuevo'],
+c:2,exp:'La diferencia clave: CloudFront = CDN que CACHEA contenido (imágenes, videos, HTML) en Edge Locations → reduces carga en el origen. Global Accelerator = NO cachea, enruta cualquier tráfico TCP/UDP por la red privada de AWS → reduces latencia para contenido dinámico, gaming, VoIP. Ambos usan Edge Locations pero de forma diferente.'},
+{id:137,d:'D3',q:'¿Qué característica de AWS Global Accelerator permite que las IPs de una aplicación no cambien aunque se migren los recursos a otra región?',
+opts:['DNS dinámico de Route 53','Traffic dials del endpoint group','Las 2 IPs Anycast estáticas del accelerator','Health checks automáticos'],
+c:2,exp:'Global Accelerator asigna 2 IPs Anycast estáticas como puntos de entrada. Estas IPs no cambian nunca, independientemente de los cambios en los endpoints (mover de ALB a NLB, cambiar de región, etc.). Esto es útil para clientes que tienen las IPs hardcodeadas en firewalls o aplicaciones y no pueden cambiarlas fácilmente. Con CloudFront usas un nombre DNS que puede cambiar.'},
+{id:138,d:'D3',q:'¿Para qué tipo de aplicación es más adecuado AWS Global Accelerator comparado con CloudFront?',
+opts:['Un sitio web estático con imágenes y CSS','Un videojuego online multiplayer global con tráfico UDP','Una CDN de videos en streaming','Un blog con contenido HTML cacheable'],
+c:1,exp:'Global Accelerator soporta TCP y UDP y está optimizado para aplicaciones que necesitan baja latencia global SIN caché: videojuegos online (UDP, tiempo real), VoIP, APIs de trading financiero, IoT en tiempo real. CloudFront es ideal para el resto de opciones (sitio estático, videos, blog) porque cachea el contenido en Edge y reduce la carga en el origen.'},
+// Migration Hub
+{id:139,d:'D3',q:'Una empresa quiere ver en un único dashboard el estado de todas sus migraciones a AWS: servidores, bases de datos y aplicaciones. ¿Qué servicio usar?',
+opts:['AWS CloudTrail','AWS Migration Hub','AWS Config','AWS Systems Manager'],
+c:1,exp:'AWS Migration Hub es exactamente eso: un panel centralizado que agrega el estado de todas las migraciones desde herramientas como Application Migration Service (MGN), DMS y partners. No ejecuta migraciones, solo da visibilidad. CloudTrail registra llamadas API, Config rastrea configuraciones, Systems Manager gestiona operaciones de instancias.'},
+{id:140,d:'D3',q:'¿Qué herramienta AWS descubre automáticamente los servidores on-premises y sus dependencias para preparar una migración?',
+opts:['AWS Migration Hub','AWS Application Discovery Service','AWS DMS','AWS Config'],
+c:1,exp:'AWS Application Discovery Service descubre e inventaria servidores on-premises junto con sus dependencias de red y procesos. Tiene dos modos: agentless (integración con VMware vCenter) y agent-based (instala agente en cada servidor para más detalle). Los datos se envían a Migration Hub para planificar la migración.'},
+{id:141,d:'D3',q:'¿Cuál es la diferencia entre AWS Migration Hub y AWS Application Migration Service (MGN)?',
+opts:['Son el mismo servicio con nombres distintos','Migration Hub descubre y planifica; MGN ejecuta la migración de servidores','MGN hace seguimiento, Migration Hub mueve los datos','Migration Hub es para bases de datos, MGN para redes'],
+c:1,exp:'Migration Hub = visibilidad y tracking centralizado (no mueve nada). Application Migration Service (MGN) = el servicio que EJECUTA la migración de servidores físicos, virtuales o cloud a AWS mediante replicación continua (lift & shift). En el flujo completo: Discovery Service descubre → Migration Hub planifica y hace seguimiento → MGN/DMS ejecutan la migración real.'},
+// AWS Artifact
+{id:142,d:'D2',q:'Un auditor externo solicita evidencia de que la infraestructura AWS cumple con PCI DSS y SOC 2. ¿Qué servicio AWS proporciona esos documentos?',
+opts:['AWS Security Hub','AWS Config','AWS Artifact','AWS CloudTrail'],
+c:2,exp:'AWS Artifact es el portal donde se descargan los reportes de cumplimiento de AWS generados por auditores terceros: SOC 1/2/3, PCI DSS, ISO 27001, HIPAA, FedRAMP. Security Hub verifica el cumplimiento activamente pero no genera reportes descargables para auditores externos. Artifact es la respuesta cuando se piden "documentos", "reportes" o "evidencia" de compliance de AWS.'},
+{id:143,d:'D2',q:'Una empresa de salud necesita firmar un acuerdo con AWS para procesar datos protegidos de pacientes bajo la ley HIPAA. ¿Dónde se gestiona ese acuerdo?',
+opts:['AWS IAM con políticas específicas','AWS Artifact — sección Agreements (BAA)','AWS Security Hub con estándar HIPAA','AWS Config con reglas de compliance HIPAA'],
+c:1,exp:'El Business Associate Addendum (BAA) es el acuerdo legal requerido por HIPAA cuando se procesan datos de salud protegidos (PHI) en AWS. Este acuerdo se revisa, acepta y gestiona directamente en AWS Artifact, sección Agreements. Sin el BAA firmado, AWS no puede ser usado para cargas de trabajo HIPAA. IAM, Security Hub y Config no gestionan acuerdos legales.'},
+{id:144,d:'D2',q:'¿Cuál de estos describe correctamente qué es AWS Artifact?',
+opts:['Herramienta de monitoreo de seguridad que detecta vulnerabilidades en tiempo real','Portal de autoservicio para descargar reportes de cumplimiento de AWS y gestionar acuerdos legales','Servicio que rastrea todos los cambios de configuración de recursos AWS','Sistema de alertas que notifica cuando se incumple una política de seguridad'],
+c:1,exp:'AWS Artifact es únicamente un portal de documentación y acuerdos — no monitorea, no detecta, no alerta. Su valor está en dar acceso a los reportes que los auditores de terceros hacen sobre AWS (SOC, PCI, ISO) y en permitir gestionar acuerdos como el BAA para HIPAA. Es pasivo: descarga documentos, no ejecuta acciones.'},
+// Amazon Lightsail
+{id:145,d:'D3',q:'Una persona sin experiencia en AWS quiere lanzar un sitio WordPress con costo fijo de $5/mes sin configurar VPCs ni grupos de seguridad. ¿Qué servicio usar?',
+opts:['Amazon EC2 t2.micro','Amazon Lightsail','AWS Elastic Beanstalk','Amazon ECS con Fargate'],
+c:1,exp:'Amazon Lightsail es la respuesta cuando el escenario menciona "simple", "precio fijo", "WordPress", "sin experiencia" o "pequeña empresa". Incluye todo en un precio mensual fijo: instancia, SSD, transferencia, IP estática y DNS. No requiere configurar VPCs, grupos de seguridad ni tipos de instancia. EC2 y Beanstalk ofrecen más control pero más complejidad.'},
+{id:146,d:'D3',q:'¿Qué tiene Amazon Lightsail que NO tiene Amazon EC2 por defecto?',
+opts:['Auto Scaling automático','Precio mensual fijo y predecible con todo incluido (cómputo + almacenamiento + transferencia + IP estática)','Soporte para contenedores Docker a gran escala','Integración con más de 200 servicios AWS'],
+c:1,exp:'El diferenciador clave de Lightsail es el precio fijo mensual todo incluido: pagas una cantidad fija y obtienes la instancia, SSD, cuota de transferencia de datos, IP estática y gestión de DNS en un solo paquete. EC2 cobra por separado la instancia, el almacenamiento EBS, la transferencia de datos y la IP elástica — el costo es variable y puede ser difícil de predecir.'},
+{id:147,d:'D3',q:'¿Cuándo NO deberías usar Amazon Lightsail?',
+opts:['Para lanzar un blog personal','Para una app de WordPress de pequeña empresa','Para una aplicación que necesita auto scaling y soporte de millones de usuarios','Para un entorno de desarrollo y pruebas simple'],
+c:2,exp:'Lightsail no soporta auto scaling automático ni la integración profunda con servicios AWS como VPC, Security Groups avanzados o IAM roles granulares. Si una aplicación necesita escalar automáticamente con la demanda (millones de usuarios), la respuesta es EC2 con Auto Scaling Groups. Lightsail es para casos simples con tráfico predecible y bajo volumen.'},
+// AWS Outposts
+{id:148,d:'D1',q:'Una empresa financiera en Europa debe cumplir una regulación que impide que los datos de clientes salgan del país, pero quiere usar servicios AWS. ¿Qué solución usar?',
+opts:['Amazon S3 con bucket policy de región','AWS Outposts','AWS Local Zones','AWS Wavelength'],
+c:1,exp:'AWS Outposts lleva hardware físico de AWS a las instalaciones del cliente dentro del país. Los datos nunca salen de esas instalaciones, cumpliendo requisitos de residencia de datos. El cliente usa las mismas APIs y servicios AWS (EC2, EBS, S3, RDS) pero ejecutándose localmente. S3 con bucket policy solo restringe el acceso, no garantiza residencia física de datos.'},
+{id:149,d:'D1',q:'¿Cuál es la diferencia entre AWS Outposts y la familia AWS Snow?',
+opts:['Son equivalentes, Snow es la versión portátil de Outposts','Outposts es infraestructura AWS permanente en tu datacenter; Snow es dispositivos temporales para migración offline de datos','Snow ofrece más servicios AWS que Outposts','Outposts es solo para empresas grandes, Snow para pymes'],
+c:1,exp:'Outposts = infraestructura permanente: AWS instala racks en tu datacenter y los gestiona indefinidamente para ejecutar servicios AWS localmente. Snow Family = temporal: AWS te envía un dispositivo (Snowcone, Snowball, Snowmobile) para copiar datos, lo devuelves a AWS y ellos los cargan en S3. Propósitos completamente distintos: Outposts para operar, Snow para migrar.'},
+{id:150,d:'D1',q:'¿Cuál de estas afirmaciones describe correctamente AWS Outposts?',
+opts:['Es un servicio de migración de datos desde on-premises a S3','Es hardware físico de AWS instalado y gestionado por AWS en las instalaciones del cliente','Es una región de AWS ubicada cerca de ciudades para reducir latencia','Es un servicio de VPN para conectar on-premises con AWS de forma segura'],
+c:1,exp:'AWS Outposts lleva la infraestructura AWS físicamente al datacenter del cliente. AWS es responsable de instalar, mantener, actualizar y operar el hardware. El cliente usa los mismos servicios AWS (EC2, EBS, S3, RDS) con las mismas APIs, pero corriendo localmente. Esto lo diferencia de Local Zones (AWS gestiona la instalación en otro lugar) y de VPN (que solo conecta redes).'},
+// Amazon Connect
+{id:151,d:'D3',q:'Una empresa quiere reemplazar su call center físico con una solución en la nube que pueda manejar millones de llamadas sin infraestructura telefónica. ¿Qué servicio AWS usar?',
+opts:['Amazon Lex','Amazon Chime','Amazon Connect','Amazon SNS'],
+c:2,exp:'Amazon Connect es el servicio de centro de contacto en la nube de AWS. Permite crear un call center completamente funcional (voz + chat) en minutos, sin hardware telefónico. Escala automáticamente y cobra solo por minuto de uso. Amazon Lex es el bot NLU que puede integrarse dentro de Connect para IVR inteligente, pero Lex solo no es un call center completo.'},
+{id:152,d:'D3',q:'¿Qué arquitectura combina Amazon Connect y Amazon Lex para atender llamadas automáticamente?',
+opts:['Connect graba la llamada y Lex la transcribe','Connect recibe la llamada y la enruta a Lex, que entiende el lenguaje natural del cliente y responde — si es necesario, transfiere a un agente humano','Lex gestiona el call center y Connect solo hace el billing','Son servicios independientes que no se integran'],
+c:1,exp:'La arquitectura IVR inteligente: (1) Cliente llama → Amazon Connect recibe y gestiona la llamada. (2) Connect pasa la llamada a Amazon Lex, que entiende lo que dice el cliente (NLU), detecta la intención y responde automáticamente. (3) Si la consulta es compleja, Lex transfiere de vuelta a Connect para asignar un agente humano. Esta arquitectura permite atender la mayoría de llamadas sin intervención humana.'},
+{id:153,d:'D3',q:'¿Qué característica de Amazon Connect usa ML para analizar el sentimiento del cliente durante las llamadas?',
+opts:['Amazon Transcribe integrado','CloudWatch Sentiment Metrics','Contact Lens for Amazon Connect','Amazon Comprehend directo'],
+c:2,exp:'Contact Lens for Amazon Connect es la funcionalidad de ML integrada que analiza las grabaciones de llamadas: detecta sentimiento del cliente (positivo/negativo/neutro), identifica keywords clave, evalúa la calidad del agente y genera transcripciones automáticas. Permite a supervisores identificar llamadas problemáticas sin escucharlas todas.'},
+// Amazon WorkSpaces
+{id:154,d:'D3',q:'Una empresa quiere permitir que sus empleados accedan a su escritorio corporativo completo desde casa usando su propio laptop o tablet. ¿Qué servicio AWS usar?',
+opts:['AWS VPN Site-to-Site','Amazon AppStream 2.0','Amazon WorkSpaces','Amazon WorkDocs'],
+c:2,exp:'Amazon WorkSpaces provee escritorios virtuales completos y persistentes en la nube (DaaS). Cada empleado tiene su propio escritorio Windows o Linux con sus apps, archivos y configuración. Acceden desde cualquier dispositivo — el laptop personal actúa como "ventana" al escritorio corporativo en AWS. Los datos nunca salen de AWS al dispositivo local.'},
+{id:155,d:'D3',q:'¿Cuál es la diferencia entre Amazon WorkSpaces y Amazon AppStream 2.0?',
+opts:['WorkSpaces es más barato que AppStream','WorkSpaces da escritorio completo y persistente; AppStream 2.0 transmite aplicaciones específicas sin escritorio completo','AppStream 2.0 solo funciona en Windows, WorkSpaces en cualquier OS','Son equivalentes, solo difieren en precio'],
+c:1,exp:'WorkSpaces = DaaS completo: escritorio entero (Windows/Linux) persistente, los datos se guardan entre sesiones, ideal para trabajadores remotos. AppStream 2.0 = streaming de aplicaciones: el usuario accede solo a una app específica desde el navegador, sin escritorio completo, sin persistencia. Ejemplo: dar acceso a AutoCAD a 1000 diseñadores sin instalar nada — AppStream 2.0. Dar escritorio corporativo completo a 500 empleados remotos — WorkSpaces.'},
+{id:156,d:'D3',q:'¿Por qué Amazon WorkSpaces es especialmente adecuado para industrias con requisitos estrictos de seguridad de datos?',
+opts:['Porque cifra todos los archivos automáticamente con KMS','Porque los datos residen en AWS y nunca se almacenan en el dispositivo local del usuario','Porque requiere autenticación multifactor obligatoria','Porque es el único servicio de escritorio aprobado por HIPAA'],
+c:1,exp:'La ventaja de seguridad clave de WorkSpaces es que los datos viven en AWS, no en el dispositivo local. Si el laptop del empleado es robado o infectado, los datos corporativos están seguros en la nube. El dispositivo local solo muestra la pantalla (como un thin client). Ideal para salud (HIPAA), finanzas y cualquier sector donde los datos no pueden salir de la infraestructura controlada.'},
+// ── AWS Wavelength + Local Zones ──
+{id:157,d:'D1',q:'¿Cuál es la diferencia principal entre AWS Wavelength y AWS Local Zones?',
+opts:['Wavelength usa hardware de AWS; Local Zones usa hardware de terceros','Wavelength despliega compute DENTRO de redes 5G de operadores; Local Zones extiende AWS cerca de ciudades en instalaciones propias de AWS','Wavelength está disponible globalmente; Local Zones solo en EE.UU.','Wavelength es para contenido estático; Local Zones para compute dinámico'],
+c:1,exp:'Wavelength lleva EC2/EBS al interior de la red del operador 5G — el tráfico de un dispositivo 5G nunca sale de la red móvil para llegar a AWS. Local Zones son extensiones de una Región AWS instaladas por AWS cerca de una ciudad (ej. Los Ángeles, Buenos Aires). En ambos casos la latencia es muy baja, pero el TARGET es diferente: Wavelength = dispositivos 5G móviles; Local Zones = usuarios/apps en una ciudad específica.'},
+{id:158,d:'D1',q:'Una empresa de juegos quiere ofrecer experiencias de AR/VR con latencia de 1-2ms a usuarios en redes 5G. ¿Qué servicio AWS usar?',
+opts:['AWS Local Zones','Amazon CloudFront','AWS Wavelength','AWS Outposts'],
+c:2,exp:'AWS Wavelength es la única opción que consigue latencia de un dígito de milisegundos (1-5ms) para dispositivos 5G porque el cómputo vive DENTRO de la red 5G del operador. CloudFront reduce latencia de contenido estático pero no llega a 1-2ms. Local Zones logran <10ms pero no son tan bajas como Wavelength. Outposts está en el datacenter del cliente, no en la red 5G.'},
+{id:159,d:'D1',q:'Un estudio de producción en Los Ángeles necesita renderizar videos con latencia <10ms desde sus oficinas. ¿Qué servicio AWS recomendarías?',
+opts:['AWS Wavelength','AWS Local Zones','Amazon CloudFront','AWS Outposts'],
+c:1,exp:'AWS Local Zones es la respuesta correcta. Extiende la infraestructura de AWS a ciudades específicas como Los Ángeles, permitiendo latencia <10ms a usuarios en esa ciudad. Ideal para media & entertainment (renderizado, edición), trading financiero, y gaming local. Wavelength es para dispositivos 5G móviles, no para estudios de producción fijos.'},
+{id:160,d:'D1',q:'¿Cuál de las siguientes opciones describe CORRECTAMENTE las cuatro formas de llevar AWS cerca del usuario?',
+opts:['Wavelength=ciudades; Local Zones=5G; Outposts=caché; Edge Locations=datacenter propio','Wavelength=5G/operador; Local Zones=ciudades/AWS; Outposts=datacenter cliente; Edge Locations=caché CloudFront global','Wavelength=IoT; Local Zones=gaming; Outposts=backup; Edge Locations=ML','Todos son equivalentes, solo difieren en precio'],
+c:1,exp:'La tabla comparativa completa: (1) Wavelength → cómputo DENTRO de red 5G del operador, para apps móviles 5G con latencia ~1ms. (2) Local Zones → extensión AWS cerca de ciudades (instalación de AWS), para usuarios urbanos con <10ms. (3) Outposts → hardware AWS EN TU datacenter/edificio, para residencia de datos o integración on-prem. (4) Edge Locations → puntos de presencia para caché de CloudFront y resolución DNS de Route 53, distribución global de contenido.'},
+// ── SSM / Parameter Store ──
+{id:161,d:'D3',q:'Un equipo de desarrollo necesita almacenar cadenas de conexión y variables de entorno de su aplicación de forma centralizada y segura, sin pagar por rotación automática. ¿Qué servicio usar?',
+opts:['AWS Secrets Manager','AWS Systems Manager Parameter Store','AWS KMS','AWS Config'],
+c:1,exp:'SSM Parameter Store almacena configuración y secretos de forma jerárquica (ej: /mi-app/prod/db-password). Los parámetros estándar son gratuitos. Puede cifrar valores con KMS usando tipo SecureString. NO rota automáticamente — esa es la diferencia con Secrets Manager. Para cadenas de conexión y config de app que no necesitan rotación automática, Parameter Store es la opción más económica.'},
+{id:162,d:'D2',q:'Un administrador necesita acceder a instancias EC2 en subredes privadas sin abrir el puerto 22 ni usar claves SSH. ¿Qué herramienta de AWS Systems Manager usar?',
+opts:['SSM Run Command','SSM Session Manager','SSM Patch Manager','SSM Parameter Store'],
+c:1,exp:'SSM Session Manager permite acceso shell interactivo a instancias EC2 (y servidores on-prem) directamente desde la consola AWS o CLI, sin necesitar el puerto SSH 22 abierto, sin claves SSH, y sin bastión. Toda la sesión queda registrada en CloudTrail y S3. Mejora la seguridad al eliminar puertos abiertos y gestión de claves.'},
+// ── Step Functions ──
+{id:163,d:'D3',q:'Una empresa quiere orquestar un proceso de pedido que involucra: verificar inventario → procesar pago → actualizar BD → enviar email de confirmación. Si algún paso falla, debe reintentarlo. ¿Qué servicio AWS usar?',
+opts:['Amazon SQS con múltiples colas','AWS Step Functions','Amazon EventBridge con múltiples reglas','AWS Lambda encadenado manualmente'],
+c:1,exp:'AWS Step Functions es el orquestador ideal para workflows multi-paso. Define el proceso como una máquina de estados con pasos secuenciales, lógica de decisión (Choice), reintentos automáticos (Retry) y manejo de errores (Catch). Cada paso puede ser un Lambda, una llamada a DynamoDB, SNS, etc. SQS desacopla pero no orquesta; EventBridge enruta eventos pero no define secuencias de pasos con retry logic.'},
+{id:164,d:'D3',q:'¿Cuál es la diferencia principal entre AWS Lambda y AWS Step Functions?',
+opts:['Lambda es más barato que Step Functions para todos los casos','Lambda ejecuta una función individual; Step Functions orquesta múltiples servicios en un workflow con pasos, decisiones y retry','Step Functions reemplaza completamente a Lambda','Lambda puede ejecutarse durante días; Step Functions tiene límite de 15 minutos'],
+c:1,exp:'Lambda = una función sin estado, event-driven, máx 15 minutos. Step Functions = orquestador que define un flujo completo con múltiples pasos, lógica condicional (if/else visual), ejecución paralela, esperas y manejo de errores. Una arquitectura típica usa AMBOS: Step Functions define el workflow, Lambda ejecuta cada paso individual. Step Functions puede correr workflows de hasta 1 año.'},
+// ── API Gateway ──
+{id:165,d:'D3',q:'Un equipo quiere exponer una función Lambda como una API HTTP accesible desde internet, con autenticación y control de tasa de llamadas. ¿Qué servicio usar?',
+opts:['Application Load Balancer','Amazon API Gateway','Amazon CloudFront','AWS Direct Connect'],
+c:1,exp:'Amazon API Gateway es el servicio diseñado para crear APIs REST, HTTP y WebSocket que se conectan a backends como Lambda, EC2 o cualquier endpoint HTTP. Ofrece autenticación via IAM, Cognito o Lambda Authorizer, throttling para controlar llamadas por segundo, caché de respuestas, y gestión de versiones. El trío serverless clásico del examen es: API Gateway → Lambda → DynamoDB.'},
+{id:166,d:'D3',q:'¿Cuál de las siguientes arquitecturas describe correctamente el "trío serverless" más común en el examen AWS CCP?',
+opts:['EC2 + RDS + CloudFront','API Gateway + Lambda + DynamoDB','ECS + Aurora + ALB','CloudFormation + S3 + Route53'],
+c:1,exp:'El trío serverless más preguntado en CCP es API Gateway + Lambda + DynamoDB: API Gateway recibe las peticiones HTTP del cliente y las enruta; Lambda procesa la lógica de negocio (sin servidores); DynamoDB persiste los datos (NoSQL serverless). Los tres servicios escalan automáticamente, no requieren gestión de servidores, y se paga solo por uso. Esta arquitectura aparece constantemente en preguntas de "aplicación sin servidor".'},
+// ── EKS + ECR ──
+{id:167,d:'D3',q:'Una empresa ya tiene aplicaciones en Kubernetes on-premises y quiere migrarlas a AWS con el mínimo cambio en sus herramientas y flujos de trabajo. ¿Qué servicio AWS usar?',
+opts:['Amazon ECS con Fargate','Amazon EKS','AWS Elastic Beanstalk','AWS Lambda'],
+c:1,exp:'Amazon EKS (Elastic Kubernetes Service) es la opción correcta porque permite ejecutar Kubernetes en AWS sin necesidad de instalar y operar el plano de control. Las aplicaciones que ya usan Kubernetes on-premises se migran sin reescribir los manifiestos YAML ni cambiar las herramientas (kubectl, Helm, etc.). ECS es el orquestador propio de AWS y requeriría adaptar la configuración; Beanstalk y Lambda son para apps sin Kubernetes.'},
+{id:168,d:'D3',q:'¿Qué servicio AWS actúa como repositorio privado para almacenar y gestionar imágenes de contenedores Docker?',
+opts:['Amazon S3','Amazon ECR (Elastic Container Registry)','AWS CodeArtifact','Amazon EFS'],
+c:1,exp:'Amazon ECR es el registro privado de imágenes Docker de AWS. Funciona como Docker Hub pero dentro del ecosistema AWS: las imágenes se cifran automáticamente, el acceso se controla con IAM, se integra nativamente con ECS y EKS para desplegar contenedores, y Amazon Inspector puede escanear las imágenes buscando vulnerabilidades. El flujo típico: CodeBuild construye la imagen → la empuja a ECR → ECS/EKS la descarga y ejecuta.'},
+// ── AWS Batch ──
+{id:169,d:'D3',q:'Una empresa de investigación genómica necesita ejecutar miles de trabajos de análisis de ADN que duran entre 2 y 6 horas cada uno. ¿Qué servicio AWS es el más adecuado?',
+opts:['AWS Lambda','Amazon EC2 On-Demand manual','AWS Batch','Amazon Kinesis'],
+c:2,exp:'AWS Batch gestiona automáticamente el aprovisionamiento de EC2 (incluyendo Spot Instances para reducir costos), el scheduling de los jobs, y la eliminación de instancias al terminar. Ideal para trabajos de larga duración (análisis genómico, modelado financiero, renderizado). Lambda tiene límite de 15 minutos y no es para batch de larga duración. EC2 manual requeriría gestión de instancias. Kinesis es para streaming en tiempo real, no batch.'},
+// ── Health Dashboard ──
+{id:170,d:'D3',q:'Un administrador quiere recibir alertas cuando un servicio AWS esté experimentando problemas que afectan específicamente a su cuenta. ¿Qué servicio usar?',
+opts:['Amazon CloudWatch Alarms','AWS Health Dashboard (Account Health)','AWS Trusted Advisor','Amazon GuardDuty'],
+c:1,exp:'AWS Health Dashboard (vista Account Health, antes llamada Personal Health Dashboard) notifica proactivamente sobre eventos que afectan TUS recursos en particular: mantenimientos programados, interrupciones de servicio que impactan tus instancias EC2, expiración de certificados, etc. CloudWatch monitorea métricas de TUS aplicaciones pero no el estado de los servicios AWS en sí. Trusted Advisor da recomendaciones de optimización, no alertas de salud en tiempo real.'},
+// ── Amazon Pinpoint ──
+{id:171,d:'D3',q:'Una empresa de e-commerce quiere enviar emails y SMS personalizados a segmentos de usuarios (ej: usuarios que no compraron en 30 días), medir tasas de apertura y ejecutar campañas A/B. ¿Qué servicio AWS usar?',
+opts:['Amazon SES','Amazon SNS','Amazon Pinpoint','Amazon Connect'],
+c:2,exp:'Amazon Pinpoint es la plataforma de engagement multicanal que incluye: segmentación de audiencia (filtrar usuarios por comportamiento), campañas programadas, journeys automatizados, métricas detalladas (aperturas, clics, conversiones), y A/B testing. SES envía emails masivos/transaccionales pero no tiene segmentación ni analytics de campañas. SNS envía notificaciones técnicas pub/sub, no campañas de marketing. Connect es un call center, no una plataforma de email/SMS marketing.'},
+// ── IAM Identity Center ──
+{id:172,d:'D2',q:'Una empresa tiene 20 cuentas AWS en AWS Organizations y quiere que sus empleados accedan a todas con sus credenciales corporativas de Active Directory sin crear usuarios IAM en cada cuenta. ¿Qué servicio usar?',
+opts:['AWS IAM con roles cross-account en cada cuenta','AWS IAM Identity Center (antes AWS SSO)','Amazon Cognito','AWS Directory Service solo'],
+c:1,exp:'AWS IAM Identity Center proporciona SSO centralizado: los empleados se autentican una vez con sus credenciales de Active Directory corporativo y tienen acceso a todas las cuentas AWS asignadas. Elimina la necesidad de crear y gestionar usuarios IAM en cada cuenta individual. AWS lo asigna automáticamente a través de Organizations. Cognito es para usuarios finales de aplicaciones, no para empleados accediendo a la consola AWS.'},
+// ── Firewall Manager ──
+{id:173,d:'D2',q:'Una organización con 50 cuentas AWS quiere aplicar las mismas reglas de WAF a todos los ALBs de todas las cuentas automáticamente, incluyendo las cuentas nuevas que se creen en el futuro. ¿Qué servicio usar?',
+opts:['Configurar WAF manualmente en cada cuenta','AWS Firewall Manager','AWS Shield Advanced','AWS Config Rules'],
+c:1,exp:'AWS Firewall Manager permite definir políticas de seguridad centralizadas (WAF, Shield Advanced, Security Groups, Network Firewall) y aplicarlas automáticamente a todos los recursos de todas las cuentas en AWS Organizations. Lo más importante: se aplica automáticamente a cuentas y recursos NUEVOS sin intervención manual. Requiere AWS Organizations habilitado. WAF manual en cada cuenta no escala y requiere gestión constante.'},
+// ── Kinesis Firehose ──
+{id:174,d:'D3',q:'Una empresa recibe logs de aplicación en tiempo real y necesita cargarlos automáticamente en Amazon S3 para análisis posterior, sin escribir código consumidor. ¿Qué servicio usar?',
+opts:['Amazon Kinesis Data Streams con consumidor Lambda','Amazon Kinesis Data Firehose','Amazon SQS con Lambda','AWS Glue Streaming'],
+c:1,exp:'Amazon Kinesis Data Firehose es el servicio de entrega totalmente gestionado: recibe los datos del stream y los entrega automáticamente a S3, Redshift, OpenSearch o Splunk sin necesidad de escribir código consumidor. Puede transformar los datos con Lambda antes de entregarlos. Kinesis Data Streams requiere programar consumidores propios. SQS+Lambda implica más arquitectura. Firehose es la opción más simple cuando solo quieres "datos → S3".'},
 ];
 
 // ─── UTILS ────────────────────────────────────────────────────────────────
@@ -847,6 +1205,15 @@ function QuickRef(){
             ))}
           </div>
         </div>
+        <div className="bg-gray-800 rounded-xl p-4 text-xs">
+          <p className="text-orange-400 font-semibold mb-2">Infraestructura híbrida y edge</p>
+          <div className="space-y-1 text-gray-300">
+            <p><span className="text-yellow-300 font-semibold">Outposts</span> — Hardware AWS en <span className="text-yellow-200">TU datacenter</span>. Permanente. Residencia de datos, latencia on-prem.</p>
+            <p><span className="text-blue-300 font-semibold">Local Zones</span> — Extensión AWS <span className="text-blue-200">cerca de ciudades</span> (instalación de AWS). Baja latencia a usuarios de esa ciudad.</p>
+            <p><span className="text-green-300 font-semibold">Wavelength</span> — AWS <span className="text-green-200">dentro de redes 5G</span>. Apps móviles ultra-baja latencia.</p>
+            <p><span className="text-purple-300 font-semibold">Snow Family</span> — Dispositivos <span className="text-purple-200">temporales</span> para migración offline de datos sin internet.</p>
+          </div>
+        </div>
       </div>}
 
       {sec==='storage'&&<div className="fade-in space-y-4">
@@ -869,6 +1236,16 @@ function QuickRef(){
             ))}
           </div>
         </div>
+        <div className="bg-gray-800 rounded-xl p-4 text-xs">
+          <p className="text-orange-400 font-semibold mb-2">Herramientas de migración a AWS</p>
+          <div className="space-y-1 text-gray-300">
+            <p><span className="text-blue-300 font-semibold">Migration Hub</span> — Panel único de tracking. No migra nada, solo muestra el estado.</p>
+            <p><span className="text-green-300 font-semibold">App Discovery Service</span> — Descubre servidores on-prem y dependencias (agentless o agent-based).</p>
+            <p><span className="text-yellow-300 font-semibold">MGN (App Migration Service)</span> — Mueve servidores físicos/virtuales a AWS (lift &amp; shift).</p>
+            <p><span className="text-purple-300 font-semibold">DMS</span> — Migra bases de datos. SCT para motores distintos.</p>
+            <p><span className="text-pink-300 font-semibold">Migration Evaluator</span> — Analiza entorno actual para justificar la migración.</p>
+          </div>
+        </div>
       </div>}
 
       {sec==='db'&&<div className="fade-in space-y-4">
@@ -882,9 +1259,12 @@ function QuickRef(){
           [<span className="text-orange-300 font-semibold">Neptune</span>,'Grafos','Administrado','Redes sociales, detección de fraude, grafos de conocimiento'],
           [<span className="text-pink-300 font-semibold">QLDB</span>,'Libro mayor','Administrado','Transacciones financieras, inmutable, verificable criptográficamente'],
           [<span className="text-indigo-300 font-semibold">Timestream</span>,'Series temporales','Serverless','IoT, telemetría, métricas de tiempo'],
+          [<span className="text-orange-300 font-semibold">OpenSearch</span>,'Búsqueda / Analytics','Clúster gestionado','Logs en tiempo real, full-text search, dashboards (antes Elasticsearch)'],
+          [<span className="text-emerald-300 font-semibold">EMR</span>,'Big Data','Clúster EC2 gestionado','Hadoop, Spark, Hive, MapReduce — procesar TBs/PBs de datos'],
+          [<span className="text-sky-300 font-semibold">DMS</span>,'Migración de BD','Replication Instance','Migra BD a AWS con mínimo downtime. Homo=solo DMS. Hetero=SCT+DMS'],
         ]}/>
         <div className="bg-blue-900/20 border border-blue-800 rounded-xl p-4 text-xs text-blue-300">
-          <strong>Regla clave:</strong> Si dice "analítica / BI / grandes volúmenes" → Redshift. Si dice "caché" → ElastiCache. Si dice "NoSQL / latencia ms" → DynamoDB. Si dice "grafos" → Neptune. Si dice "inmutable / auditoría financiera" → QLDB.
+          <strong>Regla clave:</strong> Si dice "analítica / BI / grandes volúmenes" → Redshift. Si dice "caché" → ElastiCache. Si dice "NoSQL / latencia ms" → DynamoDB. Si dice "grafos" → Neptune. Si dice "inmutable / auditoría financiera" → QLDB. Si dice "búsqueda full-text / logs tiempo real" → OpenSearch. Si dice "SQL sobre S3" → Athena. Si dice "Hadoop / Spark / MapReduce" → EMR. Si dice "ETL serverless" → Glue. Si dice "migrar BD con mínimo downtime" → DMS. Si cambia el motor (Oracle→Aurora) → SCT primero.
         </div>
       </div>}
 
@@ -941,7 +1321,12 @@ function QuickRef(){
           [<span className="text-green-300 font-semibold">Direct Connect</span>,'Enlace físico privado dedicado. Sin internet. Más rápido y estable','Semanas/meses'],
           [<span className="text-yellow-300 font-semibold">VPN Client</span>,'Tu PC → red privada AWS vía OpenVPN (IP privada)','Minutos'],
           [<span className="text-purple-300 font-semibold">Transit Gateway</span>,'Hub para miles de VPCs + on-premises (transitivo)','Variable'],
+          [<span className="text-orange-300 font-semibold">Global Accelerator</span>,'2 IPs Anycast estáticas → red privada AWS → tu app. Sin caché. TCP+UDP','Minutos'],
         ]}/>
+        <div className="bg-gray-800 rounded-xl p-3 text-xs text-gray-300">
+          <span className="text-orange-400 font-semibold">Global Accelerator vs CloudFront: </span>
+          Global Accelerator = <span className="text-orange-300">sin caché, TCP/UDP, gaming/VoIP/APIs dinámicas, IPs estáticas.</span> CloudFront = <span className="text-blue-300">con caché, HTTP/S, contenido estático, imágenes/videos.</span>
+        </div>
       </div>}
 
       {sec==='compute'&&<div className="fade-in space-y-4">
@@ -949,10 +1334,25 @@ function QuickRef(){
           [<span className="text-yellow-300 font-semibold">Lambda</span>,'Funciones serverless event-driven','15 min máx','APIs, procesamiento de archivos, automatización'],
           [<span className="text-blue-300 font-semibold">ECS</span>,'Contenedores Docker en EC2 (tú gestionas EC2)','Sin límite','Microservicios, apps containerizadas'],
           [<span className="text-green-300 font-semibold">Fargate</span>,'Contenedores serverless (sin gestionar EC2)','Sin límite','Como ECS pero sin gestionar infraestructura'],
-          [<span className="text-purple-300 font-semibold">Lightsail</span>,'Servidores virtuales sencillos, precio fijo','Fijo','Apps sencillas, WordPress, sin experiencia en cloud'],
-          [<span className="text-orange-300 font-semibold">Batch</span>,'Procesamiento por lotes en EC2/Spot','Sin límite','Análisis de datos, renderizado, simulaciones'],
+          [<span className="text-purple-300 font-semibold">Lightsail</span>,'VPS todo incluido, precio fijo mensual','Fijo (~$3.50+)','WordPress, blogs, pequeñas empresas, sin experiencia. Incluye: VM+SSD+IP+DNS+transferencia'],
+          [<span className="text-orange-300 font-semibold">Batch</span>,'Procesamiento por lotes en EC2/Spot','Sin límite','Análisis genómico, renderizado, simulaciones de larga duración. "batch/lotes/horas de procesamiento" → Batch'],
+          [<span className="text-cyan-300 font-semibold">EKS</span>,'Kubernetes gestionado por AWS','Sin límite','"Kubernetes / migrar k8s on-prem" → EKS. ECS=propietario AWS. EKS=Kubernetes estándar. Fargate disponible para ambos.'],
+          [<span className="text-rose-300 font-semibold">ECR</span>,'Registro privado de imágenes Docker (como Docker Hub en AWS)','—','CodeBuild→ECR→ECS/EKS. Inspector escanea imágenes. Acceso via IAM. "repositorio de contenedores" → ECR'],
+          [<span className="text-violet-300 font-semibold">Step Functions</span>,'Orquestador visual de workflows multi-paso','1 año máx','Pipeline de pasos: verificar→pagar→notificar. Retry automático. "flujo de trabajo / pipeline / pasos secuenciales" → Step Functions'],
+          [<span className="text-emerald-300 font-semibold">API Gateway</span>,'Crea y gestiona APIs REST/HTTP/WebSocket','—','Trío serverless: API Gateway→Lambda→DynamoDB. Rate limiting, auth (Cognito/IAM), caché. "exponer Lambda como API" → API Gateway'],
           [<span className="text-pink-300 font-semibold">App Runner</span>,'Despliega apps web/APIs desde código/imagen','—','La forma más simple de desplegar contenedores'],
+          [<span className="text-sky-300 font-semibold">WorkSpaces</span>,'Escritorio virtual completo en la nube (DaaS)','Por usuario/mes','Teletrabajo, BYOD, datos sensibles. Persistente. WorkSpaces=escritorio; AppStream 2.0=solo una app'],
         ]}/>
+        <div className="bg-amber-900/20 border border-amber-800 rounded-xl p-4 text-xs text-amber-200 space-y-1">
+          <p className="font-semibold text-amber-400 mb-2">Mensajería y Streaming</p>
+          <p><span className="text-yellow-300 font-semibold">SQS</span> — Cola cloud-native serverless. App nueva en AWS. Escala ilimitada.</p>
+          <p><span className="text-orange-300 font-semibold">SNS</span> — Pub/Sub, fan-out a múltiples suscriptores (Lambda, SQS, email, HTTP).</p>
+          <p><span className="text-red-300 font-semibold">Amazon MQ</span> — Migración desde on-prem con ActiveMQ/RabbitMQ. Habla JMS, AMQP, MQTT. No reescribes código.</p>
+          <p><span className="text-blue-300 font-semibold">Amazon SES</span> — Email transaccional y marketing a escala. HTML, plantillas, tracking. También recibe emails → S3/Lambda/SNS.</p>
+          <p><span className="text-purple-300 font-semibold">Amazon Pinpoint</span> — Engagement multicanal: email, SMS, push, voz. Segmentación, campañas, analytics, A/B testing. "marketing/campaña/engagement" → Pinpoint.</p>
+          <p><span className="text-cyan-300 font-semibold">Kinesis Firehose</span> — Entrega automática de streams a S3/Redshift/OpenSearch. Sin código consumidor. "cargar datos en S3 desde stream" → Firehose.</p>
+          <p className="text-gray-400 pt-1">Regla: "JMS/AMQP" → <span className="text-red-300 font-semibold">MQ</span> | "email bulk/transaccional" → <span className="text-blue-300 font-semibold">SES</span> | "campaña/segmentación" → <span className="text-purple-300 font-semibold">Pinpoint</span> | "stream→S3 automático" → <span className="text-cyan-300 font-semibold">Firehose</span></p>
+        </div>
         <div className="bg-gray-800 rounded-xl p-4 text-xs">
           <p className="text-orange-400 font-semibold mb-2">CI/CD Pipeline en AWS</p>
           <div className="flex flex-wrap gap-2 items-center">
@@ -975,18 +1375,24 @@ function QuickRef(){
             {n:'KMS',c:'text-orange-400',d:'Gestiona claves de cifrado. Usado por S3, EBS, RDS. BYOK soportado.'},
             {n:'CloudHSM',c:'text-amber-400',d:'Hardware físico dedicado. Tú controlas las claves completamente.'},
             {n:'Secrets Manager',c:'text-pink-400',d:'Almacena y ROTA automáticamente credenciales de BD y API keys.'},
-            {n:'Artifact',c:'text-gray-400',d:'Solo descarga SOC/PCI/ISO. No es herramienta activa.'},
+            {n:'Artifact',c:'text-gray-400',d:'Portal de compliance: descarga SOC/PCI/ISO/HIPAA. Gestiona acuerdos (BAA para HIPAA, NDA). No monitorea nada.'},
             {n:'Cognito',c:'text-cyan-400',d:'Auth para usuarios FINALES de apps. Login con Google/Facebook.'},
             {n:'STS',c:'text-indigo-400',d:'Credenciales TEMPORALES para roles, federación, cross-account.'},
             {n:'Security Hub',c:'text-lime-400',d:'Consolida hallazgos de GuardDuty, Inspector, Macie en un dashboard.'},
             {n:'Detective',c:'text-rose-400',d:'Investiga causa raíz de incidentes con ML y visualizaciones de grafos.'},
             {n:'Config',c:'text-teal-400',d:'Registra cambios de config de recursos. "¿Cuándo cambió esto?"'},
             {n:'Access Analyzer',c:'text-violet-400',d:'Detecta recursos compartidos fuera de la zona de confianza.'},
+            {n:'ACM',c:'text-sky-400',d:'Certificados SSL/TLS GRATIS con renovación automática. Para ALB, CloudFront, API GW. CloudFront requiere cert en us-east-1.'},
+            {n:'SSM Parameter Store',c:'text-lime-300',d:'Almacena config y secretos en jerarquía. GRATIS (estándar). NO rota. Para variables de entorno y config. vs Secrets Manager=pago+rotación automática.'},
+            {n:'SSM Session Manager',c:'text-lime-400',d:'Acceso shell a EC2 SIN puerto 22 ni claves SSH. Desde consola web. Sesión registrada en CloudTrail. Más seguro que SSH.'},
+            {n:'IAM Identity Center',c:'text-indigo-300',d:'SSO centralizado para múltiples cuentas AWS y apps empresariales. Un login para todo. Integra con Active Directory. Antes llamado "AWS SSO".'},
+            {n:'Firewall Manager',c:'text-red-300',d:'Aplica políticas WAF, Shield, Security Groups a TODA la organización automáticamente. Requiere Organizations. "WAF en múltiples cuentas" → Firewall Manager.'},
+            {n:'Health Dashboard',c:'text-teal-300',d:'Estado de servicios AWS. Account Health = impacto en TU cuenta (alertas proactivas). Service Health = estado global de AWS. ≠ CloudWatch (que monitorea TU app).'},
           ].map(s=><Card key={s.n} {...s}/>)}
         </div>
         <div className="bg-orange-900/20 border border-orange-800 rounded-xl p-4 text-xs">
           <p className="text-orange-300 font-semibold mb-2">Regla mnemónica seguridad:</p>
-          <p className="text-gray-300">GuardDuty = <span className="text-yellow-400">detecta amenazas activas</span> | Inspector = <span className="text-green-400">vulnerabilidades proactivas</span> | Macie = <span className="text-purple-400">datos sensibles en S3</span> | Config = <span className="text-teal-400">historial de cambios</span> | CloudTrail = <span className="text-blue-400">quién hizo qué</span></p>
+          <p className="text-gray-300">GuardDuty = <span className="text-yellow-400">detecta amenazas activas</span> | Inspector = <span className="text-green-400">vulnerabilidades proactivas</span> | Macie = <span className="text-purple-400">datos sensibles en S3</span> | Config = <span className="text-teal-400">historial de cambios</span> | CloudTrail = <span className="text-blue-400">quién hizo qué</span> | ACM = <span className="text-sky-400">certificados HTTPS gratis + auto-renovación</span> | IAM Identity Center = <span className="text-indigo-300">SSO multi-cuenta</span> | Firewall Manager = <span className="text-red-300">WAF centralizado organización</span></p>
         </div>
       </div>}
 
@@ -1006,12 +1412,13 @@ function QuickRef(){
             {n:'SageMaker',c:'text-blue-300',d:'Plataforma ML completa: construye, entrena y despliega modelos propios.'},
             {n:'Amazon Bedrock',c:'text-amber-400',d:'Acceso a LLMs/modelos fundacionales (Claude, Titan, Llama) vía API.'},
             {n:'Amazon Q',c:'text-violet-400',d:'Asistente IA para empresas. Responde sobre tu negocio, código, datos.'},
-            {n:'Amazon Connect',c:'text-teal-400',d:'Call center virtual en la nube. Integra con Lex para IVR inteligente.'},
+            {n:'Amazon Connect',c:'text-teal-400',d:'Call center virtual en la nube. Voz + chat. Integra con Lex (IVR inteligente), S3 (grabaciones), CloudWatch (métricas). Contact Lens = análisis de sentimiento ML.'},
+            {n:'AWS IoT Core',c:'text-emerald-400',d:'Conecta miles de millones de dispositivos IoT a AWS. MQTT. Device Shadow (estado offline). Rules Engine → Lambda/DynamoDB/S3.'},
           ].map(s=><Card key={s.n} {...s}/>)}
         </div>
         <div className="bg-blue-900/20 border border-blue-800 rounded-xl p-4 text-xs text-blue-300">
           <strong>Regla rápida para el examen:</strong><br/>
-          "chatbot" → <strong>Lex</strong> | "voz a texto" → <strong>Transcribe</strong> | "texto a voz" → <strong>Polly</strong> | "analizar imagen/video" → <strong>Rekognition</strong> | "extraer datos de documento" → <strong>Textract</strong> | "sentimiento/NLP" → <strong>Comprehend</strong> | "traducir" → <strong>Translate</strong> | "entrenar modelo" → <strong>SageMaker</strong> | "recomendaciones" → <strong>Personalize</strong>
+          "chatbot" → <strong>Lex</strong> | "voz a texto" → <strong>Transcribe</strong> | "texto a voz" → <strong>Polly</strong> | "analizar imagen/video" → <strong>Rekognition</strong> | "extraer datos de documento" → <strong>Textract</strong> | "sentimiento/NLP" → <strong>Comprehend</strong> | "traducir" → <strong>Translate</strong> | "entrenar modelo" → <strong>SageMaker</strong> | "recomendaciones" → <strong>Personalize</strong> | "dispositivos IoT / sensores / MQTT" → <strong>IoT Core</strong>
         </div>
       </div>}
 
