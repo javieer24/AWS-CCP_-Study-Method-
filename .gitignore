@@ -7,6 +7,8 @@
 .env.development
 .env.production
 *.env
+.env.example
+*.env.example
 
 # Documentos internos sensibles
 docs/internal/
