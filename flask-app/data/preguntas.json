@@ -1,0 +1,2258 @@
+[
+  {
+    "id": 1,
+    "d": "D1",
+    "q": "¿Cuál es una ventaja de la nube AWS sobre centros de datos on-premises?",
+    "opts": [
+      "Mayor control del hardware físico",
+      "Eliminación de gastos de capital (CAPEX)",
+      "Velocidad de procesamiento garantizada",
+      "Precios fijos mensuales"
+    ],
+    "c": 1,
+    "exp": "La nube convierte CAPEX en OPEX: pagas solo por lo que usas, sin inversión inicial en hardware ni infraestructura."
+  },
+  {
+    "id": 51,
+    "d": "D1",
+    "q": "¿Qué servicio AWS es más adecuado para lanzar una base de datos MySQL OLTP de alta escalabilidad?",
+    "opts": [
+      "Amazon Aurora",
+      "Amazon Redshift",
+      "Amazon Timestream",
+      "Amazon DynamoDB"
+    ],
+    "c": 0,
+    "exp": "Amazon Aurora es una BD relacional compatible con MySQL y PostgreSQL construida para la nube. Ofrece 5x el rendimiento de MySQL estándar."
+  },
+  {
+    "id": 52,
+    "d": "D1",
+    "q": "¿Cuál componente de la infraestructura global de AWS está compuesto por uno o más centros de datos discretos con energía, red y conectividad redundantes?",
+    "opts": [
+      "VPC",
+      "Edge Location",
+      "Región de AWS",
+      "Zona de disponibilidad (AZ)"
+    ],
+    "c": 3,
+    "exp": "Una AZ es uno o más centros de datos discretos aislados físicamente, conectados con redes de alta velocidad y baja latencia dentro de una región."
+  },
+  {
+    "id": 53,
+    "d": "D1",
+    "q": "Un componente del AWS CAF que busca maximizar el valor empresarial de la nube alineando las inversiones con los objetivos y resultados empresariales. ¿Cuál perspectiva es?",
+    "opts": [
+      "Perspectiva de Seguridad",
+      "Perspectiva de Operaciones",
+      "Perspectiva de Gobernanza",
+      "Perspectiva de Negocio"
+    ],
+    "c": 3,
+    "exp": "La perspectiva de Negocio del CAF asegura que las inversiones en la nube se alineen con las ambiciones de transformación digital y los resultados empresariales."
+  },
+  {
+    "id": 54,
+    "d": "D1",
+    "q": "Una empresa quiere migrar a la nube. El equipo de operaciones necesita gestionar el rendimiento y la capacidad. ¿Qué perspectiva del AWS CAF aborda esto?",
+    "opts": [
+      "Perspectiva de Rendimiento y Capacidad",
+      "Perspectiva de Operaciones",
+      "Perspectiva de Plataforma",
+      "Perspectiva de Gobernanza"
+    ],
+    "c": 1,
+    "exp": "La perspectiva de Operaciones del CAF gestiona la entrega de servicios cloud al nivel acordado, incluyendo gestión de rendimiento, capacidad y disponibilidad."
+  },
+  {
+    "id": 55,
+    "d": "D1",
+    "q": "¿Cuál de los siguientes principios de diseño cloud soporta el crecimiento en usuarios, tráfico o tamaño de datos sin un incremento proporcional de costos?",
+    "opts": [
+      "Desacoplar componentes",
+      "Escalabilidad",
+      "Diseñar para fallos",
+      "Ir serverless"
+    ],
+    "c": 1,
+    "exp": "Escalabilidad es la capacidad de manejar el crecimiento de carga. AWS permite escalar horizontal o verticalmente para acomodar más demanda."
+  },
+  {
+    "id": 56,
+    "d": "D1",
+    "q": "¿Qué característica de AWS EC2 permite categorizar y organizar instancias basándose en la etapa de despliegue, propietario o proyecto?",
+    "opts": [
+      "EC2 AMI",
+      "EC2 User Data",
+      "EC2 Tags (Etiquetas)",
+      "EC2 Security Groups"
+    ],
+    "c": 2,
+    "exp": "Las etiquetas (tags) de EC2 son metadatos de pares clave-valor que permiten organizar y filtrar instancias por departamento, entorno (prod/dev), proyecto, etc."
+  },
+  {
+    "id": 57,
+    "d": "D1",
+    "q": "¿Qué permite a los clientes encontrar, comprar y comenzar a usar software de terceros inmediatamente en AWS?",
+    "opts": [
+      "AWS Service Catalog",
+      "AWS Marketplace",
+      "AWS AppStream",
+      "AWS Partner Network"
+    ],
+    "c": 1,
+    "exp": "AWS Marketplace es un catálogo digital con miles de listados de software de proveedores independientes: AMIs, plantillas CloudFormation, SaaS y contenedores."
+  },
+  {
+    "id": 58,
+    "d": "D1",
+    "q": "¿Qué herramienta de AWS permite revisar arquitecturas comparándolas contra los 6 pilares del Well-Architected Framework y adoptar mejores prácticas?",
+    "opts": [
+      "AWS Trusted Advisor",
+      "AWS Well-Architected Tool",
+      "AWS Config",
+      "AWS Control Tower"
+    ],
+    "c": 1,
+    "exp": "La herramienta Well-Architected permite hacer revisiones formales de arquitecturas contra los 6 pilares y recibir recomendaciones de mejora."
+  },
+  {
+    "id": 59,
+    "d": "D1",
+    "q": "¿Cuál es el principal beneficio de la elasticidad en la nube comparado con la implementación on-premises?",
+    "opts": [
+      "Mayor control del hardware",
+      "Los recursos escalan automáticamente según la demanda sin sobre-aprovisionamiento",
+      "Precios más predecibles",
+      "Menor latencia garantizada"
+    ],
+    "c": 1,
+    "exp": "La elasticidad en cloud permite ajustar automáticamente los recursos según la demanda, evitando pagar por capacidad no utilizada o quedarse sin recursos."
+  },
+  {
+    "id": 60,
+    "d": "D1",
+    "q": "La agilidad como beneficio del cloud computing proporciona a los clientes ¿qué ventaja principalmente?",
+    "opts": [
+      "Mayor velocidad de CPU",
+      "Acceso a nuevos recursos de TI en minutos en vez de semanas",
+      "Precios más bajos que on-premises",
+      "Conexiones de red más rápidas"
+    ],
+    "c": 1,
+    "exp": "La agilidad permite a los desarrolladores acceder a recursos (servidores, almacenamiento, bases de datos) en minutos, acelerando la experimentación e innovación."
+  },
+  {
+    "id": 2,
+    "d": "D1",
+    "q": "Una empresa necesita que sus datos permanezcan en el país por ley. ¿Qué criterio de región aplica?",
+    "opts": [
+      "Latencia",
+      "Precio",
+      "Cumplimiento normativo",
+      "Disponibilidad de servicios"
+    ],
+    "c": 2,
+    "exp": "El cumplimiento normativo (leyes de residencia de datos, GDPR, etc.) es el criterio principal y NO negociable cuando hay restricciones legales."
+  },
+  {
+    "id": 3,
+    "d": "D1",
+    "q": "¿Qué componente AWS está separado de las regiones y sirve para entregar contenido con baja latencia?",
+    "opts": [
+      "Zona de disponibilidad",
+      "Edge Location",
+      "AWS Outposts",
+      "VPC"
+    ],
+    "c": 1,
+    "exp": "Las Edge Locations son puntos de presencia usados por CloudFront y Route53. Están distribuidas mundialmente, separadas de las regiones."
+  },
+  {
+    "id": 4,
+    "d": "D1",
+    "q": "Una startup quiere desplegar sin gestionar servidores, enfocándose solo en el código. ¿Qué modelo de servicio?",
+    "opts": [
+      "IaaS",
+      "On-premises",
+      "PaaS",
+      "Dedicated Host"
+    ],
+    "c": 2,
+    "exp": "PaaS (Elastic Beanstalk) abstrae la gestión del servidor. El desarrollador sube el código y AWS gestiona el entorno."
+  },
+  {
+    "id": 5,
+    "d": "D1",
+    "q": "¿Cuántos pilares tiene el AWS Well-Architected Framework?",
+    "opts": [
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "c": 2,
+    "exp": "6 pilares: Excelencia operativa, Seguridad, Fiabilidad, Eficiencia del rendimiento, Optimización de costos y Sostenibilidad (añadido en 2021)."
+  },
+  {
+    "id": 6,
+    "d": "D1",
+    "q": "¿Qué pilar del WAF cubre recuperación ante fallos y escalado para satisfacer la demanda?",
+    "opts": [
+      "Seguridad",
+      "Excelencia operativa",
+      "Fiabilidad",
+      "Sostenibilidad"
+    ],
+    "c": 2,
+    "exp": "El pilar de Fiabilidad cubre recuperación ante interrupciones, adquisición dinámica de recursos y mitigación de fallos."
+  },
+  {
+    "id": 7,
+    "d": "D1",
+    "q": "¿Qué servicio AWS lleva racks de infraestructura física al datacenter on-premises del cliente?",
+    "opts": [
+      "AWS Local Zones",
+      "AWS Outposts",
+      "AWS Direct Connect",
+      "Amazon VPC"
+    ],
+    "c": 1,
+    "exp": "Outposts es hardware AWS físicamente instalado en tu datacenter. Te da acceso a servicios AWS con baja latencia local."
+  },
+  {
+    "id": 8,
+    "d": "D1",
+    "q": "¿Cuál estrategia de migración mueve la aplicación a la nube sin cambios (lift & shift)?",
+    "opts": [
+      "Refactorizar",
+      "Realojar (Rehost)",
+      "Redefinir plataforma",
+      "Recomprar"
+    ],
+    "c": 1,
+    "exp": "Rehost o \"lift & shift\" migra la aplicación exactamente como está, sin modificar código ni arquitectura."
+  },
+  {
+    "id": 9,
+    "d": "D1",
+    "q": "¿Qué servicio AWS crea chatbots con comprensión del lenguaje natural?",
+    "opts": [
+      "Amazon Polly",
+      "Amazon Lex",
+      "Amazon Transcribe",
+      "Amazon Comprehend"
+    ],
+    "c": 1,
+    "exp": "Amazon Lex usa el mismo motor de IA que Alexa para crear interfaces conversacionales (chatbots de voz y texto)."
+  },
+  {
+    "id": 10,
+    "d": "D1",
+    "q": "¿Qué servicio convierte texto en audio hablado (Text-to-Speech)?",
+    "opts": [
+      "Amazon Transcribe",
+      "Amazon Rekognition",
+      "Amazon Polly",
+      "Amazon Comprehend"
+    ],
+    "c": 2,
+    "exp": "Amazon Polly usa deep learning para generar voz realista en múltiples idiomas y voces a partir de texto."
+  },
+  {
+    "id": 11,
+    "d": "D1",
+    "q": "¿Cuántas zonas de disponibilidad tiene mínimo una región AWS?",
+    "opts": [
+      "1",
+      "2",
+      "3",
+      "6"
+    ],
+    "c": 2,
+    "exp": "Cada región tiene mínimo 3 AZs (máximo 6). Esto permite alta disponibilidad. Las AZs están separadas físicamente pero conectadas con fibra de alta velocidad."
+  },
+  {
+    "id": 12,
+    "d": "D1",
+    "q": "¿Qué servicio extrae texto y datos estructurados de documentos y formularios escaneados?",
+    "opts": [
+      "Amazon Comprehend",
+      "Amazon Rekognition",
+      "Amazon Textract",
+      "Amazon Transcribe"
+    ],
+    "c": 2,
+    "exp": "Textract usa IA para extraer texto, formularios y tablas de documentos escaneados, PDFs y imágenes."
+  },
+  {
+    "id": 61,
+    "d": "D2",
+    "q": "¿Qué identidad de IAM está asociada con las claves de acceso (Access Keys) usadas para gestionar recursos AWS vía CLI?",
+    "opts": [
+      "Rol IAM",
+      "Política IAM",
+      "Usuario IAM",
+      "Grupo IAM"
+    ],
+    "c": 2,
+    "exp": "Las Access Keys son credenciales de largo plazo para un usuario IAM o el root. Se usan con la CLI y el SDK. Nunca se generan para grupos o políticas."
+  },
+  {
+    "id": 62,
+    "d": "D2",
+    "q": "¿Qué servicio de AWS consolida hallazgos de seguridad de GuardDuty, Inspector y Macie en un solo panel con verificaciones de cumplimiento?",
+    "opts": [
+      "AWS Config",
+      "AWS CloudTrail",
+      "AWS Security Hub",
+      "Amazon Detective"
+    ],
+    "c": 2,
+    "exp": "Security Hub consolida hallazgos de múltiples servicios de seguridad AWS en un dashboard centralizado con comprobaciones automatizadas de cumplimiento."
+  },
+  {
+    "id": 63,
+    "d": "D2",
+    "q": "¿Qué credenciales se necesitan para que los desarrolladores accedan a servicios AWS mediante la CLI o SDK?",
+    "opts": [
+      "Access Keys (Access Key ID + Secret)",
+      "Claves API privadas",
+      "Usuario IAM y contraseña web",
+      "Claves SSH de EC2"
+    ],
+    "c": 0,
+    "exp": "Las Access Keys (Access Key ID + Secret Access Key) son las credenciales de largo plazo para CLI y SDK. Las contraseñas aplican solo para la consola web."
+  },
+  {
+    "id": 64,
+    "d": "D2",
+    "q": "Una empresa almacena fotos y videos en Amazon S3. ¿Qué mecanismo restringe el acceso a nivel de bucket completo?",
+    "opts": [
+      "Security Group",
+      "Clave SSH",
+      "Network ACL",
+      "Bucket Policy"
+    ],
+    "c": 3,
+    "exp": "Las Bucket Policies son documentos JSON adjuntos al bucket S3 que controlan quién puede acceder a los objetos. Son el mecanismo principal de control de acceso en S3."
+  },
+  {
+    "id": 65,
+    "d": "D2",
+    "q": "En el Modelo de Responsabilidad Compartida, ¿cuál de los siguientes es un control COMPARTIDO entre AWS y el cliente?",
+    "opts": [
+      "Controles físicos y ambientales del datacenter",
+      "Concienciación y formación (Awareness & Training)",
+      "Cifrado del lado del cliente",
+      "Mantenimiento del hipervisor"
+    ],
+    "c": 1,
+    "exp": "Awareness & Training es un control compartido: AWS forma a sus empleados en seguridad, y el cliente debe formar a los suyos en buenas prácticas de seguridad cloud."
+  },
+  {
+    "id": 66,
+    "d": "D2",
+    "q": "¿Cuál es la forma más segura de dar acceso TEMPORAL a una aplicación para que acceda a recursos AWS?",
+    "opts": [
+      "Crear un usuario IAM con Access Keys y asignarlo",
+      "Crear un grupo IAM con los permisos",
+      "Crear un rol IAM y que la aplicación lo asuma",
+      "Embeber credenciales AWS en el código"
+    ],
+    "c": 2,
+    "exp": "Los roles IAM proporcionan credenciales temporales rotadas automáticamente. La aplicación asume el rol sin necesitar credenciales permanentes almacenadas."
+  },
+  {
+    "id": 67,
+    "d": "D2",
+    "q": "¿Cuál de las siguientes es una característica válida de los Grupos IAM?",
+    "opts": [
+      "Existe un grupo por defecto con todos los usuarios",
+      "Un usuario puede pertenecer a múltiples grupos",
+      "Los grupos pueden contener otros grupos (anidados)",
+      "No hay límite de grupos por cuenta"
+    ],
+    "c": 1,
+    "exp": "Un usuario IAM puede pertenecer a múltiples grupos. Los grupos NO se pueden anidar. No existe grupo por defecto automático con todos los usuarios."
+  },
+  {
+    "id": 68,
+    "d": "D2",
+    "q": "¿Qué servicio detecta amenazas usando ML analizando CloudTrail, VPC Flow Logs y DNS, y puede conectarse a AWS Network Firewall para bloquear tráfico malicioso?",
+    "opts": [
+      "AWS WAF",
+      "Amazon GuardDuty",
+      "AWS Shield",
+      "Amazon Macie"
+    ],
+    "c": 1,
+    "exp": "GuardDuty usa ML y detección de anomalías para detectar amenazas. Puede integrarse con Network Firewall para bloquear automáticamente el tráfico malicioso detectado."
+  },
+  {
+    "id": 69,
+    "d": "D2",
+    "q": "¿Qué servicio AWS proporciona almacenamiento seguro de claves criptográficas usando hardware físico dedicado donde el cliente controla completamente las claves?",
+    "opts": [
+      "AWS KMS",
+      "AWS Secrets Manager",
+      "AWS CloudHSM",
+      "AWS Certificate Manager"
+    ],
+    "c": 2,
+    "exp": "CloudHSM usa módulos de seguridad de hardware (HSM) físicos dedicados. A diferencia de KMS (donde AWS gestiona el hardware), CloudHSM da control completo de claves al cliente."
+  },
+  {
+    "id": 70,
+    "d": "D2",
+    "q": "¿Qué servicio permite filtrar tráfico web malicioso basándose en condiciones como IPs, cabeceras HTTP o patrones de strings en las solicitudes?",
+    "opts": [
+      "AWS Network Firewall",
+      "AWS Shield Advanced",
+      "AWS WAF",
+      "NACL de VPC"
+    ],
+    "c": 2,
+    "exp": "AWS WAF permite crear Web ACLs con reglas para bloquear IPs, SQL injection, XSS, geo-restricciones y rate limiting en capa 7 (HTTP/HTTPS)."
+  },
+  {
+    "id": 71,
+    "d": "D2",
+    "q": "Al migrar una aplicación de on-premises a AWS, ¿de qué es responsable la empresa cliente según el modelo compartido?",
+    "opts": [
+      "Gestionar las licencias de software de la aplicación",
+      "Parchear el SO del host e hipervisor",
+      "Mantenimiento de la infraestructura física del datacenter",
+      "Seguridad física del datacenter de AWS"
+    ],
+    "c": 0,
+    "exp": "El cliente gestiona: datos, SO del huésped (en EC2), aplicaciones, licencias de software, config de red y firewall. AWS gestiona la infraestructura subyacente."
+  },
+  {
+    "id": 13,
+    "d": "D2",
+    "q": "Con EC2 (IaaS), ¿de qué es responsable el CLIENTE según el modelo compartido?",
+    "opts": [
+      "Seguridad física del datacenter",
+      "Hardware de red",
+      "Sistema operativo y sus parches",
+      "Hipervisor"
+    ],
+    "c": 2,
+    "exp": "En IaaS el cliente gestiona el SO, parches, aplicaciones y configuración de red. AWS gestiona hardware, red física e hipervisor."
+  },
+  {
+    "id": 14,
+    "d": "D2",
+    "q": "¿Qué elemento IAM otorga acceso TEMPORAL sin credenciales permanentes?",
+    "opts": [
+      "Usuario IAM",
+      "Grupo IAM",
+      "Política IAM",
+      "Rol IAM"
+    ],
+    "c": 3,
+    "exp": "Los Roles IAM se asumen temporalmente. No tienen contraseña ni access keys fijas. Los asumen EC2, Lambda, usuarios federados, etc."
+  },
+  {
+    "id": 15,
+    "d": "D2",
+    "q": "¿Qué servicio protege automáticamente contra DDoS sin costo adicional para todos los clientes?",
+    "opts": [
+      "AWS WAF",
+      "AWS Shield Standard",
+      "AWS GuardDuty",
+      "AWS Macie"
+    ],
+    "c": 1,
+    "exp": "Shield Standard está incluido gratis y protege automáticamente contra ataques DDoS volumétricos comunes de capa 3 y 4."
+  },
+  {
+    "id": 16,
+    "d": "D2",
+    "q": "¿Qué servicio detecta amenazas usando ML analizando CloudTrail y VPC Flow Logs?",
+    "opts": [
+      "AWS Config",
+      "AWS Inspector",
+      "AWS GuardDuty",
+      "AWS Shield"
+    ],
+    "c": 2,
+    "exp": "GuardDuty analiza CloudTrail, VPC Flow Logs y DNS logs con ML para detectar comportamiento sospechoso. No requiere agentes."
+  },
+  {
+    "id": 17,
+    "d": "D2",
+    "q": "¿Qué servicio permite descargar reportes de cumplimiento SOC 2 y PCI DSS?",
+    "opts": [
+      "AWS Config",
+      "AWS Audit Manager",
+      "AWS Artifact",
+      "AWS Trusted Advisor"
+    ],
+    "c": 2,
+    "exp": "AWS Artifact es el portal para descargar reportes de auditoría. Solo descarga documentos, no es herramienta activa de seguridad."
+  },
+  {
+    "id": 18,
+    "d": "D2",
+    "q": "¿En qué difiere una NACL de un Security Group?",
+    "opts": [
+      "Opera a nivel de instancia",
+      "Solo tiene reglas de permitir",
+      "Es sin estado y puede denegar explícitamente",
+      "Solo aplica al tráfico saliente"
+    ],
+    "c": 2,
+    "exp": "NACLs son stateless y tienen ALLOW y DENY. Los Security Groups son stateful y solo ALLOW. NACL = subred, SG = instancia."
+  },
+  {
+    "id": 19,
+    "d": "D2",
+    "q": "¿Qué servicio almacena y rota automáticamente credenciales de bases de datos?",
+    "opts": [
+      "AWS KMS",
+      "AWS IAM",
+      "AWS Secrets Manager",
+      "AWS Certificate Manager"
+    ],
+    "c": 2,
+    "exp": "Secrets Manager almacena, gestiona y rota automáticamente secretos: contraseñas RDS, API keys, tokens OAuth."
+  },
+  {
+    "id": 20,
+    "d": "D2",
+    "q": "¿Cuál es la recomendación de AWS para el usuario raíz de la cuenta?",
+    "opts": [
+      "Usarlo diariamente con MFA activado",
+      "Compartirlo entre administradores",
+      "Activar MFA y usarlo solo para tareas que requieren root",
+      "Eliminarlo tras crear usuarios IAM"
+    ],
+    "c": 2,
+    "exp": "AWS recomienda activar MFA en root y usarlo solo para tareas exclusivas de root (cerrar cuenta, cambiar plan soporte). No se puede eliminar."
+  },
+  {
+    "id": 21,
+    "d": "D2",
+    "q": "¿Qué herramienta IAM muestra cuándo se accedió por última vez a cada servicio?",
+    "opts": [
+      "Credentials Report",
+      "Access Advisor",
+      "IAM Access Analyzer",
+      "CloudTrail"
+    ],
+    "c": 1,
+    "exp": "IAM Access Advisor muestra los permisos concedidos y la última vez que se usaron, útil para aplicar mínimo privilegio."
+  },
+  {
+    "id": 22,
+    "d": "D2",
+    "q": "¿Qué servicio busca vulnerabilidades (CVEs) en EC2 y contenedores antes de ser explotadas?",
+    "opts": [
+      "GuardDuty",
+      "Macie",
+      "Inspector",
+      "Config"
+    ],
+    "c": 2,
+    "exp": "Inspector evalúa vulnerabilidades de seguridad proactivamente. GuardDuty detecta amenazas reactivamente. Inspector busca ANTES que sean explotadas."
+  },
+  {
+    "id": 23,
+    "d": "D2",
+    "q": "Las políticas de control de servicio (SCP) de AWS Organizations:",
+    "opts": [
+      "Conceden permisos adicionales a las cuentas",
+      "Aplican también a la cuenta maestra",
+      "Restringen acciones en cuentas miembro/OUs",
+      "Reemplazan las políticas IAM"
+    ],
+    "c": 2,
+    "exp": "SCPs son techo de permisos para cuentas miembro y OUs. No conceden permisos por sí solas, no aplican a la cuenta maestra."
+  },
+  {
+    "id": 24,
+    "d": "D2",
+    "q": "¿Qué servicio cifra claves de encriptación y es usado por S3, EBS y RDS?",
+    "opts": [
+      "CloudHSM",
+      "AWS KMS",
+      "Secrets Manager",
+      "ACM"
+    ],
+    "c": 1,
+    "exp": "KMS gestiona claves de cifrado. Cuando un servicio AWS cifra datos, generalmente usa KMS. Soporta BYOK (Bring Your Own Key)."
+  },
+  {
+    "id": 72,
+    "d": "D3",
+    "q": "¿Cuál es el número mínimo de Zonas de Disponibilidad que debe configurarse para un Application Load Balancer?",
+    "opts": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "c": 1,
+    "exp": "Un ALB requiere al menos 2 AZs para garantizar alta disponibilidad. Si una AZ falla, el ALB sigue distribuyendo tráfico entre las instancias en las otras AZs."
+  },
+  {
+    "id": 73,
+    "d": "D3",
+    "q": "¿Qué servicio proporciona un historial de eventos y llamadas a la API realizadas en una cuenta AWS, incluyendo acciones desde la consola, SDK y CLI?",
+    "opts": [
+      "AWS Config",
+      "AWS CloudTrail",
+      "AWS Infrastructure Event Management",
+      "Amazon CloudWatch"
+    ],
+    "c": 1,
+    "exp": "CloudTrail registra toda la actividad de API de la cuenta AWS, incluyendo quién realizó qué acción, cuándo y desde dónde. Esencial para auditoría y forensics."
+  },
+  {
+    "id": 74,
+    "d": "D3",
+    "q": "¿Qué servicio es más adecuado para almacenar los resultados de operaciones de lectura/escritura intensivas (I/O-intensive) y reducir la carga en la base de datos?",
+    "opts": [
+      "Amazon CloudFront",
+      "Amazon ElastiCache",
+      "Amazon DynamoDB Accelerator (DAX)",
+      "AWS IoT Greengrass"
+    ],
+    "c": 1,
+    "exp": "ElastiCache ofrece Redis y Memcached administrados como caché en memoria. Reduce la carga de las BD para cargas de lectura intensiva con latencia sub-milisegundo."
+  },
+  {
+    "id": 75,
+    "d": "D3",
+    "q": "¿Qué tipo de Elastic Load Balancer soporta path-based routing, host-based routing y comunicación bidireccional gRPC?",
+    "opts": [
+      "Network Load Balancer",
+      "Gateway Load Balancer",
+      "Application Load Balancer",
+      "Classic Load Balancer"
+    ],
+    "c": 2,
+    "exp": "El ALB opera en capa 7 y soporta routing avanzado: por path (/api, /web), por host (dominio), por cabecera HTTP y gRPC para microservicios."
+  },
+  {
+    "id": 76,
+    "d": "D3",
+    "q": "¿Para qué se usa principalmente Amazon CloudWatch?",
+    "opts": [
+      "Auditoría de llamadas API de la cuenta",
+      "Evaluaciones automatizadas de seguridad",
+      "Repositorio de métricas y logs con alarmas",
+      "Repositorio de reglas de cumplimiento"
+    ],
+    "c": 2,
+    "exp": "CloudWatch es un repositorio de métricas y logs. Los servicios AWS envían métricas a CloudWatch, que puede disparar alarmas cuando los valores superan umbrales."
+  },
+  {
+    "id": 77,
+    "d": "D3",
+    "q": "Un equipo de desarrollo necesita ejecutar cientos de miles de trabajos de procesamiento por lotes completamente administrados en AWS. ¿Qué servicio usar?",
+    "opts": [
+      "AWS Lambda",
+      "Amazon ECS",
+      "AWS Fargate",
+      "AWS Batch"
+    ],
+    "c": 3,
+    "exp": "AWS Batch gestiona dinámicamente el aprovisionamiento de instancias EC2 o Spot para ejecutar trabajos por lotes a cualquier escala. Sin límite de tiempo como Lambda."
+  },
+  {
+    "id": 78,
+    "d": "D3",
+    "q": "¿Qué servicio de AWS simplifica las operaciones de centros de contacto, mejora la eficiencia de agentes y puede escalar para millones de clientes?",
+    "opts": [
+      "AWS Direct Connect",
+      "Amazon WorkSpaces",
+      "Amazon Connect",
+      "Amazon Lex"
+    ],
+    "c": 2,
+    "exp": "Amazon Connect es un servicio de centro de contacto virtual basado en la nube que ofrece experiencias fluidas de voz y chat. Integra con Lex para IVR inteligente."
+  },
+  {
+    "id": 79,
+    "d": "D3",
+    "q": "Un desarrollador necesita instalar su aplicación en contenedores Docker. ¿Qué servicio de AWS permite gestionar y desplegar contenedores de forma totalmente administrada?",
+    "opts": [
+      "Amazon EC2",
+      "AWS Lambda",
+      "Amazon Lightsail",
+      "Amazon ECS"
+    ],
+    "c": 3,
+    "exp": "Amazon ECS (Elastic Container Service) permite ejecutar y gestionar contenedores Docker en AWS. Puede usarse con EC2 o con Fargate (serverless)."
+  },
+  {
+    "id": 80,
+    "d": "D3",
+    "q": "¿Qué servicio de AWS es un servicio de integración continua (CI) completamente administrado que compila código, ejecuta pruebas y produce artefactos?",
+    "opts": [
+      "AWS CodeDeploy",
+      "AWS CodePipeline",
+      "AWS CodeCommit",
+      "AWS CodeBuild"
+    ],
+    "c": 3,
+    "exp": "CodeBuild es un servicio CI serverless que compila código fuente, ejecuta tests y produce paquetes listos para despliegue. No hay servidores que aprovisionar."
+  },
+  {
+    "id": 81,
+    "d": "D3",
+    "q": "¿Qué servicio de AWS muestra el estado general de todos los servicios AWS disponibles e informa sobre interrupciones en curso o planificadas?",
+    "opts": [
+      "Amazon CloudWatch",
+      "AWS Trusted Advisor",
+      "AWS Health Dashboard",
+      "AWS Service Quotas"
+    ],
+    "c": 2,
+    "exp": "AWS Health Dashboard muestra el estado de todos los servicios AWS en todas las regiones. La vista \"Account Health\" muestra eventos que afectan específicamente a tu cuenta."
+  },
+  {
+    "id": 82,
+    "d": "D3",
+    "q": "¿Qué servicio de almacenamiento híbrido de AWS permite conectar tu infraestructura on-premises con almacenamiento en la nube S3 de forma continua?",
+    "opts": [
+      "AWS DataSync",
+      "AWS Snow Family",
+      "AWS Storage Gateway",
+      "Amazon S3 Transfer Acceleration"
+    ],
+    "c": 2,
+    "exp": "Storage Gateway es un puente entre on-premises y S3. Permite extender el almacenamiento local a la nube de forma transparente para las aplicaciones existentes."
+  },
+  {
+    "id": 83,
+    "d": "D3",
+    "q": "Un desarrollador necesita acceder a una instancia EC2 Linux para modificar un archivo de configuración. ¿Qué método de acceso SSH no requiere abrir el puerto 22 en el Security Group?",
+    "opts": [
+      "SSH directo desde terminal",
+      "EC2 Instance Connect (navegador)",
+      "Protocolo RDP",
+      "AWS Direct Connect"
+    ],
+    "c": 1,
+    "exp": "EC2 Instance Connect permite acceso SSH desde el navegador o CLI sin necesidad de gestionar claves SSH ni abrir el puerto 22 permanentemente en el Security Group."
+  },
+  {
+    "id": 84,
+    "d": "D3",
+    "q": "¿Qué servicio de AWS usa Edge Locations globales para entregar contenido a usuarios? (elige el que usa Edge Locations para caché)",
+    "opts": [
+      "AWS Global Accelerator",
+      "Amazon CloudFront",
+      "Amazon Route 53",
+      "Amazon S3"
+    ],
+    "c": 1,
+    "exp": "CloudFront usa Edge Locations como puntos de caché para contenido. Global Accelerator también usa Edge Locations pero para routing de red (no caché de contenido)."
+  },
+  {
+    "id": 85,
+    "d": "D3",
+    "q": "¿Qué es la clase de almacenamiento S3 One Zone-IA más adecuada?",
+    "opts": [
+      "Datos de acceso frecuente que necesitan alta durabilidad",
+      "Datos de acceso infrecuente que pueden ser re-creados si se pierden",
+      "Archivado de largo plazo con recuperación en horas",
+      "Datos que requieren acceso en milisegundos"
+    ],
+    "c": 1,
+    "exp": "S3 One Zone-IA almacena datos en una sola AZ (más barato que Standard-IA). Si la AZ falla, los datos se pierden. Ideal para datos reproducibles o copias de respaldo secundarias."
+  },
+  {
+    "id": 86,
+    "d": "D3",
+    "q": "¿Qué servicio AWS es el principal para migrar servidores físicos, virtuales y en la nube hacia AWS (lift-and-shift a escala)?",
+    "opts": [
+      "AWS Database Migration Service",
+      "AWS Application Migration Service (MGN)",
+      "AWS DataSync",
+      "AWS Snow Family"
+    ],
+    "c": 1,
+    "exp": "AWS Application Migration Service (MGN) es el servicio principal para migrar aplicaciones a AWS haciendo lift-and-shift. Replica continuamente servidores hasta el cutover."
+  },
+  {
+    "id": 87,
+    "d": "D3",
+    "q": "¿Cuál es el principal beneficio de crear un sistema escalable en la nube?",
+    "opts": [
+      "Las aplicaciones pueden hacer failover correctamente",
+      "Las aplicaciones responden a cambios en la demanda sin sobreaprovisionar ni quedarse cortos",
+      "Se reduce el número de instancias necesarias",
+      "Se garantiza latencia de milisegundos"
+    ],
+    "c": 1,
+    "exp": "La escalabilidad permite que el sistema maneje incrementos de carga (más usuarios, tráfico o datos) ajustando los recursos dinámicamente, optimizando costos y rendimiento."
+  },
+  {
+    "id": 25,
+    "d": "D3",
+    "q": "¿Qué tipo de instancia EC2 puede ser interrumpida por AWS pero ofrece hasta 90% de descuento?",
+    "opts": [
+      "Reserved",
+      "On-Demand",
+      "Dedicated",
+      "Spot"
+    ],
+    "c": 3,
+    "exp": "Spot usa capacidad EC2 sobrante. AWS puede recuperarla con 2 min de aviso. Ideal para batch, procesamiento tolerante a interrupciones."
+  },
+  {
+    "id": 26,
+    "d": "D3",
+    "q": "¿Qué almacenamiento AWS permite compartir archivos entre múltiples EC2 simultáneamente?",
+    "opts": [
+      "Amazon S3",
+      "Amazon EBS",
+      "Amazon EFS",
+      "Amazon Glacier"
+    ],
+    "c": 2,
+    "exp": "EFS es un sistema NFS administrado que puede montarse en múltiples EC2 a la vez, incluso en diferentes AZs. Solo Linux."
+  },
+  {
+    "id": 27,
+    "d": "D3",
+    "q": "¿Qué servicio registra TODAS las llamadas API en una cuenta AWS?",
+    "opts": [
+      "CloudWatch",
+      "CloudTrail",
+      "Config",
+      "Inspector"
+    ],
+    "c": 1,
+    "exp": "CloudTrail registra toda actividad de API: quién hizo qué, cuándo, desde dónde. Esencial para auditoría y cumplimiento."
+  },
+  {
+    "id": 28,
+    "d": "D3",
+    "q": "¿Qué base de datos es NoSQL serverless con latencia de milisegundos a cualquier escala?",
+    "opts": [
+      "Amazon RDS",
+      "Amazon Redshift",
+      "Amazon Aurora",
+      "Amazon DynamoDB"
+    ],
+    "c": 3,
+    "exp": "DynamoDB es NoSQL key-value serverless. Latencia de un dígito en milisegundos. Escala a millones de peticiones por segundo."
+  },
+  {
+    "id": 29,
+    "d": "D3",
+    "q": "¿Cuál es la diferencia principal entre SQS y SNS?",
+    "opts": [
+      "SQS es push, SNS es pull",
+      "SQS retiene mensajes en cola; SNS entrega a múltiples suscriptores inmediatamente",
+      "SNS es más barato",
+      "Solo SQS funciona con Lambda"
+    ],
+    "c": 1,
+    "exp": "SQS retiene mensajes hasta que el consumidor los procesa (desacoplamiento). SNS entrega inmediatamente a todos los suscriptores (fan-out)."
+  },
+  {
+    "id": 30,
+    "d": "D3",
+    "q": "¿Qué servicio distribuye contenido estático desde la Edge Location más cercana al usuario?",
+    "opts": [
+      "Route 53",
+      "AWS Global Accelerator",
+      "Amazon CloudFront",
+      "Amazon VPC"
+    ],
+    "c": 2,
+    "exp": "CloudFront es la CDN de AWS. Cachea contenido en Edge Locations para mínima latencia. Incluye protección DDoS básica."
+  },
+  {
+    "id": 31,
+    "d": "D3",
+    "q": "¿Qué servicio conecta un datacenter on-premises a AWS con enlace físico dedicado sin internet?",
+    "opts": [
+      "VPN Site-to-Site",
+      "AWS Direct Connect",
+      "Amazon VPC",
+      "AWS PrivateLink"
+    ],
+    "c": 1,
+    "exp": "Direct Connect es una conexión de red privada y dedicada. Sin internet público, más rápida y consistente. Tarda semanas/meses en configurar."
+  },
+  {
+    "id": 32,
+    "d": "D3",
+    "q": "¿Cuál es la diferencia entre ECS y Fargate?",
+    "opts": [
+      "ECS es serverless, Fargate no",
+      "Con ECS tú gestionas las instancias EC2; Fargate es serverless",
+      "Fargate solo soporta contenedores Windows",
+      "ECS no soporta Docker"
+    ],
+    "c": 1,
+    "exp": "ECS lanza contenedores Docker pero TÚ aprovisiones y gestionas las instancias EC2 subyacentes. Fargate es serverless: solo defines CPU/RAM."
+  },
+  {
+    "id": 33,
+    "d": "D3",
+    "q": "¿Qué servicio serverless ejecuta código en respuesta a eventos y cobra por solicitud + duración?",
+    "opts": [
+      "EC2 Reserved",
+      "AWS Fargate",
+      "AWS Lambda",
+      "Amazon ECS"
+    ],
+    "c": 2,
+    "exp": "Lambda es serverless: sin servidores que gestionar, máx 15 min de ejecución, pago por llamada y duración. 1M solicitudes gratis/mes."
+  },
+  {
+    "id": 34,
+    "d": "D3",
+    "q": "¿Qué base de datos AWS está optimizada para análisis de grandes volúmenes (OLAP) con consultas SQL?",
+    "opts": [
+      "RDS MySQL",
+      "DynamoDB",
+      "Amazon Redshift",
+      "ElastiCache"
+    ],
+    "c": 2,
+    "exp": "Redshift es Data Warehouse para OLAP. Almacenamiento columnar, procesamiento paralelo. Integra con QuickSight y herramientas BI."
+  },
+  {
+    "id": 35,
+    "d": "D3",
+    "q": "¿Qué servicio de AWS es una solución SQL relacional con rendimiento 5x superior a MySQL estándar?",
+    "opts": [
+      "RDS MySQL",
+      "Amazon Aurora",
+      "Amazon Redshift",
+      "DynamoDB"
+    ],
+    "c": 1,
+    "exp": "Aurora es tecnología propietaria de AWS. Compatible con MySQL y PostgreSQL. 5x MySQL, 3x PostgreSQL. Crece automáticamente."
+  },
+  {
+    "id": 36,
+    "d": "D3",
+    "q": "¿Qué servicio conecta miles de VPCs y redes on-premises en una arquitectura hub-and-spoke?",
+    "opts": [
+      "VPC Peering",
+      "AWS PrivateLink",
+      "Transit Gateway",
+      "Direct Connect"
+    ],
+    "c": 2,
+    "exp": "Transit Gateway actúa como hub central. Conecta VPCs y on-premises de forma transitiva. VPC Peering NO es transitivo."
+  },
+  {
+    "id": 37,
+    "d": "D3",
+    "q": "¿Qué herramienta AWS orquesta el pipeline CI/CD completo (código → build → test → deploy)?",
+    "opts": [
+      "CodeCommit",
+      "CodeDeploy",
+      "CodeBuild",
+      "CodePipeline"
+    ],
+    "c": 3,
+    "exp": "CodePipeline orquesta todo el flujo: CodeCommit (repo) → CodeBuild (build/test) → CodeDeploy (despliegue)."
+  },
+  {
+    "id": 38,
+    "d": "D3",
+    "q": "¿Qué servicio de almacenamiento S3 es el más económico para archivado a largo plazo con acceso infrecuente?",
+    "opts": [
+      "S3 Standard",
+      "S3 Glacier Deep Archive",
+      "S3 One Zone-IA",
+      "S3 Intelligent-Tiering"
+    ],
+    "c": 1,
+    "exp": "S3 Glacier Deep Archive es la clase más barata. Recuperación en 12-48h. Mínimo 180 días de almacenamiento. Para cumplimiento y archivado."
+  },
+  {
+    "id": 39,
+    "d": "D4",
+    "q": "¿Qué herramienta estima el costo de servicios AWS ANTES de implementarlos?",
+    "opts": [
+      "AWS Cost Explorer",
+      "AWS Budgets",
+      "AWS Pricing Calculator",
+      "AWS Trusted Advisor"
+    ],
+    "c": 2,
+    "exp": "AWS Pricing Calculator permite modelar arquitecturas y estimar costos antes de crear nada. Ideal para propuestas."
+  },
+  {
+    "id": 40,
+    "d": "D4",
+    "q": "¿Qué instancia EC2 ofrece hasta 75% de descuento a cambio de compromiso de 1 o 3 años?",
+    "opts": [
+      "On-Demand",
+      "Spot",
+      "Reserved",
+      "Dedicated"
+    ],
+    "c": 2,
+    "exp": "Reserved Instances ofrecen descuentos significativos a cambio de comprometerse con tipo/familia de instancia por 1 o 3 años."
+  },
+  {
+    "id": 41,
+    "d": "D4",
+    "q": "¿Cuál es el plan de soporte mínimo para acceso 24/7 por teléfono y chat?",
+    "opts": [
+      "Developer",
+      "Business",
+      "Enterprise On-Ramp",
+      "Enterprise"
+    ],
+    "c": 1,
+    "exp": "El plan Business ($100/mes mínimo) es el primer nivel con soporte técnico 24/7 por teléfono, chat y email."
+  },
+  {
+    "id": 42,
+    "d": "D4",
+    "q": "¿Qué servicio genera alertas cuando el gasto supera un umbral definido?",
+    "opts": [
+      "Cost Explorer",
+      "AWS Budgets",
+      "AWS Pricing Calculator",
+      "Cost Allocation Tags"
+    ],
+    "c": 1,
+    "exp": "AWS Budgets permite definir umbrales y recibir alertas (email/SNS) cuando el costo real o proyectado los supera."
+  },
+  {
+    "id": 43,
+    "d": "D4",
+    "q": "¿Cuál es el beneficio del Consolidated Billing en AWS Organizations?",
+    "opts": [
+      "Elimina la necesidad de IAM",
+      "Una factura única + descuentos por volumen combinados",
+      "Permite compartir instancias EC2",
+      "Reduce latencia entre cuentas"
+    ],
+    "c": 1,
+    "exp": "Consolidated Billing consolida el gasto en una factura y combina el uso de todas las cuentas para descuentos por volumen."
+  },
+  {
+    "id": 44,
+    "d": "D4",
+    "q": "¿Qué categoría del Free Tier de AWS está disponible indefinidamente?",
+    "opts": [
+      "12 meses gratis",
+      "Prueba gratuita",
+      "Siempre gratis",
+      "Créditos de inicio"
+    ],
+    "c": 2,
+    "exp": "\"Siempre gratis\": Lambda (1M req/mes), DynamoDB (25GB), CloudWatch métricas básicas. Sin fecha de expiración."
+  },
+  {
+    "id": 45,
+    "d": "D4",
+    "q": "¿Qué transferencia de datos cobra AWS?",
+    "opts": [
+      "Datos que entran a AWS",
+      "Datos entre servicios misma región",
+      "Datos que salen de AWS hacia internet",
+      "Datos entre AZs misma región"
+    ],
+    "c": 2,
+    "exp": "AWS cobra el egress (datos salientes a internet). El ingress (entrada) es generalmente gratuito. Tráfico entre AZs tiene costo menor."
+  },
+  {
+    "id": 46,
+    "d": "D4",
+    "q": "¿Qué servicio usa ML para recomendar el tamaño óptimo de EC2 según métricas de uso?",
+    "opts": [
+      "AWS Budgets",
+      "Cost Explorer",
+      "AWS Compute Optimizer",
+      "Trusted Advisor"
+    ],
+    "c": 2,
+    "exp": "Compute Optimizer analiza métricas CloudWatch de uso real y recomienda la configuración óptima de EC2, Lambda, EBS para reducir costos."
+  },
+  {
+    "id": 47,
+    "d": "D4",
+    "q": "¿Qué es AWS Control Tower?",
+    "opts": [
+      "Herramienta para migrar servidores",
+      "Configura y gobierna entorno multi-cuenta seguro con best practices",
+      "Servicio de monitorización de costos",
+      "Sistema de backup automatizado"
+    ],
+    "c": 1,
+    "exp": "Control Tower automatiza el setup de un entorno multi-cuenta usando Organizations + SCPs + guardrails (reglas de gobernanza)."
+  },
+  {
+    "id": 48,
+    "d": "D4",
+    "q": "¿Qué servicio da credenciales temporales para acceso cross-account o federación de identidades?",
+    "opts": [
+      "IAM User",
+      "AWS Cognito",
+      "AWS STS",
+      "IAM Group"
+    ],
+    "c": 2,
+    "exp": "STS (Security Token Service) emite credenciales temporales con tiempo de expiración. Para roles, federación y acceso entre cuentas."
+  },
+  {
+    "id": 49,
+    "d": "D4",
+    "q": "¿Trusted Advisor evalúa tu cuenta en cuántas categorías?",
+    "opts": [
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "c": 2,
+    "exp": "5 categorías: Optimización de costos, Rendimiento, Seguridad, Tolerancia a fallos, Límites de servicio. Plan Basic/Dev = 7 checks básicos."
+  },
+  {
+    "id": 50,
+    "d": "D4",
+    "q": "¿Qué servicio permite compartir recursos AWS propios con otras cuentas sin necesidad de copiarlos?",
+    "opts": [
+      "AWS Service Catalog",
+      "AWS RAM (Resource Access Manager)",
+      "AWS Control Tower",
+      "AWS Config"
+    ],
+    "c": 1,
+    "exp": "RAM permite compartir recursos (subnets, Transit Gateways, License Manager, etc.) con otras cuentas o con la organización."
+  },
+  {
+    "id": 88,
+    "d": "D4",
+    "q": "¿Qué herramienta de administración de costos permite rastrear el uso de Reserved Instances de EC2 y proporciona visibilidad en la tarifa RI aplicada a los recursos?",
+    "opts": [
+      "AWS Cost and Usage Report",
+      "AWS Budgets",
+      "AWS Cost Explorer",
+      "AWS Price List Bulk API"
+    ],
+    "c": 0,
+    "exp": "El AWS Cost and Usage Report (CUR) es el informe más granular sobre costos y uso. Permite rastrear uso de RIs y Savings Plans con detalle horario o diario."
+  },
+  {
+    "id": 89,
+    "d": "D4",
+    "q": "¿Cuál es el principal beneficio financiero de migrar sistemas on-premises a AWS?",
+    "opts": [
+      "Reemplazar gastos de capital (CAPEX) con bajos costos variables (OPEX)",
+      "Reemplazar costos variables con bajos costos de capital",
+      "Eliminar todos los costos de TI",
+      "Obtener hardware dedicado sin costo adicional"
+    ],
+    "c": 0,
+    "exp": "AWS permite reemplazar grandes inversiones de capital (servidores, datacenters) con costos variables bajos, pagando solo por lo que se usa cuando se necesita."
+  },
+  {
+    "id": 90,
+    "d": "D4",
+    "q": "Una empresa usa múltiples servicios AWS y quiere asegurarse de que el entorno sigue las mejores prácticas y optimiza costos, seguridad y rendimiento. ¿Qué servicio usar?",
+    "opts": [
+      "Amazon Inspector",
+      "AWS Trusted Advisor",
+      "AWS Cost Explorer",
+      "AWS Budgets"
+    ],
+    "c": 1,
+    "exp": "Trusted Advisor es un servicio online que proporciona orientación en tiempo real para aprovisionar recursos siguiendo best practices de AWS en 5 categorías."
+  },
+  {
+    "id": 91,
+    "d": "D4",
+    "q": "¿Qué tipo de Reserved Instance permite cambiar el tipo de instancia, SO o tenancy durante el término del contrato?",
+    "opts": [
+      "Scheduled RI",
+      "Zonal RI",
+      "Standard RI",
+      "Convertible RI"
+    ],
+    "c": 3,
+    "exp": "Convertible RI permite cambiar la familia de instancia, SO, tenancy y scope durante el plazo. Ofrece menor descuento que Standard RI a cambio de más flexibilidad."
+  },
+  {
+    "id": 92,
+    "d": "D4",
+    "q": "¿Qué herramienta AWS permite categorizar recursos y rastrear costos a nivel detallado por proyecto, departamento o entorno?",
+    "opts": [
+      "Amazon Aurora Backtrack",
+      "AWS Budgets",
+      "Cost Allocation Tags",
+      "Consolidated Billing"
+    ],
+    "c": 2,
+    "exp": "Las Cost Allocation Tags son pares clave-valor asignados a recursos. Permiten rastrear costos en Cost Explorer y Cost & Usage Reports por proyecto, departamento, etc."
+  },
+  {
+    "id": 93,
+    "d": "D4",
+    "q": "¿Qué opción de compra de EC2 permite abordar requisitos de cumplimiento regulatorio y licencias de software vinculadas al servidor físico?",
+    "opts": [
+      "Dedicated Instance",
+      "Reserved Instance",
+      "Dedicated Host",
+      "On-Demand Instance"
+    ],
+    "c": 2,
+    "exp": "Dedicated Host es un servidor físico completamente dedicado. Permite usar licencias de software vinculadas al servidor (socket, núcleo) y cumplir requisitos de cumplimiento."
+  },
+  {
+    "id": 94,
+    "d": "D4",
+    "q": "¿Qué servicio proporciona los datos más granulares sobre costos y uso de AWS, incluyendo datos que pueden cargarse en Athena, Redshift o QuickSight?",
+    "opts": [
+      "AWS Cost and Usage Reports (CUR)",
+      "AWS Budgets",
+      "Consolidated Billing",
+      "AWS Cost Explorer"
+    ],
+    "c": 0,
+    "exp": "El AWS Cost and Usage Report (CUR) es el conjunto de datos más completo de costos y uso. Puede integrarse con Athena, Redshift o QuickSight para análisis avanzado."
+  },
+  {
+    "id": 95,
+    "d": "D4",
+    "q": "Una empresa con plan Basic de soporte necesita recursos para desplegar y mejorar su entorno AWS. ¿Qué acceso de soporte técnico tiene?",
+    "opts": [
+      "Instructor AWS dedicado",
+      "Consulta con Technical Account Manager",
+      "Acceso a AWS Support API",
+      "Documentación, foros y AWS re:Post únicamente"
+    ],
+    "c": 3,
+    "exp": "El plan Basic solo incluye documentación, whitepapers, foros de soporte y acceso a AWS re:Post. No incluye soporte técnico directo ni TAM."
+  },
+  {
+    "id": 96,
+    "d": "D4",
+    "q": "¿Cuál es el AWS Support Plan más económico que da acceso a la API de AWS Support para gestión programática de casos?",
+    "opts": [
+      "Enterprise",
+      "Enterprise On-Ramp",
+      "Business",
+      "Developer"
+    ],
+    "c": 2,
+    "exp": "El plan Business es el mínimo que incluye acceso a la AWS Support API para crear, gestionar y cerrar casos de soporte de forma programática."
+  },
+  {
+    "id": 97,
+    "d": "D4",
+    "q": "¿Cuál de las siguientes acciones genera cargos en AWS?",
+    "opts": [
+      "Transferencia de datos de internet hacia EC2 (ingress)",
+      "Crear VPCs adicionales",
+      "Transferencia de archivos EC2 entre dos regiones AWS",
+      "Usar AWS CloudFormation para crear recursos"
+    ],
+    "c": 2,
+    "exp": "La transferencia de datos entre regiones AWS genera cargos. El ingress (entrada de datos) es gratis. Crear VPCs y usar CloudFormation no tienen costo propio."
+  },
+  {
+    "id": 98,
+    "d": "D4",
+    "q": "¿Qué modelo de precios de AWS reduce automáticamente el costo en cualquier uso de instancias EC2 sin necesidad de reservas ni compromisos, a cambio de un compromiso de gasto en $/hora?",
+    "opts": [
+      "On-Demand Instances",
+      "Spot Instances",
+      "Dedicated Instances",
+      "Savings Plans"
+    ],
+    "c": 3,
+    "exp": "Los Savings Plans son el modelo más flexible: compromiso en $/hora por 1 o 3 años. Se aplica automáticamente a EC2, Lambda y Fargate con descuentos de hasta 72%."
+  },
+  {
+    "id": 102,
+    "d": "D2",
+    "q": "Una empresa usa GuardDuty, Inspector y Macie. El CISO quiere un único panel que muestre todos los hallazgos de seguridad y verifique el cumplimiento con CIS Benchmark. ¿Qué servicio usar?",
+    "opts": [
+      "AWS CloudTrail",
+      "AWS Security Hub",
+      "Amazon Detective",
+      "AWS Config"
+    ],
+    "c": 1,
+    "exp": "Security Hub es el \"aggregator\" central de seguridad. Recoge hallazgos de GuardDuty, Inspector, Macie y más, los normaliza en formato ASFF, calcula un Security Score y verifica automáticamente contra estándares como CIS AWS Foundations Benchmark y PCI DSS."
+  },
+  {
+    "id": 103,
+    "d": "D2",
+    "q": "¿Qué formato usa AWS Security Hub para normalizar los hallazgos de seguridad de distintos servicios?",
+    "opts": [
+      "JSON estándar de CloudWatch",
+      "ASFF (Amazon Security Finding Format)",
+      "CSV exportado por Config",
+      "STIX (Structured Threat Information Expression)"
+    ],
+    "c": 1,
+    "exp": "Security Hub usa ASFF (Amazon Security Finding Format) como formato común para todos los hallazgos. Esto permite que GuardDuty, Inspector, Macie y herramientas de partners (Splunk, CrowdStrike) publiquen hallazgos en un formato unificado que Security Hub puede procesar y mostrar."
+  },
+  {
+    "id": 104,
+    "d": "D2",
+    "q": "¿Qué acción puede tomar Security Hub automáticamente cuando detecta un hallazgo crítico?",
+    "opts": [
+      "Parchear automáticamente la instancia EC2 vulnerable",
+      "Enviar el hallazgo a Amazon EventBridge para desencadenar una remediación automática",
+      "Borrar el recurso que generó el hallazgo",
+      "Enviar un correo directamente desde Security Hub"
+    ],
+    "c": 1,
+    "exp": "Security Hub se integra con Amazon EventBridge. Cuando llega un hallazgo crítico, EventBridge puede desencadenar un Lambda, Step Functions u otras acciones para remediación automática. Security Hub detecta y enruta; la remediación la ejecutan otros servicios."
+  },
+  {
+    "id": 99,
+    "d": "D2",
+    "q": "Una empresa quiere establecer un entorno AWS multi-cuenta que aplique automáticamente políticas de seguridad y cumpla con las mejores prácticas desde el primer día. ¿Qué servicio debe usar?",
+    "opts": [
+      "AWS Organizations",
+      "AWS Control Tower",
+      "AWS Config",
+      "AWS CloudFormation StackSets"
+    ],
+    "c": 1,
+    "exp": "Control Tower es la respuesta cuando se pide \"configurar automáticamente\" un entorno multi-cuenta seguro con guardrails. Organizations solo agrupa cuentas; Control Tower automatiza TODO: Organizations + SCPs + Config + CloudTrail + IAM Identity Center."
+  },
+  {
+    "id": 100,
+    "d": "D2",
+    "q": "En AWS Control Tower, ¿qué tipo de Guardrail impide que los usuarios de una cuenta miembro deshabiliten CloudTrail?",
+    "opts": [
+      "Detective Guardrail usando AWS Config",
+      "Preventive Guardrail usando SCP",
+      "Mandatory Guardrail usando IAM Policy",
+      "Elective Guardrail usando CloudWatch"
+    ],
+    "c": 1,
+    "exp": "Los Guardrails Preventivos se implementan usando Service Control Policies (SCPs) de AWS Organizations. BLOQUEAN la acción antes de que ocurra. Los Detectivos usan Config Rules y solo ALERTAN después. \"Deshabilitar CloudTrail\" es un guardrail Mandatory Preventivo en Control Tower."
+  },
+  {
+    "id": 101,
+    "d": "D2",
+    "q": "¿Cuáles son las tres cuentas AWS que Control Tower crea automáticamente al configurar una Landing Zone?",
+    "opts": [
+      "Management, Development, Production",
+      "Management, Log Archive, Audit",
+      "Root, Admin, Security",
+      "Master, Logging, Compliance"
+    ],
+    "c": 1,
+    "exp": "Control Tower crea automáticamente: (1) Management Account = administra Control Tower; (2) Log Archive Account = centraliza todos los logs de CloudTrail y Config; (3) Audit Account = acceso de solo lectura para auditores y herramientas de seguridad. Estas cuentas no se pueden eliminar."
+  },
+  {
+    "id": 105,
+    "d": "D3",
+    "q": "Una empresa necesita implementar búsqueda full-text sobre millones de logs de aplicación en tiempo casi real. ¿Qué servicio AWS usar?",
+    "opts": [
+      "Amazon Athena",
+      "Amazon CloudWatch",
+      "Amazon OpenSearch Service",
+      "Amazon Redshift"
+    ],
+    "c": 2,
+    "exp": "Amazon OpenSearch Service está diseñado para búsqueda y análisis en tiempo real sobre grandes volúmenes de datos como logs. Athena usa SQL sobre S3 (no es búsqueda full-text). CloudWatch es para métricas de infraestructura. Redshift es Data Warehouse para OLAP con SQL."
+  },
+  {
+    "id": 106,
+    "d": "D3",
+    "q": "¿Cuál era el nombre anterior de Amazon OpenSearch Service?",
+    "opts": [
+      "Amazon ElasticSearch Service",
+      "Amazon Solr Service",
+      "Amazon Lucene Service",
+      "Amazon Search Engine"
+    ],
+    "c": 0,
+    "exp": "Antes se llamaba Amazon Elasticsearch Service. En 2021, Elastic cambió la licencia de Elasticsearch a una licencia propietaria. AWS hizo un fork open-source creando OpenSearch y renombró el servicio a Amazon OpenSearch Service."
+  },
+  {
+    "id": 107,
+    "d": "D3",
+    "q": "Una empresa quiere analizar eventos de clickstream en tiempo real que vienen de una web con picos de tráfico. Los datos llegan vía streaming y deben ser buscables. ¿Qué arquitectura usar?",
+    "opts": [
+      "S3 → Athena",
+      "Kinesis Data Firehose → Amazon OpenSearch",
+      "SQS → Lambda → RDS",
+      "CloudWatch → QuickSight"
+    ],
+    "c": 1,
+    "exp": "Kinesis Data Firehose puede entregar streams de datos directamente a Amazon OpenSearch Service. Esta es la arquitectura estándar para análisis de logs y eventos en tiempo real: los datos llegan via Kinesis, Firehose los entrega a OpenSearch donde son indexados y buscables casi al instante."
+  },
+  {
+    "id": 108,
+    "d": "D3",
+    "q": "¿Cuál es la diferencia principal entre Amazon OpenSearch y Amazon Athena para análisis de datos?",
+    "opts": [
+      "OpenSearch usa SQL, Athena usa índices invertidos",
+      "OpenSearch es para búsqueda full-text y logs en tiempo real; Athena es para consultas SQL sobre datos en S3",
+      "OpenSearch requiere clúster, Athena es más caro",
+      "Son equivalentes, solo difieren en precio"
+    ],
+    "c": 1,
+    "exp": "OpenSearch: búsqueda full-text, análisis de logs, dashboards en tiempo real. Usa índices invertidos. Necesitas cargar los datos en el clúster. Athena: consultas SQL serverless directamente sobre archivos en S3 (CSV, Parquet, JSON). Pagas $5/TB escaneado. No necesitas cargar datos. Clave: si dicen \"buscar\" → OpenSearch. Si dicen \"SQL sobre S3\" → Athena."
+  },
+  {
+    "id": 109,
+    "d": "D3",
+    "q": "¿Cómo se llama la interfaz de visualización y dashboards integrada en Amazon OpenSearch Service?",
+    "opts": [
+      "Amazon QuickSight",
+      "Kibana Dashboard",
+      "OpenSearch Dashboards",
+      "Amazon Grafana"
+    ],
+    "c": 2,
+    "exp": "OpenSearch Dashboards es la interfaz de visualización integrada en Amazon OpenSearch Service. Es el equivalente a Kibana (de hecho fue un fork de Kibana cuando AWS creó OpenSearch). Permite crear dashboards, gráficas y explorar datos indexados. QuickSight es el servicio BI separado de AWS."
+  },
+  {
+    "id": 110,
+    "d": "D3",
+    "q": "Una empresa necesita procesar 50 TB de logs web diarios usando Apache Spark para extraer patrones de comportamiento. ¿Qué servicio AWS usar?",
+    "opts": [
+      "AWS Glue",
+      "Amazon Athena",
+      "Amazon EMR",
+      "Amazon Kinesis"
+    ],
+    "c": 2,
+    "exp": "Amazon EMR es el servicio correcto para ejecutar Apache Spark (y Hadoop, Hive, Presto) a escala. Glue es ETL serverless pero más limitado para jobs complejos de Spark. Athena es para consultas SQL sobre S3, no para procesamiento Spark. Kinesis es para ingesta de streams, no procesamiento batch."
+  },
+  {
+    "id": 111,
+    "d": "D3",
+    "q": "En un clúster EMR, ¿qué tipo de nodo es seguro usar con Spot Instances sin riesgo de perder datos?",
+    "opts": [
+      "Primary node (Master)",
+      "Core nodes",
+      "Task nodes",
+      "Todos los tipos por igual"
+    ],
+    "c": 2,
+    "exp": "Los Task nodes en EMR ejecutan tareas pero NO almacenan datos (no tienen HDFS). Si un Task node Spot es interrumpido, el job puede reintentarse sin pérdida de datos. Core nodes sí almacenan datos en HDFS, por lo que perder un Core node causaría pérdida de datos. El Primary node coordina el clúster y nunca debe ser Spot."
+  },
+  {
+    "id": 112,
+    "d": "D3",
+    "q": "¿Cuál es la diferencia clave entre AWS Glue y Amazon EMR para procesamiento de datos?",
+    "opts": [
+      "Glue usa Hadoop, EMR usa Spark",
+      "Glue es ETL serverless sin gestionar infraestructura; EMR es un clúster gestionado donde tú controlas los frameworks",
+      "EMR es más barato siempre",
+      "Glue solo funciona con RDS, EMR con S3"
+    ],
+    "c": 1,
+    "exp": "Glue = ETL serverless: defines el job (Python/Scala), AWS ejecuta sin que gestiones servidores. Perfecto para preparar datos simples. EMR = clúster gestionado: tú eliges Spark, Hadoop, Hive, configuras los nodos. Más potente y flexible pero más complejo. Clave en el examen: \"serverless ETL\" → Glue. \"Hadoop/Spark/MapReduce\" → EMR."
+  },
+  {
+    "id": 113,
+    "d": "D3",
+    "q": "Un clúster EMR almacena datos en HDFS. ¿Qué ocurre con esos datos cuando el clúster se termina?",
+    "opts": [
+      "Se migran automáticamente a S3",
+      "Se persisten en EBS permanentemente",
+      "Se pierden — HDFS es almacenamiento efímero del clúster",
+      "Se archivan en Glacier automáticamente"
+    ],
+    "c": 2,
+    "exp": "HDFS (Hadoop Distributed File System) en EMR es almacenamiento local en los nodos del clúster. Cuando el clúster termina, los datos HDFS se pierden. La práctica recomendada es usar EMRFS: almacenar los datos en S3 (persistente). S3 como fuente y destino de datos, EMR solo para el procesamiento."
+  },
+  {
+    "id": 114,
+    "d": "D3",
+    "q": "¿Qué servicio AWS debes recomendar cuando el escenario menciona \"MapReduce\", \"Hadoop\" o procesamiento distribuido de Big Data?",
+    "opts": [
+      "AWS Lambda",
+      "Amazon Athena",
+      "Amazon EMR",
+      "AWS Batch"
+    ],
+    "c": 2,
+    "exp": "Amazon EMR es el servicio de AWS para ejecutar frameworks de Big Data distribuidos como Hadoop, Spark, Hive, Presto y Flink. Cuando el examen menciona MapReduce, Hadoop o Spark para procesamiento de grandes volúmenes, la respuesta es EMR. AWS Batch es para trabajos por lotes genéricos sin frameworks Big Data específicos."
+  },
+  {
+    "id": 115,
+    "d": "D3",
+    "q": "Una empresa quiere migrar su base de datos Oracle on-premises a Amazon Aurora PostgreSQL con el menor tiempo de inactividad posible. ¿Qué combinación de servicios usar?",
+    "opts": [
+      "Solo AWS DMS con Full Load",
+      "AWS SCT para convertir el esquema + AWS DMS con Full Load y CDC",
+      "AWS Snowball + RDS Import",
+      "AWS DataSync + Aurora"
+    ],
+    "c": 1,
+    "exp": "Oracle → Aurora PostgreSQL es una migración heterogénea (motores distintos). Requiere dos pasos: (1) AWS SCT convierte el esquema (tablas, vistas, stored procedures) de Oracle a PostgreSQL. (2) AWS DMS con Full Load + CDC migra los datos existentes y replica los cambios continuos, minimizando el downtime."
+  },
+  {
+    "id": 116,
+    "d": "D3",
+    "q": "¿Qué componente de AWS DMS realiza el trabajo de conectar la base de datos origen con el destino durante la migración?",
+    "opts": [
+      "AWS SCT",
+      "Replication Instance",
+      "DMS Endpoint",
+      "Migration Agent"
+    ],
+    "c": 1,
+    "exp": "La Replication Instance es una instancia EC2 gestionada por DMS que se crea en tu VPC. Actúa como intermediaria: se conecta al endpoint origen, lee los datos, y los escribe en el endpoint destino. Tú eliges el tamaño (dms.t3.micro para pequeñas, dms.r5 para grandes volúmenes)."
+  },
+  {
+    "id": 117,
+    "d": "D3",
+    "q": "Una empresa migra una BD MySQL on-premises a Amazon RDS MySQL. ¿Necesita AWS SCT?",
+    "opts": [
+      "Sí, SCT siempre es obligatorio antes de DMS",
+      "No, es migración homogénea (mismo motor) — solo necesita DMS",
+      "Sí, SCT convierte el esquema de on-premises a cloud",
+      "No, pero SCT acelera la migración"
+    ],
+    "c": 1,
+    "exp": "MySQL → RDS MySQL es una migración homogénea: mismo motor de base de datos. No se necesita convertir el esquema porque es idéntico. Solo se usa AWS DMS directamente. SCT solo es necesario en migraciones heterogéneas donde cambia el motor (ej: Oracle → Aurora, SQL Server → PostgreSQL)."
+  },
+  {
+    "id": 118,
+    "d": "D3",
+    "q": "¿Qué modo de migración DMS permite que la base de datos origen siga recibiendo transacciones mientras se migra, con mínimo downtime?",
+    "opts": [
+      "Full Load únicamente",
+      "CDC únicamente",
+      "Full Load + CDC",
+      "Snapshot Migration"
+    ],
+    "c": 2,
+    "exp": "Full Load + CDC es el modo estándar para migraciones con mínimo downtime: (1) Full Load migra todos los datos existentes mientras la BD sigue operativa. (2) CDC (Change Data Capture) captura todos los cambios que ocurren durante el Full Load. Al finalizar, ambas bases están sincronizadas y el cutover es instantáneo."
+  },
+  {
+    "id": 119,
+    "d": "D3",
+    "q": "¿Cuál es la diferencia entre AWS DMS y AWS DataSync?",
+    "opts": [
+      "Son equivalentes, DataSync es más moderno",
+      "DMS migra bases de datos; DataSync transfiere archivos y datos no estructurados entre sistemas de almacenamiento",
+      "DMS es para datos en S3, DataSync para RDS",
+      "DataSync requiere SCT, DMS no"
+    ],
+    "c": 1,
+    "exp": "DMS = migración de bases de datos relacionales y NoSQL (Oracle, MySQL, DynamoDB, etc.). DataSync = transferencia de datos de archivos: NFS, SMB, HDFS → S3, EFS, FSx. Son para propósitos distintos. Si el escenario habla de migrar una base de datos → DMS. Si habla de sincronizar archivos/directorios entre almacenamiento → DataSync."
+  },
+  {
+    "id": 120,
+    "d": "D3",
+    "q": "Una empresa tiene una aplicación on-premises que usa Apache ActiveMQ con el protocolo JMS. Quiere migrar a AWS sin reescribir el código. ¿Qué servicio usar?",
+    "opts": [
+      "Amazon SQS",
+      "Amazon SNS",
+      "Amazon MQ",
+      "Amazon Kinesis"
+    ],
+    "c": 2,
+    "exp": "Amazon MQ es el servicio correcto cuando la aplicación ya usa un broker tradicional (ActiveMQ, RabbitMQ) con protocolos estándar como JMS, AMQP o MQTT. SQS y SNS son servicios AWS-nativos que requieren cambiar el código para usar la API de AWS. Amazon MQ soporta JMS nativamente, permitiendo migrar sin modificar la aplicación."
+  },
+  {
+    "id": 121,
+    "d": "D3",
+    "q": "¿Qué protocolos de mensajería soporta Amazon MQ que NO soportan SQS ni SNS?",
+    "opts": [
+      "HTTP y WebSocket",
+      "JMS, AMQP, MQTT, OpenWire y STOMP",
+      "gRPC y Thrift",
+      "XMPP y IRC"
+    ],
+    "c": 1,
+    "exp": "Amazon MQ soporta los protocolos estándar de mensajería: JMS (Java Message Service), AMQP, MQTT, OpenWire y STOMP. Estos son estándares del sector usados por brokers tradicionales como ActiveMQ y RabbitMQ. SQS y SNS solo se integran mediante el SDK de AWS y sus propias APIs, no hablan estos protocolos de mensajería estándar."
+  },
+  {
+    "id": 122,
+    "d": "D3",
+    "q": "¿Cuándo deberías elegir Amazon SQS en lugar de Amazon MQ para una nueva aplicación en la nube?",
+    "opts": [
+      "Cuando la app ya usa RabbitMQ on-premises",
+      "Cuando necesitas protocolo AMQP",
+      "Cuando construyes una app cloud-native que necesita colas con escala ilimitada y sin gestionar infraestructura",
+      "Cuando necesitas compatibilidad con JMS"
+    ],
+    "c": 2,
+    "exp": "SQS es la elección correcta para aplicaciones nuevas cloud-native: es serverless, escala automáticamente a cualquier volumen, no necesitas gestionar brokers ni instancias. Amazon MQ es para migración de aplicaciones existentes que ya usan ActiveMQ/RabbitMQ. Si el examen dice \"nueva aplicación\" o \"cloud-native\" → SQS/SNS. Si dice \"migrar\" o \"JMS/AMQP\" → Amazon MQ."
+  },
+  {
+    "id": 123,
+    "d": "D3",
+    "q": "Una empresa tiene miles de sensores de temperatura en fábricas enviando datos cada 5 segundos. ¿Qué servicio AWS gestiona la conexión segura de todos esos dispositivos a la nube?",
+    "opts": [
+      "Amazon SQS",
+      "Amazon Kinesis",
+      "AWS IoT Core",
+      "Amazon MQ"
+    ],
+    "c": 2,
+    "exp": "AWS IoT Core está diseñado específicamente para conectar dispositivos IoT a AWS de forma segura y escalable. Soporta miles de millones de dispositivos usando el protocolo MQTT (ligero, ideal para sensores). Los datos recibidos pueden enrutarse a Kinesis, DynamoDB, Lambda u otros servicios mediante el Rules Engine."
+  },
+  {
+    "id": 124,
+    "d": "D3",
+    "q": "Un termostato inteligente se desconecta de internet. Mientras está offline, el usuario cambia la temperatura deseada desde la app. ¿Qué componente de IoT Core garantiza que el dispositivo reciba ese cambio cuando vuelva a conectarse?",
+    "opts": [
+      "Rules Engine",
+      "IoT Registry",
+      "Device Shadow",
+      "IoT Certificate"
+    ],
+    "c": 2,
+    "exp": "El Device Shadow (o Thing Shadow) es una representación virtual del dispositivo en la nube. Almacena el estado \"desired\" (lo que quieres) y el \"reported\" (lo que reportó el dispositivo). Cuando el dispositivo vuelve a conectarse, IoT Core sincroniza automáticamente el estado deseado con el dispositivo, asegurando que no se pierdan los comandos enviados mientras estaba offline."
+  },
+  {
+    "id": 125,
+    "d": "D3",
+    "q": "¿Qué componente de AWS IoT Core permite que los mensajes de un sensor se almacenen automáticamente en DynamoDB cuando la temperatura supere 35°C?",
+    "opts": [
+      "Device Shadow",
+      "IoT Registry",
+      "Rules Engine",
+      "IoT Greengrass"
+    ],
+    "c": 2,
+    "exp": "El Rules Engine de IoT Core evalúa los mensajes entrantes con reglas tipo SQL (ej: SELECT * FROM sensores WHERE temperatura > 35) y enruta el mensaje a servicios AWS como DynamoDB, Lambda, S3, Kinesis o SNS. Es el componente de integración que conecta IoT Core con el resto del ecosistema AWS."
+  },
+  {
+    "id": 126,
+    "d": "D3",
+    "q": "¿Qué protocolo de comunicación usa principalmente AWS IoT Core y por qué es el más adecuado para dispositivos IoT?",
+    "opts": [
+      "HTTP/REST porque es el más universal",
+      "gRPC porque es binario y rápido",
+      "MQTT porque es ligero y diseñado para dispositivos con recursos limitados",
+      "AMQP porque es el estándar empresarial"
+    ],
+    "c": 2,
+    "exp": "MQTT (Message Queuing Telemetry Transport) es el protocolo principal de IoT Core. Fue diseñado específicamente para dispositivos con recursos limitados (poca CPU, poca batería) y redes con alta latencia o poco ancho de banda. Usa un modelo publish/subscribe donde los dispositivos publican en topics y los servicios suscritos reciben los mensajes. Consume mucho menos ancho de banda que HTTP."
+  },
+  {
+    "id": 127,
+    "d": "D3",
+    "q": "Una tienda online necesita enviar automáticamente un email de confirmación a cada cliente cuando realiza un pedido. ¿Qué servicio AWS usar?",
+    "opts": [
+      "Amazon SNS",
+      "Amazon SQS",
+      "Amazon SES",
+      "Amazon Pinpoint"
+    ],
+    "c": 2,
+    "exp": "Amazon SES es el servicio diseñado para enviar emails transaccionales (confirmaciones de pedido, facturas, reseteo de contraseña) desde aplicaciones. Es confiable, escalable y con alta entregabilidad. SNS puede enviar emails pero solo en texto plano como parte de un sistema pub/sub — no está diseñado para emails transaccionales ricos con plantillas HTML."
+  },
+  {
+    "id": 128,
+    "d": "D3",
+    "q": "¿Cuál es el modo inicial de las cuentas nuevas de Amazon SES y qué limitación impone?",
+    "opts": [
+      "Modo producción — sin limitaciones desde el inicio",
+      "Modo sandbox — solo puede enviar a direcciones de email verificadas",
+      "Modo trial — máximo 100 emails por día",
+      "Modo restringido — requiere aprobación de AWS por email"
+    ],
+    "c": 1,
+    "exp": "Las cuentas nuevas de SES comienzan en sandbox. En este modo solo puedes enviar emails a direcciones que hayas verificado previamente en SES (ideal para pruebas). Para enviar a cualquier destinatario, debes solicitar a AWS el acceso a producción, demostrando que tienes una política anti-spam y una razón legítima de negocio."
+  },
+  {
+    "id": 129,
+    "d": "D3",
+    "q": "Una empresa quiere enviar newsletters mensuales a 500.000 suscriptores con imágenes, links y tracking de aperturas. ¿Qué servicio AWS es el más adecuado?",
+    "opts": [
+      "Amazon SNS con endpoints de email",
+      "Amazon SES",
+      "Amazon SQS con Lambda",
+      "AWS Pinpoint con SES"
+    ],
+    "c": 1,
+    "exp": "Amazon SES está diseñado para envío de emails en bulk (masivo) con capacidad de millones de emails por día, soporte de HTML completo, plantillas, y métricas de entregabilidad (bounces, quejas, tasas de apertura y clics). SNS con email endpoint solo envía texto plano y no tiene capacidades de marketing email. SES es la base del email marketing en AWS."
+  },
+  {
+    "id": 130,
+    "d": "D3",
+    "q": "¿Qué puede hacer Amazon SES además de enviar emails?",
+    "opts": [
+      "Solo envía emails, no tiene otras funcionalidades",
+      "Puede recibir emails entrantes y enrutarlos a S3, Lambda o SNS",
+      "Puede enviar SMS además de emails",
+      "Puede gestionar calendarios y reuniones"
+    ],
+    "c": 1,
+    "exp": "Amazon SES tiene capacidad bidireccional: además de enviar, puede RECIBIR emails entrantes. Cuando llega un email a tu dominio configurado en SES, puedes enrutarlo automáticamente a: S3 (almacenar el email), Lambda (procesar el contenido), SNS (notificar). Útil para sistemas de soporte, procesamiento de respuestas o formularios por email."
+  },
+  {
+    "id": 131,
+    "d": "D3",
+    "q": "Una empresa necesita habilitar HTTPS en su Application Load Balancer. ¿Qué servicio AWS provee el certificado SSL/TLS de forma gratuita con renovación automática?",
+    "opts": [
+      "AWS KMS",
+      "AWS Certificate Manager (ACM)",
+      "AWS Secrets Manager",
+      "AWS IAM con certificados X.509"
+    ],
+    "c": 1,
+    "exp": "AWS Certificate Manager (ACM) emite certificados SSL/TLS públicos de forma gratuita para usar con servicios AWS como ALB, CloudFront y API Gateway. La renovación es automática cuando se usa validación DNS, eliminando el riesgo de expiración. KMS gestiona claves de cifrado, no certificados TLS para HTTPS."
+  },
+  {
+    "id": 132,
+    "d": "D3",
+    "q": "Un equipo configura una distribución CloudFront con HTTPS usando ACM. El certificado fue creado en eu-west-1. ¿Qué problema tendrán?",
+    "opts": [
+      "Ninguno, CloudFront acepta certificados de cualquier región",
+      "El certificado no funcionará — CloudFront requiere certificados ACM en us-east-1",
+      "Deberán pagar por el certificado al ser de otra región",
+      "CloudFront solo soporta certificados de terceros, no ACM"
+    ],
+    "c": 1,
+    "exp": "CloudFront es un servicio global que requiere que los certificados ACM estén en us-east-1 (N. Virginia). Aunque tu origen esté en Europa, el certificado para CloudFront debe crearse en us-east-1. Es una de las trampas más comunes del examen. La solución: crear un nuevo certificado ACM en us-east-1 y asignarlo a la distribución."
+  },
+  {
+    "id": 133,
+    "d": "D3",
+    "q": "¿Cuál es la diferencia entre validación DNS y validación por email en ACM?",
+    "opts": [
+      "No hay diferencia, ambas renuevan automáticamente",
+      "DNS validation renueva automáticamente; email validation requiere acción manual en cada renovación",
+      "Email validation es más segura y siempre se recomienda",
+      "DNS validation cuesta dinero, email validation es gratis"
+    ],
+    "c": 1,
+    "exp": "Con DNS validation, ACM añade un registro CNAME a tu DNS y puede verificar y renovar el certificado automáticamente sin intervención humana. Con email validation, AWS envía un correo al propietario del dominio que debe hacer clic para aprobar la renovación — si el correo se pierde o no se ve, el certificado expira. DNS validation es siempre la opción recomendada."
+  },
+  {
+    "id": 134,
+    "d": "D3",
+    "q": "¿En qué caso NO puedes usar un certificado público de ACM directamente?",
+    "opts": [
+      "En un ALB con múltiples dominios",
+      "En una distribución CloudFront",
+      "Instalado directamente en una instancia EC2",
+      "En API Gateway con dominio personalizado",
+      "Los certificados públicos de ACM no pueden exportarse ni descargarse para instalarlos manualmente en servidores como EC2. Están \"bound\" a los servicios AWS que los usan (ALB, CloudFront, API Gateway). Para HTTPS directo en EC2, necesitas: obtener un certificado de otra CA (DigiCert, Let\\",
+      "},\n// Global Accelerator\n{id:135,d:",
+      ",q:",
+      "Amazon CloudFront",
+      "AWS Global Accelerator",
+      "Amazon Route 53 con latency routing",
+      "AWS Direct Connect"
+    ],
+    "c": 1,
+    "exp": "AWS Global Accelerator enruta el tráfico de los usuarios al Edge Location más cercano y luego lo mueve por la red privada de AWS hasta la app en us-east-1. Esto elimina la variabilidad del internet público. CloudFront también reduce latencia pero lo hace cacheando contenido estático — no sirve para contenido dinámico. Global Accelerator no cachea, simplemente optimiza el routing."
+  },
+  {
+    "id": 136,
+    "d": "D3",
+    "q": "¿Cuál es la diferencia principal entre AWS Global Accelerator y Amazon CloudFront?",
+    "opts": [
+      "Global Accelerator cachea contenido, CloudFront no",
+      "CloudFront es para TCP/UDP, Global Accelerator solo para HTTP",
+      "Global Accelerator mejora el routing por red privada AWS sin cachear; CloudFront cachea contenido estático en Edge Locations",
+      "Son equivalentes, Global Accelerator es más nuevo"
+    ],
+    "c": 2,
+    "exp": "La diferencia clave: CloudFront = CDN que CACHEA contenido (imágenes, videos, HTML) en Edge Locations → reduces carga en el origen. Global Accelerator = NO cachea, enruta cualquier tráfico TCP/UDP por la red privada de AWS → reduces latencia para contenido dinámico, gaming, VoIP. Ambos usan Edge Locations pero de forma diferente."
+  },
+  {
+    "id": 137,
+    "d": "D3",
+    "q": "¿Qué característica de AWS Global Accelerator permite que las IPs de una aplicación no cambien aunque se migren los recursos a otra región?",
+    "opts": [
+      "DNS dinámico de Route 53",
+      "Traffic dials del endpoint group",
+      "Las 2 IPs Anycast estáticas del accelerator",
+      "Health checks automáticos"
+    ],
+    "c": 2,
+    "exp": "Global Accelerator asigna 2 IPs Anycast estáticas como puntos de entrada. Estas IPs no cambian nunca, independientemente de los cambios en los endpoints (mover de ALB a NLB, cambiar de región, etc.). Esto es útil para clientes que tienen las IPs hardcodeadas en firewalls o aplicaciones y no pueden cambiarlas fácilmente. Con CloudFront usas un nombre DNS que puede cambiar."
+  },
+  {
+    "id": 138,
+    "d": "D3",
+    "q": "¿Para qué tipo de aplicación es más adecuado AWS Global Accelerator comparado con CloudFront?",
+    "opts": [
+      "Un sitio web estático con imágenes y CSS",
+      "Un videojuego online multiplayer global con tráfico UDP",
+      "Una CDN de videos en streaming",
+      "Un blog con contenido HTML cacheable"
+    ],
+    "c": 1,
+    "exp": "Global Accelerator soporta TCP y UDP y está optimizado para aplicaciones que necesitan baja latencia global SIN caché: videojuegos online (UDP, tiempo real), VoIP, APIs de trading financiero, IoT en tiempo real. CloudFront es ideal para el resto de opciones (sitio estático, videos, blog) porque cachea el contenido en Edge y reduce la carga en el origen."
+  },
+  {
+    "id": 139,
+    "d": "D3",
+    "q": "Una empresa quiere ver en un único dashboard el estado de todas sus migraciones a AWS: servidores, bases de datos y aplicaciones. ¿Qué servicio usar?",
+    "opts": [
+      "AWS CloudTrail",
+      "AWS Migration Hub",
+      "AWS Config",
+      "AWS Systems Manager"
+    ],
+    "c": 1,
+    "exp": "AWS Migration Hub es exactamente eso: un panel centralizado que agrega el estado de todas las migraciones desde herramientas como Application Migration Service (MGN), DMS y partners. No ejecuta migraciones, solo da visibilidad. CloudTrail registra llamadas API, Config rastrea configuraciones, Systems Manager gestiona operaciones de instancias."
+  },
+  {
+    "id": 140,
+    "d": "D3",
+    "q": "¿Qué herramienta AWS descubre automáticamente los servidores on-premises y sus dependencias para preparar una migración?",
+    "opts": [
+      "AWS Migration Hub",
+      "AWS Application Discovery Service",
+      "AWS DMS",
+      "AWS Config"
+    ],
+    "c": 1,
+    "exp": "AWS Application Discovery Service descubre e inventaria servidores on-premises junto con sus dependencias de red y procesos. Tiene dos modos: agentless (integración con VMware vCenter) y agent-based (instala agente en cada servidor para más detalle). Los datos se envían a Migration Hub para planificar la migración."
+  },
+  {
+    "id": 141,
+    "d": "D3",
+    "q": "¿Cuál es la diferencia entre AWS Migration Hub y AWS Application Migration Service (MGN)?",
+    "opts": [
+      "Son el mismo servicio con nombres distintos",
+      "Migration Hub descubre y planifica; MGN ejecuta la migración de servidores",
+      "MGN hace seguimiento, Migration Hub mueve los datos",
+      "Migration Hub es para bases de datos, MGN para redes"
+    ],
+    "c": 1,
+    "exp": "Migration Hub = visibilidad y tracking centralizado (no mueve nada). Application Migration Service (MGN) = el servicio que EJECUTA la migración de servidores físicos, virtuales o cloud a AWS mediante replicación continua (lift & shift). En el flujo completo: Discovery Service descubre → Migration Hub planifica y hace seguimiento → MGN/DMS ejecutan la migración real."
+  },
+  {
+    "id": 142,
+    "d": "D2",
+    "q": "Un auditor externo solicita evidencia de que la infraestructura AWS cumple con PCI DSS y SOC 2. ¿Qué servicio AWS proporciona esos documentos?",
+    "opts": [
+      "AWS Security Hub",
+      "AWS Config",
+      "AWS Artifact",
+      "AWS CloudTrail"
+    ],
+    "c": 2,
+    "exp": "AWS Artifact es el portal donde se descargan los reportes de cumplimiento de AWS generados por auditores terceros: SOC 1/2/3, PCI DSS, ISO 27001, HIPAA, FedRAMP. Security Hub verifica el cumplimiento activamente pero no genera reportes descargables para auditores externos. Artifact es la respuesta cuando se piden \"documentos\", \"reportes\" o \"evidencia\" de compliance de AWS."
+  },
+  {
+    "id": 143,
+    "d": "D2",
+    "q": "Una empresa de salud necesita firmar un acuerdo con AWS para procesar datos protegidos de pacientes bajo la ley HIPAA. ¿Dónde se gestiona ese acuerdo?",
+    "opts": [
+      "AWS IAM con políticas específicas",
+      "AWS Artifact — sección Agreements (BAA)",
+      "AWS Security Hub con estándar HIPAA",
+      "AWS Config con reglas de compliance HIPAA"
+    ],
+    "c": 1,
+    "exp": "El Business Associate Addendum (BAA) es el acuerdo legal requerido por HIPAA cuando se procesan datos de salud protegidos (PHI) en AWS. Este acuerdo se revisa, acepta y gestiona directamente en AWS Artifact, sección Agreements. Sin el BAA firmado, AWS no puede ser usado para cargas de trabajo HIPAA. IAM, Security Hub y Config no gestionan acuerdos legales."
+  },
+  {
+    "id": 144,
+    "d": "D2",
+    "q": "¿Cuál de estos describe correctamente qué es AWS Artifact?",
+    "opts": [
+      "Herramienta de monitoreo de seguridad que detecta vulnerabilidades en tiempo real",
+      "Portal de autoservicio para descargar reportes de cumplimiento de AWS y gestionar acuerdos legales",
+      "Servicio que rastrea todos los cambios de configuración de recursos AWS",
+      "Sistema de alertas que notifica cuando se incumple una política de seguridad"
+    ],
+    "c": 1,
+    "exp": "AWS Artifact es únicamente un portal de documentación y acuerdos — no monitorea, no detecta, no alerta. Su valor está en dar acceso a los reportes que los auditores de terceros hacen sobre AWS (SOC, PCI, ISO) y en permitir gestionar acuerdos como el BAA para HIPAA. Es pasivo: descarga documentos, no ejecuta acciones."
+  },
+  {
+    "id": 145,
+    "d": "D3",
+    "q": "Una persona sin experiencia en AWS quiere lanzar un sitio WordPress con costo fijo de $5/mes sin configurar VPCs ni grupos de seguridad. ¿Qué servicio usar?",
+    "opts": [
+      "Amazon EC2 t2.micro",
+      "Amazon Lightsail",
+      "AWS Elastic Beanstalk",
+      "Amazon ECS con Fargate"
+    ],
+    "c": 1,
+    "exp": "Amazon Lightsail es la respuesta cuando el escenario menciona \"simple\", \"precio fijo\", \"WordPress\", \"sin experiencia\" o \"pequeña empresa\". Incluye todo en un precio mensual fijo: instancia, SSD, transferencia, IP estática y DNS. No requiere configurar VPCs, grupos de seguridad ni tipos de instancia. EC2 y Beanstalk ofrecen más control pero más complejidad."
+  },
+  {
+    "id": 146,
+    "d": "D3",
+    "q": "¿Qué tiene Amazon Lightsail que NO tiene Amazon EC2 por defecto?",
+    "opts": [
+      "Auto Scaling automático",
+      "Precio mensual fijo y predecible con todo incluido (cómputo + almacenamiento + transferencia + IP estática)",
+      "Soporte para contenedores Docker a gran escala",
+      "Integración con más de 200 servicios AWS"
+    ],
+    "c": 1,
+    "exp": "El diferenciador clave de Lightsail es el precio fijo mensual todo incluido: pagas una cantidad fija y obtienes la instancia, SSD, cuota de transferencia de datos, IP estática y gestión de DNS en un solo paquete. EC2 cobra por separado la instancia, el almacenamiento EBS, la transferencia de datos y la IP elástica — el costo es variable y puede ser difícil de predecir."
+  },
+  {
+    "id": 147,
+    "d": "D3",
+    "q": "¿Cuándo NO deberías usar Amazon Lightsail?",
+    "opts": [
+      "Para lanzar un blog personal",
+      "Para una app de WordPress de pequeña empresa",
+      "Para una aplicación que necesita auto scaling y soporte de millones de usuarios",
+      "Para un entorno de desarrollo y pruebas simple"
+    ],
+    "c": 2,
+    "exp": "Lightsail no soporta auto scaling automático ni la integración profunda con servicios AWS como VPC, Security Groups avanzados o IAM roles granulares. Si una aplicación necesita escalar automáticamente con la demanda (millones de usuarios), la respuesta es EC2 con Auto Scaling Groups. Lightsail es para casos simples con tráfico predecible y bajo volumen."
+  },
+  {
+    "id": 148,
+    "d": "D1",
+    "q": "Una empresa financiera en Europa debe cumplir una regulación que impide que los datos de clientes salgan del país, pero quiere usar servicios AWS. ¿Qué solución usar?",
+    "opts": [
+      "Amazon S3 con bucket policy de región",
+      "AWS Outposts",
+      "AWS Local Zones",
+      "AWS Wavelength"
+    ],
+    "c": 1,
+    "exp": "AWS Outposts lleva hardware físico de AWS a las instalaciones del cliente dentro del país. Los datos nunca salen de esas instalaciones, cumpliendo requisitos de residencia de datos. El cliente usa las mismas APIs y servicios AWS (EC2, EBS, S3, RDS) pero ejecutándose localmente. S3 con bucket policy solo restringe el acceso, no garantiza residencia física de datos."
+  },
+  {
+    "id": 149,
+    "d": "D1",
+    "q": "¿Cuál es la diferencia entre AWS Outposts y la familia AWS Snow?",
+    "opts": [
+      "Son equivalentes, Snow es la versión portátil de Outposts",
+      "Outposts es infraestructura AWS permanente en tu datacenter; Snow es dispositivos temporales para migración offline de datos",
+      "Snow ofrece más servicios AWS que Outposts",
+      "Outposts es solo para empresas grandes, Snow para pymes"
+    ],
+    "c": 1,
+    "exp": "Outposts = infraestructura permanente: AWS instala racks en tu datacenter y los gestiona indefinidamente para ejecutar servicios AWS localmente. Snow Family = temporal: AWS te envía un dispositivo (Snowcone, Snowball, Snowmobile) para copiar datos, lo devuelves a AWS y ellos los cargan en S3. Propósitos completamente distintos: Outposts para operar, Snow para migrar."
+  },
+  {
+    "id": 150,
+    "d": "D1",
+    "q": "¿Cuál de estas afirmaciones describe correctamente AWS Outposts?",
+    "opts": [
+      "Es un servicio de migración de datos desde on-premises a S3",
+      "Es hardware físico de AWS instalado y gestionado por AWS en las instalaciones del cliente",
+      "Es una región de AWS ubicada cerca de ciudades para reducir latencia",
+      "Es un servicio de VPN para conectar on-premises con AWS de forma segura"
+    ],
+    "c": 1,
+    "exp": "AWS Outposts lleva la infraestructura AWS físicamente al datacenter del cliente. AWS es responsable de instalar, mantener, actualizar y operar el hardware. El cliente usa los mismos servicios AWS (EC2, EBS, S3, RDS) con las mismas APIs, pero corriendo localmente. Esto lo diferencia de Local Zones (AWS gestiona la instalación en otro lugar) y de VPN (que solo conecta redes)."
+  },
+  {
+    "id": 151,
+    "d": "D3",
+    "q": "Una empresa quiere reemplazar su call center físico con una solución en la nube que pueda manejar millones de llamadas sin infraestructura telefónica. ¿Qué servicio AWS usar?",
+    "opts": [
+      "Amazon Lex",
+      "Amazon Chime",
+      "Amazon Connect",
+      "Amazon SNS"
+    ],
+    "c": 2,
+    "exp": "Amazon Connect es el servicio de centro de contacto en la nube de AWS. Permite crear un call center completamente funcional (voz + chat) en minutos, sin hardware telefónico. Escala automáticamente y cobra solo por minuto de uso. Amazon Lex es el bot NLU que puede integrarse dentro de Connect para IVR inteligente, pero Lex solo no es un call center completo."
+  },
+  {
+    "id": 152,
+    "d": "D3",
+    "q": "¿Qué arquitectura combina Amazon Connect y Amazon Lex para atender llamadas automáticamente?",
+    "opts": [
+      "Connect graba la llamada y Lex la transcribe",
+      "Connect recibe la llamada y la enruta a Lex, que entiende el lenguaje natural del cliente y responde — si es necesario, transfiere a un agente humano",
+      "Lex gestiona el call center y Connect solo hace el billing",
+      "Son servicios independientes que no se integran"
+    ],
+    "c": 1,
+    "exp": "La arquitectura IVR inteligente: (1) Cliente llama → Amazon Connect recibe y gestiona la llamada. (2) Connect pasa la llamada a Amazon Lex, que entiende lo que dice el cliente (NLU), detecta la intención y responde automáticamente. (3) Si la consulta es compleja, Lex transfiere de vuelta a Connect para asignar un agente humano. Esta arquitectura permite atender la mayoría de llamadas sin intervención humana."
+  },
+  {
+    "id": 153,
+    "d": "D3",
+    "q": "¿Qué característica de Amazon Connect usa ML para analizar el sentimiento del cliente durante las llamadas?",
+    "opts": [
+      "Amazon Transcribe integrado",
+      "CloudWatch Sentiment Metrics",
+      "Contact Lens for Amazon Connect",
+      "Amazon Comprehend directo"
+    ],
+    "c": 2,
+    "exp": "Contact Lens for Amazon Connect es la funcionalidad de ML integrada que analiza las grabaciones de llamadas: detecta sentimiento del cliente (positivo/negativo/neutro), identifica keywords clave, evalúa la calidad del agente y genera transcripciones automáticas. Permite a supervisores identificar llamadas problemáticas sin escucharlas todas."
+  },
+  {
+    "id": 154,
+    "d": "D3",
+    "q": "Una empresa quiere permitir que sus empleados accedan a su escritorio corporativo completo desde casa usando su propio laptop o tablet. ¿Qué servicio AWS usar?",
+    "opts": [
+      "AWS VPN Site-to-Site",
+      "Amazon AppStream 2.0",
+      "Amazon WorkSpaces",
+      "Amazon WorkDocs"
+    ],
+    "c": 2,
+    "exp": "Amazon WorkSpaces provee escritorios virtuales completos y persistentes en la nube (DaaS). Cada empleado tiene su propio escritorio Windows o Linux con sus apps, archivos y configuración. Acceden desde cualquier dispositivo — el laptop personal actúa como \"ventana\" al escritorio corporativo en AWS. Los datos nunca salen de AWS al dispositivo local."
+  },
+  {
+    "id": 155,
+    "d": "D3",
+    "q": "¿Cuál es la diferencia entre Amazon WorkSpaces y Amazon AppStream 2.0?",
+    "opts": [
+      "WorkSpaces es más barato que AppStream",
+      "WorkSpaces da escritorio completo y persistente; AppStream 2.0 transmite aplicaciones específicas sin escritorio completo",
+      "AppStream 2.0 solo funciona en Windows, WorkSpaces en cualquier OS",
+      "Son equivalentes, solo difieren en precio"
+    ],
+    "c": 1,
+    "exp": "WorkSpaces = DaaS completo: escritorio entero (Windows/Linux) persistente, los datos se guardan entre sesiones, ideal para trabajadores remotos. AppStream 2.0 = streaming de aplicaciones: el usuario accede solo a una app específica desde el navegador, sin escritorio completo, sin persistencia. Ejemplo: dar acceso a AutoCAD a 1000 diseñadores sin instalar nada — AppStream 2.0. Dar escritorio corporativo completo a 500 empleados remotos — WorkSpaces."
+  },
+  {
+    "id": 156,
+    "d": "D3",
+    "q": "¿Por qué Amazon WorkSpaces es especialmente adecuado para industrias con requisitos estrictos de seguridad de datos?",
+    "opts": [
+      "Porque cifra todos los archivos automáticamente con KMS",
+      "Porque los datos residen en AWS y nunca se almacenan en el dispositivo local del usuario",
+      "Porque requiere autenticación multifactor obligatoria",
+      "Porque es el único servicio de escritorio aprobado por HIPAA"
+    ],
+    "c": 1,
+    "exp": "La ventaja de seguridad clave de WorkSpaces es que los datos viven en AWS, no en el dispositivo local. Si el laptop del empleado es robado o infectado, los datos corporativos están seguros en la nube. El dispositivo local solo muestra la pantalla (como un thin client). Ideal para salud (HIPAA), finanzas y cualquier sector donde los datos no pueden salir de la infraestructura controlada."
+  },
+  {
+    "id": 157,
+    "d": "D1",
+    "q": "¿Cuál es la diferencia principal entre AWS Wavelength y AWS Local Zones?",
+    "opts": [
+      "Wavelength usa hardware de AWS; Local Zones usa hardware de terceros",
+      "Wavelength despliega compute DENTRO de redes 5G de operadores; Local Zones extiende AWS cerca de ciudades en instalaciones propias de AWS",
+      "Wavelength está disponible globalmente; Local Zones solo en EE.UU.",
+      "Wavelength es para contenido estático; Local Zones para compute dinámico"
+    ],
+    "c": 1,
+    "exp": "Wavelength lleva EC2/EBS al interior de la red del operador 5G — el tráfico de un dispositivo 5G nunca sale de la red móvil para llegar a AWS. Local Zones son extensiones de una Región AWS instaladas por AWS cerca de una ciudad (ej. Los Ángeles, Buenos Aires). En ambos casos la latencia es muy baja, pero el TARGET es diferente: Wavelength = dispositivos 5G móviles; Local Zones = usuarios/apps en una ciudad específica."
+  },
+  {
+    "id": 158,
+    "d": "D1",
+    "q": "Una empresa de juegos quiere ofrecer experiencias de AR/VR con latencia de 1-2ms a usuarios en redes 5G. ¿Qué servicio AWS usar?",
+    "opts": [
+      "AWS Local Zones",
+      "Amazon CloudFront",
+      "AWS Wavelength",
+      "AWS Outposts"
+    ],
+    "c": 2,
+    "exp": "AWS Wavelength es la única opción que consigue latencia de un dígito de milisegundos (1-5ms) para dispositivos 5G porque el cómputo vive DENTRO de la red 5G del operador. CloudFront reduce latencia de contenido estático pero no llega a 1-2ms. Local Zones logran <10ms pero no son tan bajas como Wavelength. Outposts está en el datacenter del cliente, no en la red 5G."
+  },
+  {
+    "id": 159,
+    "d": "D1",
+    "q": "Un estudio de producción en Los Ángeles necesita renderizar videos con latencia <10ms desde sus oficinas. ¿Qué servicio AWS recomendarías?",
+    "opts": [
+      "AWS Wavelength",
+      "AWS Local Zones",
+      "Amazon CloudFront",
+      "AWS Outposts"
+    ],
+    "c": 1,
+    "exp": "AWS Local Zones es la respuesta correcta. Extiende la infraestructura de AWS a ciudades específicas como Los Ángeles, permitiendo latencia <10ms a usuarios en esa ciudad. Ideal para media & entertainment (renderizado, edición), trading financiero, y gaming local. Wavelength es para dispositivos 5G móviles, no para estudios de producción fijos."
+  },
+  {
+    "id": 160,
+    "d": "D1",
+    "q": "¿Cuál de las siguientes opciones describe CORRECTAMENTE las cuatro formas de llevar AWS cerca del usuario?",
+    "opts": [
+      "Wavelength=ciudades; Local Zones=5G; Outposts=caché; Edge Locations=datacenter propio",
+      "Wavelength=5G/operador; Local Zones=ciudades/AWS; Outposts=datacenter cliente; Edge Locations=caché CloudFront global",
+      "Wavelength=IoT; Local Zones=gaming; Outposts=backup; Edge Locations=ML",
+      "Todos son equivalentes, solo difieren en precio"
+    ],
+    "c": 1,
+    "exp": "La tabla comparativa completa: (1) Wavelength → cómputo DENTRO de red 5G del operador, para apps móviles 5G con latencia ~1ms. (2) Local Zones → extensión AWS cerca de ciudades (instalación de AWS), para usuarios urbanos con <10ms. (3) Outposts → hardware AWS EN TU datacenter/edificio, para residencia de datos o integración on-prem. (4) Edge Locations → puntos de presencia para caché de CloudFront y resolución DNS de Route 53, distribución global de contenido."
+  },
+  {
+    "id": 161,
+    "d": "D3",
+    "q": "Un equipo de desarrollo necesita almacenar cadenas de conexión y variables de entorno de su aplicación de forma centralizada y segura, sin pagar por rotación automática. ¿Qué servicio usar?",
+    "opts": [
+      "AWS Secrets Manager",
+      "AWS Systems Manager Parameter Store",
+      "AWS KMS",
+      "AWS Config"
+    ],
+    "c": 1,
+    "exp": "SSM Parameter Store almacena configuración y secretos de forma jerárquica (ej: /mi-app/prod/db-password). Los parámetros estándar son gratuitos. Puede cifrar valores con KMS usando tipo SecureString. NO rota automáticamente — esa es la diferencia con Secrets Manager. Para cadenas de conexión y config de app que no necesitan rotación automática, Parameter Store es la opción más económica."
+  },
+  {
+    "id": 162,
+    "d": "D2",
+    "q": "Un administrador necesita acceder a instancias EC2 en subredes privadas sin abrir el puerto 22 ni usar claves SSH. ¿Qué herramienta de AWS Systems Manager usar?",
+    "opts": [
+      "SSM Run Command",
+      "SSM Session Manager",
+      "SSM Patch Manager",
+      "SSM Parameter Store"
+    ],
+    "c": 1,
+    "exp": "SSM Session Manager permite acceso shell interactivo a instancias EC2 (y servidores on-prem) directamente desde la consola AWS o CLI, sin necesitar el puerto SSH 22 abierto, sin claves SSH, y sin bastión. Toda la sesión queda registrada en CloudTrail y S3. Mejora la seguridad al eliminar puertos abiertos y gestión de claves."
+  },
+  {
+    "id": 163,
+    "d": "D3",
+    "q": "Una empresa quiere orquestar un proceso de pedido que involucra: verificar inventario → procesar pago → actualizar BD → enviar email de confirmación. Si algún paso falla, debe reintentarlo. ¿Qué servicio AWS usar?",
+    "opts": [
+      "Amazon SQS con múltiples colas",
+      "AWS Step Functions",
+      "Amazon EventBridge con múltiples reglas",
+      "AWS Lambda encadenado manualmente"
+    ],
+    "c": 1,
+    "exp": "AWS Step Functions es el orquestador ideal para workflows multi-paso. Define el proceso como una máquina de estados con pasos secuenciales, lógica de decisión (Choice), reintentos automáticos (Retry) y manejo de errores (Catch). Cada paso puede ser un Lambda, una llamada a DynamoDB, SNS, etc. SQS desacopla pero no orquesta; EventBridge enruta eventos pero no define secuencias de pasos con retry logic."
+  },
+  {
+    "id": 164,
+    "d": "D3",
+    "q": "¿Cuál es la diferencia principal entre AWS Lambda y AWS Step Functions?",
+    "opts": [
+      "Lambda es más barato que Step Functions para todos los casos",
+      "Lambda ejecuta una función individual; Step Functions orquesta múltiples servicios en un workflow con pasos, decisiones y retry",
+      "Step Functions reemplaza completamente a Lambda",
+      "Lambda puede ejecutarse durante días; Step Functions tiene límite de 15 minutos"
+    ],
+    "c": 1,
+    "exp": "Lambda = una función sin estado, event-driven, máx 15 minutos. Step Functions = orquestador que define un flujo completo con múltiples pasos, lógica condicional (if/else visual), ejecución paralela, esperas y manejo de errores. Una arquitectura típica usa AMBOS: Step Functions define el workflow, Lambda ejecuta cada paso individual. Step Functions puede correr workflows de hasta 1 año."
+  },
+  {
+    "id": 165,
+    "d": "D3",
+    "q": "Un equipo quiere exponer una función Lambda como una API HTTP accesible desde internet, con autenticación y control de tasa de llamadas. ¿Qué servicio usar?",
+    "opts": [
+      "Application Load Balancer",
+      "Amazon API Gateway",
+      "Amazon CloudFront",
+      "AWS Direct Connect"
+    ],
+    "c": 1,
+    "exp": "Amazon API Gateway es el servicio diseñado para crear APIs REST, HTTP y WebSocket que se conectan a backends como Lambda, EC2 o cualquier endpoint HTTP. Ofrece autenticación via IAM, Cognito o Lambda Authorizer, throttling para controlar llamadas por segundo, caché de respuestas, y gestión de versiones. El trío serverless clásico del examen es: API Gateway → Lambda → DynamoDB."
+  },
+  {
+    "id": 166,
+    "d": "D3",
+    "q": "¿Cuál de las siguientes arquitecturas describe correctamente el \"trío serverless\" más común en el examen AWS CCP?",
+    "opts": [
+      "EC2 + RDS + CloudFront",
+      "API Gateway + Lambda + DynamoDB",
+      "ECS + Aurora + ALB",
+      "CloudFormation + S3 + Route53"
+    ],
+    "c": 1,
+    "exp": "El trío serverless más preguntado en CCP es API Gateway + Lambda + DynamoDB: API Gateway recibe las peticiones HTTP del cliente y las enruta; Lambda procesa la lógica de negocio (sin servidores); DynamoDB persiste los datos (NoSQL serverless). Los tres servicios escalan automáticamente, no requieren gestión de servidores, y se paga solo por uso. Esta arquitectura aparece constantemente en preguntas de \"aplicación sin servidor\"."
+  },
+  {
+    "id": 167,
+    "d": "D3",
+    "q": "Una empresa ya tiene aplicaciones en Kubernetes on-premises y quiere migrarlas a AWS con el mínimo cambio en sus herramientas y flujos de trabajo. ¿Qué servicio AWS usar?",
+    "opts": [
+      "Amazon ECS con Fargate",
+      "Amazon EKS",
+      "AWS Elastic Beanstalk",
+      "AWS Lambda"
+    ],
+    "c": 1,
+    "exp": "Amazon EKS (Elastic Kubernetes Service) es la opción correcta porque permite ejecutar Kubernetes en AWS sin necesidad de instalar y operar el plano de control. Las aplicaciones que ya usan Kubernetes on-premises se migran sin reescribir los manifiestos YAML ni cambiar las herramientas (kubectl, Helm, etc.). ECS es el orquestador propio de AWS y requeriría adaptar la configuración; Beanstalk y Lambda son para apps sin Kubernetes."
+  },
+  {
+    "id": 168,
+    "d": "D3",
+    "q": "¿Qué servicio AWS actúa como repositorio privado para almacenar y gestionar imágenes de contenedores Docker?",
+    "opts": [
+      "Amazon S3",
+      "Amazon ECR (Elastic Container Registry)",
+      "AWS CodeArtifact",
+      "Amazon EFS"
+    ],
+    "c": 1,
+    "exp": "Amazon ECR es el registro privado de imágenes Docker de AWS. Funciona como Docker Hub pero dentro del ecosistema AWS: las imágenes se cifran automáticamente, el acceso se controla con IAM, se integra nativamente con ECS y EKS para desplegar contenedores, y Amazon Inspector puede escanear las imágenes buscando vulnerabilidades. El flujo típico: CodeBuild construye la imagen → la empuja a ECR → ECS/EKS la descarga y ejecuta."
+  },
+  {
+    "id": 169,
+    "d": "D3",
+    "q": "Una empresa de investigación genómica necesita ejecutar miles de trabajos de análisis de ADN que duran entre 2 y 6 horas cada uno. ¿Qué servicio AWS es el más adecuado?",
+    "opts": [
+      "AWS Lambda",
+      "Amazon EC2 On-Demand manual",
+      "AWS Batch",
+      "Amazon Kinesis"
+    ],
+    "c": 2,
+    "exp": "AWS Batch gestiona automáticamente el aprovisionamiento de EC2 (incluyendo Spot Instances para reducir costos), el scheduling de los jobs, y la eliminación de instancias al terminar. Ideal para trabajos de larga duración (análisis genómico, modelado financiero, renderizado). Lambda tiene límite de 15 minutos y no es para batch de larga duración. EC2 manual requeriría gestión de instancias. Kinesis es para streaming en tiempo real, no batch."
+  },
+  {
+    "id": 170,
+    "d": "D3",
+    "q": "Un administrador quiere recibir alertas cuando un servicio AWS esté experimentando problemas que afectan específicamente a su cuenta. ¿Qué servicio usar?",
+    "opts": [
+      "Amazon CloudWatch Alarms",
+      "AWS Health Dashboard (Account Health)",
+      "AWS Trusted Advisor",
+      "Amazon GuardDuty"
+    ],
+    "c": 1,
+    "exp": "AWS Health Dashboard (vista Account Health, antes llamada Personal Health Dashboard) notifica proactivamente sobre eventos que afectan TUS recursos en particular: mantenimientos programados, interrupciones de servicio que impactan tus instancias EC2, expiración de certificados, etc. CloudWatch monitorea métricas de TUS aplicaciones pero no el estado de los servicios AWS en sí. Trusted Advisor da recomendaciones de optimización, no alertas de salud en tiempo real."
+  },
+  {
+    "id": 171,
+    "d": "D3",
+    "q": "Una empresa de e-commerce quiere enviar emails y SMS personalizados a segmentos de usuarios (ej: usuarios que no compraron en 30 días), medir tasas de apertura y ejecutar campañas A/B. ¿Qué servicio AWS usar?",
+    "opts": [
+      "Amazon SES",
+      "Amazon SNS",
+      "Amazon Pinpoint",
+      "Amazon Connect"
+    ],
+    "c": 2,
+    "exp": "Amazon Pinpoint es la plataforma de engagement multicanal que incluye: segmentación de audiencia (filtrar usuarios por comportamiento), campañas programadas, journeys automatizados, métricas detalladas (aperturas, clics, conversiones), y A/B testing. SES envía emails masivos/transaccionales pero no tiene segmentación ni analytics de campañas. SNS envía notificaciones técnicas pub/sub, no campañas de marketing. Connect es un call center, no una plataforma de email/SMS marketing."
+  },
+  {
+    "id": 172,
+    "d": "D2",
+    "q": "Una empresa tiene 20 cuentas AWS en AWS Organizations y quiere que sus empleados accedan a todas con sus credenciales corporativas de Active Directory sin crear usuarios IAM en cada cuenta. ¿Qué servicio usar?",
+    "opts": [
+      "AWS IAM con roles cross-account en cada cuenta",
+      "AWS IAM Identity Center (antes AWS SSO)",
+      "Amazon Cognito",
+      "AWS Directory Service solo"
+    ],
+    "c": 1,
+    "exp": "AWS IAM Identity Center proporciona SSO centralizado: los empleados se autentican una vez con sus credenciales de Active Directory corporativo y tienen acceso a todas las cuentas AWS asignadas. Elimina la necesidad de crear y gestionar usuarios IAM en cada cuenta individual. AWS lo asigna automáticamente a través de Organizations. Cognito es para usuarios finales de aplicaciones, no para empleados accediendo a la consola AWS."
+  },
+  {
+    "id": 173,
+    "d": "D2",
+    "q": "Una organización con 50 cuentas AWS quiere aplicar las mismas reglas de WAF a todos los ALBs de todas las cuentas automáticamente, incluyendo las cuentas nuevas que se creen en el futuro. ¿Qué servicio usar?",
+    "opts": [
+      "Configurar WAF manualmente en cada cuenta",
+      "AWS Firewall Manager",
+      "AWS Shield Advanced",
+      "AWS Config Rules"
+    ],
+    "c": 1,
+    "exp": "AWS Firewall Manager permite definir políticas de seguridad centralizadas (WAF, Shield Advanced, Security Groups, Network Firewall) y aplicarlas automáticamente a todos los recursos de todas las cuentas en AWS Organizations. Lo más importante: se aplica automáticamente a cuentas y recursos NUEVOS sin intervención manual. Requiere AWS Organizations habilitado. WAF manual en cada cuenta no escala y requiere gestión constante."
+  },
+  {
+    "id": 174,
+    "d": "D3",
+    "q": "Una empresa recibe logs de aplicación en tiempo real y necesita cargarlos automáticamente en Amazon S3 para análisis posterior, sin escribir código consumidor. ¿Qué servicio usar?",
+    "opts": [
+      "Amazon Kinesis Data Streams con consumidor Lambda",
+      "Amazon Kinesis Data Firehose",
+      "Amazon SQS con Lambda",
+      "AWS Glue Streaming"
+    ],
+    "c": 1,
+    "exp": "Amazon Kinesis Data Firehose es el servicio de entrega totalmente gestionado: recibe los datos del stream y los entrega automáticamente a S3, Redshift, OpenSearch o Splunk sin necesidad de escribir código consumidor. Puede transformar los datos con Lambda antes de entregarlos. Kinesis Data Streams requiere programar consumidores propios. SQS+Lambda implica más arquitectura. Firehose es la opción más simple cuando solo quieres \"datos → S3\"."
+  }
+]

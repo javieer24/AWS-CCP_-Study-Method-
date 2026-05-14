@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% block title %}Simulacro — AWS CCP Study{% endblock %}
+
+{% block content %}
+<div x-data="simApp({{ quiz | tojson }})" x-init="init()" x-cloak>
+
+  <!-- MODO: CONFIGURACIÓN -->
+  <div x-show="mode === 'config'" class="space-y-5 animate-slide-up">
+    <h1 class="text-xl font-bold text-white">📝 Simulacro CLF-C02</h1>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- Preset rápido -->
+      {% for label, href, desc, color in [
+        ('Examen Real (65q · 90min)', '/simulacro?n=65', 'Condiciones reales del examen', 'blue'),
+        ('Práctica Media (40q · 50min)', '/simulacro?n=40', 'Para práctica diaria', 'purple'),
+        ('Repaso Rápido (20q · 25min)', '/simulacro?n=20', 'Para repasar temas puntuales', 'green'),
+      ] %}
+      <a href="{{ href }}"
+         class="bg-gray-900 border border-gray-800 hover:border-{{ color }}-700 rounded-2xl p-5 transition group">
+        <p class="font-semibold text-white group-hover:text-{{ color }}-300 transition">{{ label }}</p>
+        <p class="text-gray-500 text-xs mt-1">{{ desc }}</p>
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+      <p class="text-gray-300 text-sm font-medium mb-3">Por dominio específico</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {% for d, label, color in [('D1','D1 Conceptos','yellow'),('D2','D2 Seguridad','red'),('D3','D3 Tecnología','blue'),('D4','D4 Facturación','green')] %}
+        <a href="/simulacro?d={{ d }}&n=20"
+           class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-{{ color }}-400 text-sm font-medium px-3 py-2 rounded-xl text-center transition">
+          {{ label }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button @click="start()"
+      class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-xl transition">
+      Iniciar simulacro ({{ total }} preguntas)
+    </button>
+  </div>
+
+  <!-- MODO: EXAMEN -->
+  <div x-show="mode === 'exam'" class="space-y-4 animate-slide-up">
+
+    <!-- Header cronómetro -->
+    <div class="flex items-center justify-between bg-gray-900 border border-gray-800 rounded-xl px-4 py-2">
+      <div class="text-sm text-gray-400">
+        Pregunta <span class="text-white font-bold" x-text="current + 1"></span>
+        de <span x-text="quiz.length"></span>
+      </div>
+      <div class="text-orange-400 font-mono font-bold text-lg" x-text="timeDisplay"></div>
+      <button @click="finish()" class="text-xs text-gray-500 hover:text-red-400 transition">
+        Terminar
+      </button>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="h-1.5 bg-gray-800 rounded-full overflow-hidden">
+      <div class="h-full bg-blue-500 rounded-full transition-all duration-300"
+           :style="`width: ${(current/quiz.length)*100}%`"></div>
+    </div>
+
+    <!-- Pregunta actual -->
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full"
+          :class="{
+            'bg-yellow-900/50 text-yellow-400': quiz[current].d==='D1',
+            'bg-red-900/50 text-red-400':    quiz[current].d==='D2',
+            'bg-blue-900/50 text-blue-400':  quiz[current].d==='D3',
+            'bg-green-900/50 text-green-400':quiz[current].d==='D4',
+          }" x-text="quiz[current].d"></span>
+        <span class="text-gray-500 text-xs" x-text="'#' + quiz[current].id"></span>
+      </div>
+
+      <p class="text-white font-medium leading-relaxed mb-5" x-text="quiz[current].q"></p>
+
+      <div class="space-y-2">
+        <template x-for="(opt, i) in quiz[current].opts_display" :key="i">
+          <button @click="selectAnswer(i)"
+            class="w-full text-left px-4 py-3 rounded-xl border text-sm transition"
+            :class="getOptClass(i)">
+            <span class="font-mono text-xs mr-2" x-text="['A','B','C','D'][i] + '.'"></span>
+            <span x-text="opt"></span>
+          </button>
+        </template>
+      </div>
+
+      <!-- Explicación -->
+      <div x-show="answered" class="mt-4 bg-gray-800 rounded-xl p-4 animate-slide-up">
+        <p class="text-xs font-semibold mb-2"
+           :class="isCorrect ? 'text-green-400' : 'text-red-400'"
+           x-text="isCorrect ? '✓ Correcto' : '✗ Incorrecto'"></p>
+        <p class="text-gray-300 text-xs leading-relaxed" x-text="quiz[current].exp"></p>
+      </div>
+    </div>
+
+    <!-- Nav botones -->
+    <div class="flex gap-3">
+      <button @click="prev()" :disabled="current === 0"
+        class="px-4 py-2 bg-gray-800 hover:bg-gray-700 disabled:opacity-30 rounded-xl text-sm transition">
+        ← Anterior
+      </button>
+      <button x-show="!answered"
+        @click="skipQuestion()"
+        class="flex-1 px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-sm transition text-gray-400">
+        Omitir →
+      </button>
+      <button x-show="answered && current < quiz.length - 1"
+        @click="nextQuestion()"
+        class="flex-1 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-medium transition">
+        Siguiente →
+      </button>
+      <button x-show="answered && current >= quiz.length - 1"
+        @click="finish()"
+        class="flex-1 bg-green-600 hover:bg-green-500 text-white rounded-xl text-sm font-medium transition">
+        Ver resultado
+      </button>
+    </div>
+  </div>
+
+  <!-- MODO: RESULTADO -->
+  <div x-show="mode === 'result'" class="space-y-5 animate-slide-up">
+
+    <!-- Score card -->
+    <div class="bg-gray-900 border rounded-2xl p-6 text-center"
+         :class="scaledScore >= 700 ? 'border-green-700' : 'border-red-800'">
+      <p class="text-gray-400 text-sm mb-2">Puntaje escalado AWS (100-1000)</p>
+      <p class="text-6xl font-bold mb-1"
+         :class="scaledScore >= 700 ? 'text-green-400' : 'text-red-400'"
+         x-text="scaledScore"></p>
+      <p class="text-gray-400 text-sm">Mínimo para aprobar: <span class="text-white font-semibold">700</span></p>
+      <div class="mt-3 inline-block px-4 py-1 rounded-full font-semibold text-sm"
+           :class="scaledScore >= 700 ? 'bg-green-900/50 text-green-300' : 'bg-red-900/50 text-red-300'"
+           x-text="scaledScore >= 700 ? '✓ APROBADO' : '✗ A SEGUIR ESTUDIANDO'">
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-3 gap-3 text-center">
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <p class="text-2xl font-bold text-green-400" x-text="correctCount"></p>
+        <p class="text-xs text-gray-400 mt-1">Correctas</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <p class="text-2xl font-bold text-red-400" x-text="quiz.length - correctCount"></p>
+        <p class="text-xs text-gray-400 mt-1">Incorrectas</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <p class="text-2xl font-bold text-blue-400" x-text="pct + '%'"></p>
+        <p class="text-xs text-gray-400 mt-1">Porcentaje</p>
+      </div>
+    </div>
+
+    <!-- Desglose por dominio -->
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+      <h3 class="text-sm font-semibold text-gray-300 mb-3">Resultado por dominio</h3>
+      <template x-for="(stat, d) in domainStats" :key="d">
+        <div class="mb-3">
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-gray-300" x-text="d + ' — ' + stat.correct + '/' + stat.total + ' correctas'"></span>
+            <span :class="stat.pct >= 70 ? 'text-green-400' : 'text-red-400'" x-text="stat.pct + '%'"></span>
+          </div>
+          <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all"
+                 :class="stat.pct >= 70 ? 'bg-green-500' : 'bg-red-500'"
+                 :style="`width: ${stat.pct}%`"></div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Revisión de respuestas -->
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+      <h3 class="text-sm font-semibold text-gray-300 mb-3">Revisión de respuestas incorrectas</h3>
+      <div class="space-y-3">
+        <template x-for="r in reviewWrong" :key="r.id">
+          <div class="bg-gray-800 rounded-xl p-4">
+            <p class="text-gray-200 text-sm font-medium mb-2" x-text="r.q"></p>
+            <p class="text-red-400 text-xs mb-1">Tu respuesta: <span x-text="r.yourAnswer"></span></p>
+            <p class="text-green-400 text-xs mb-2">Correcta: <span x-text="r.correct_text"></span></p>
+            <p class="text-gray-400 text-xs leading-relaxed" x-text="r.exp"></p>
+          </div>
+        </template>
+        <p x-show="reviewWrong.length === 0" class="text-green-400 text-sm text-center">¡Sin errores! 🎉</p>
+      </div>
+    </div>
+
+    <!-- Acciones -->
+    <div class="flex gap-3">
+      <a href="/simulacro" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-medium py-3 rounded-xl text-center transition">
+        🔄 Nuevo simulacro
+      </a>
+      <a href="/flashcards" class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-medium py-3 rounded-xl text-center transition">
+        🃏 Repasar cards
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function simApp(initialQuiz) {
+  return {
+    quiz: initialQuiz,
+    mode: initialQuiz.length > 0 ? 'exam' : 'config',
+    current: 0,
+    answers: {},
+    answered: false,
+    isCorrect: false,
+    selectedIdx: null,
+    timer: null,
+    seconds: 0,
+    timeDisplay: '00:00',
+    correctCount: 0,
+    scaledScore: 0,
+    pct: 0,
+    domainStats: {},
+    reviewWrong: [],
+
+    init() {
+      if (this.quiz.length > 0) this.startTimer();
+    },
+
+    start() { this.mode = 'exam'; this.startTimer(); },
+
+    startTimer() {
+      const maxSecs = this.quiz.length <= 20 ? 25*60 : this.quiz.length <= 40 ? 50*60 : 90*60;
+      this.seconds = maxSecs;
+      this.updateDisplay();
+      this.timer = setInterval(() => {
+        this.seconds--;
+        this.updateDisplay();
+        if (this.seconds <= 0) { clearInterval(this.timer); this.finish(); }
+      }, 1000);
+    },
+
+    updateDisplay() {
+      const m = Math.floor(this.seconds / 60);
+      const s = this.seconds % 60;
+      this.timeDisplay = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    },
+
+    selectAnswer(i) {
+      if (this.answered) return;
+      this.selectedIdx = i;
+      this.answered = true;
+      const q = this.quiz[this.current];
+      this.isCorrect = q.opts_display[i] === q.correct_text;
+      this.answers[this.current] = { idx: i, correct: this.isCorrect };
+    },
+
+    getOptClass(i) {
+      if (!this.answered) {
+        return this.selectedIdx === i
+          ? 'border-blue-500 bg-blue-900/30 text-white'
+          : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-500 hover:bg-gray-700';
+      }
+      const q = this.quiz[this.current];
+      const isCorrectOpt = q.opts_display[i] === q.correct_text;
+      if (isCorrectOpt) return 'border-green-600 bg-green-900/30 text-green-300';
+      if (i === this.selectedIdx && !isCorrectOpt) return 'border-red-600 bg-red-900/30 text-red-300';
+      return 'border-gray-700 bg-gray-800 text-gray-500';
+    },
+
+    skipQuestion() {
+      this.answers[this.current] = { idx: null, correct: false };
+      this.nextQuestion();
+    },
+
+    nextQuestion() {
+      if (this.current < this.quiz.length - 1) {
+        this.current++;
+        this.answered = !!this.answers[this.current];
+        this.selectedIdx = this.answers[this.current]?.idx ?? null;
+        this.isCorrect = this.answers[this.current]?.correct ?? false;
+      } else {
+        this.finish();
+      }
+    },
+
+    prev() {
+      if (this.current > 0) {
+        this.current--;
+        this.answered = !!this.answers[this.current];
+        this.selectedIdx = this.answers[this.current]?.idx ?? null;
+        this.isCorrect = this.answers[this.current]?.correct ?? false;
+      }
+    },
+
+    finish() {
+      clearInterval(this.timer);
+      this.correctCount = Object.values(this.answers).filter(a => a.correct).length;
+      this.pct = Math.round(this.correctCount / this.quiz.length * 100);
+      this.scaledScore = Math.round(100 + (this.correctCount / this.quiz.length) * 900);
+
+      // Domain stats
+      const ds = {};
+      this.quiz.forEach((q, i) => {
+        if (!ds[q.d]) ds[q.d] = { correct: 0, total: 0 };
+        ds[q.d].total++;
+        if (this.answers[i]?.correct) ds[q.d].correct++;
+      });
+      Object.keys(ds).forEach(d => {
+        ds[d].pct = ds[d].total ? Math.round(ds[d].correct / ds[d].total * 100) : 0;
+      });
+      this.domainStats = ds;
+
+      // Wrong answers review
+      this.reviewWrong = this.quiz
+        .map((q, i) => ({ ...q, answerIdx: this.answers[i]?.idx ?? null, answerCorrect: this.answers[i]?.correct ?? false }))
+        .filter(q => !q.answerCorrect)
+        .slice(0, 20)
+        .map(q => ({
+          id: q.id, q: q.q, exp: q.exp,
+          yourAnswer: q.answerIdx !== null ? q.opts_display[q.answerIdx] : 'Omitida',
+          correct_text: q.correct_text,
+        }));
+
+      // Save score
+      try {
+        const scores = JSON.parse(localStorage.getItem('aws_scores') || '[]');
+        scores.push(this.pct);
+        localStorage.setItem('aws_scores', JSON.stringify(scores.slice(-10)));
+      } catch(e) {}
+
+      this.mode = 'result';
+    }
+  }
+}
+</script>
+{% endblock %}

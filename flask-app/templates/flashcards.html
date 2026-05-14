@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Flashcards — AWS CCP Study{% endblock %}
+
+{% block content %}
+<div x-data="flashApp({{ cards | tojson }})" x-init="init()" x-cloak class="space-y-4">
+
+  <!-- Header + filtros -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold text-white">Flashcards</h1>
+      <p class="text-gray-400 text-sm"><span x-text="current + 1">1</span> / <span x-text="cards.length" x-show="cards.length > 0"></span> cards</p>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      {% for d, label, color in [('all','Todas','gray'),('D1','D1 Conceptos','yellow'),('D2','D2 Seguridad','red'),('D3','D3 Tecnología','blue'),('D4','D4 Facturación','green')] %}
+      <a href="/flashcards?d={{ d }}"
+         class="px-3 py-1 rounded-full text-xs font-medium border transition
+         {% if domain == d %}bg-{{ color }}-600 border-{{ color }}-600 text-white{% else %}border-gray-700 text-gray-400 hover:border-{{ color }}-600 hover:text-{{ color }}-400{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="h-1.5 bg-gray-800 rounded-full overflow-hidden">
+    <div class="h-full bg-orange-500 rounded-full transition-all duration-300"
+         :style="`width: ${cards.length ? ((current+1)/cards.length*100) : 0}%`"></div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="flex gap-4 text-xs text-gray-500">
+    <span class="text-green-400">✓ <span x-text="known.length">0</span> aprendidas</span>
+    <span class="text-red-400">✗ <span x-text="skipped.length">0</span> a repasar</span>
+    <span class="ml-auto" x-show="cards.length > 0">
+      <span x-text="Math.round((current+1)/cards.length*100)">0</span>% completado
+    </span>
+  </div>
+
+  <!-- Card -->
+  <template x-if="cards.length > 0">
+    <div class="card-flip cursor-pointer" style="min-height:280px" @click="flip()">
+      <div class="card-inner rounded-2xl" :class="flipped ? 'flipped' : ''">
+
+        <!-- FRONT -->
+        <div class="card-front absolute inset-0 bg-gray-900 border border-gray-700 rounded-2xl p-6 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full"
+              :class="{
+                'bg-yellow-900/50 text-yellow-400': cards[current].d==='D1',
+                'bg-red-900/50 text-red-400':    cards[current].d==='D2',
+                'bg-blue-900/50 text-blue-400':  cards[current].d==='D3',
+                'bg-green-900/50 text-green-400':cards[current].d==='D4',
+              }" x-text="cards[current].d"></span>
+            <span class="text-gray-600 text-xs">Toca para ver respuesta</span>
+          </div>
+          <div class="flex-1 flex items-center justify-center">
+            <p class="text-white text-lg font-medium text-center leading-relaxed"
+               x-text="cards[current].q"></p>
+          </div>
+          <div class="flex justify-center mt-4">
+            <div class="w-8 h-8 rounded-full border-2 border-gray-700 flex items-center justify-center text-gray-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- BACK -->
+        <div class="card-back absolute inset-0 bg-gray-800 border border-orange-800/50 rounded-2xl p-6 flex flex-col overflow-y-auto">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-orange-400 text-xs font-semibold uppercase tracking-wide">Respuesta</span>
+            <span class="text-gray-500 text-xs" x-text="'#' + cards[current].id"></span>
+          </div>
+          <div class="flex-1">
+            <p class="text-gray-100 text-sm leading-relaxed whitespace-pre-line"
+               x-text="cards[current].a"></p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </template>
+
+  <!-- Empty state -->
+  <template x-if="cards.length === 0">
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-12 text-center">
+      <p class="text-gray-400">No hay flashcards para este filtro.</p>
+    </div>
+  </template>
+
+  <!-- Botones de acción -->
+  <div class="flex gap-3 justify-center" x-show="cards.length > 0 && flipped">
+    <button @click="markSkip()"
+      class="flex-1 max-w-xs bg-red-900/30 hover:bg-red-900/60 border border-red-800 text-red-300 font-medium py-3 px-6 rounded-xl transition flex items-center justify-center gap-2">
+      ✗ A repasar
+    </button>
+    <button @click="markKnown()"
+      class="flex-1 max-w-xs bg-green-900/30 hover:bg-green-900/60 border border-green-800 text-green-300 font-medium py-3 px-6 rounded-xl transition flex items-center justify-center gap-2">
+      ✓ Aprendida
+    </button>
+  </div>
+
+  <!-- Navegación -->
+  <div class="flex gap-3 justify-center" x-show="cards.length > 0">
+    <button @click="prev()" :disabled="current === 0"
+      class="px-4 py-2 bg-gray-800 hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl text-sm transition">
+      ← Anterior
+    </button>
+    <button @click="shuffle()"
+      class="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-sm transition">
+      🔀 Mezclar
+    </button>
+    <button @click="next()" :disabled="current >= cards.length - 1"
+      class="px-4 py-2 bg-gray-800 hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl text-sm transition">
+      Siguiente →
+    </button>
+  </div>
+
+  <!-- Completado -->
+  <div x-show="current >= cards.length - 1 && flipped && cards.length > 0"
+       class="bg-green-950/30 border border-green-800 rounded-2xl p-5 text-center animate-slide-up">
+    <p class="text-2xl mb-2">🎉</p>
+    <p class="text-green-300 font-semibold">¡Completaste todas las cards!</p>
+    <p class="text-gray-400 text-sm mt-1">Aprendidas: <span x-text="known.length" class="text-green-400 font-bold"></span> · A repasar: <span x-text="skipped.length" class="text-red-400 font-bold"></span></p>
+    <div class="flex gap-3 justify-center mt-4">
+      <button @click="restart()" class="bg-orange-600 hover:bg-orange-500 text-white px-5 py-2 rounded-xl text-sm font-medium transition">
+        🔄 Reiniciar
+      </button>
+      <a href="/simulacro" class="bg-blue-700 hover:bg-blue-600 text-white px-5 py-2 rounded-xl text-sm font-medium transition">
+        📝 Hacer simulacro
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function flashApp(initialCards) {
+  return {
+    cards: initialCards,
+    current: 0,
+    flipped: false,
+    known: [],
+    skipped: [],
+
+    init() {
+      try {
+        this.known = JSON.parse(localStorage.getItem('aws_known') || '[]');
+      } catch(e) { this.known = []; }
+    },
+
+    flip() { this.flipped = !this.flipped; },
+
+    next() {
+      if (this.current < this.cards.length - 1) {
+        this.current++;
+        this.flipped = false;
+      }
+    },
+
+    prev() {
+      if (this.current > 0) {
+        this.current--;
+        this.flipped = false;
+      }
+    },
+
+    markKnown() {
+      const id = this.cards[this.current].id;
+      if (!this.known.includes(id)) this.known.push(id);
+      try { localStorage.setItem('aws_known', JSON.stringify(this.known)); } catch(e) {}
+      this.next();
+    },
+
+    markSkip() {
+      const id = this.cards[this.current].id;
+      if (!this.skipped.includes(id)) this.skipped.push(id);
+      this.next();
+    },
+
+    shuffle() {
+      for (let i = this.cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
+      }
+      this.current = 0;
+      this.flipped = false;
+    },
+
+    restart() {
+      this.current = 0;
+      this.flipped = false;
+      this.skipped = [];
+      this.shuffle();
+    }
+  }
+}
+</script>
+{% endblock %}

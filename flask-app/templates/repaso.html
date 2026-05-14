@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+{% block title %}Repaso Rápido — AWS CCP Study{% endblock %}
+
+{% block content %}
+<div x-data="{ sec: 'ec2' }" class="space-y-4">
+
+  <h1 class="text-xl font-bold text-white">📊 Repaso Rápido</h1>
+
+  <!-- Tabs -->
+  <div class="flex flex-wrap gap-2">
+    {% for id, label in [
+      ('ec2','EC2'), ('storage','Storage'), ('db','Bases de Datos'),
+      ('network','Redes'), ('compute','Compute/Serverless'),
+      ('security','Seguridad'), ('ai','IA/ML'),
+      ('cost','Costos'), ('support','Soporte')
+    ] %}
+    <button @click="sec='{{ id }}'"
+      class="px-3 py-1.5 rounded-lg text-sm font-medium transition"
+      :class="sec==='{{ id }}' ? 'bg-orange-600 text-white' : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'">
+      {{ label }}
+    </button>
+    {% endfor %}
+  </div>
+
+  <!-- EC2 -->
+  <div x-show="sec==='ec2'" class="space-y-4">
+    <div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl">
+      <table class="w-full text-xs">
+        <thead><tr class="border-b border-gray-800">
+          <th class="text-left p-3 text-gray-400 font-semibold">Tipo de precio</th>
+          <th class="text-left p-3 text-gray-400">Descuento</th>
+          <th class="text-left p-3 text-gray-400">Cuándo usar</th>
+        </tr></thead>
+        <tbody>
+          {% for row in [
+            ('On-Demand','Sin dto — precio base','Dev/test, cargas impredecibles, primer uso'),
+            ('Reserved (1-3 años)','Hasta 75%','Cargas predecibles, BD, producción estable'),
+            ('Spot','Hasta 90% — INTERRUMPIBLE','Batch, CI/CD, análisis tolerante a fallos'),
+            ('Savings Plans','Hasta 72%','Compromiso $/hora flexible: EC2+Lambda+Fargate'),
+            ('Dedicated Host','Sin dto — costo fijo','Licencias BYOL, cumplimiento regulatorio'),
+          ] %}
+          <tr class="border-b border-gray-800/50 hover:bg-gray-800/30">
+            <td class="p-3 font-medium text-orange-300">{{ row[0] }}</td>
+            <td class="p-3 text-gray-300">{{ row[1] }}</td>
+            <td class="p-3 text-gray-400">{{ row[2] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+      {% for fam, opt, use in [
+        ('General (T, M)','Balance','Web servers, apps'),
+        ('Compute (C)','CPU','HPC, gaming, ML inference'),
+        ('Memory (R, X)','RAM','BD en memoria, SAP'),
+        ('Storage (I, D)','IOPS','OLTP, Big Data'),
+        ('GPU (P, G)','GPU','ML, deep learning, gráficos'),
+        ('HPC (Hpc)','Red ultrarrápida','Simulaciones científicas'),
+      ] %}
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+        <p class="text-orange-300 font-semibold">{{ fam }}</p>
+        <p class="text-gray-400 mt-0.5">Optimizado: {{ opt }}</p>
+        <p class="text-gray-500">{{ use }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="bg-gray-900 border border-gray-700 rounded-2xl p-4 text-xs space-y-1">
+      <p class="text-orange-400 font-semibold mb-2">Infraestructura híbrida y edge</p>
+      <p><span class="text-yellow-300 font-semibold">Outposts</span> — Hardware AWS en <span class="text-yellow-200">TU datacenter</span>. Permanente. Residencia de datos, latencia on-prem.</p>
+      <p><span class="text-blue-300 font-semibold">Local Zones</span> — Extensión AWS <span class="text-blue-200">cerca de ciudades</span> (instalación AWS). Baja latencia &lt;10ms a usuarios de esa ciudad.</p>
+      <p><span class="text-green-300 font-semibold">Wavelength</span> — AWS <span class="text-green-200">dentro de redes 5G</span>. Apps móviles ultra-baja latencia (~1ms).</p>
+      <p><span class="text-purple-300 font-semibold">Snow Family</span> — Dispositivos <span class="text-purple-200">temporales</span> para migración offline. Snowcone (14TB) → Snowball → Snowmobile (EB).</p>
+    </div>
+  </div>
+
+  <!-- STORAGE -->
+  <div x-show="sec==='storage'" class="space-y-4">
+    <div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl">
+      <table class="w-full text-xs">
+        <thead><tr class="border-b border-gray-800">
+          <th class="text-left p-3 text-gray-400">Clase S3</th>
+          <th class="text-left p-3 text-gray-400">Acceso</th>
+          <th class="text-left p-3 text-gray-400">Latencia</th>
+          <th class="text-left p-3 text-gray-400">Mínimo</th>
+        </tr></thead>
+        <tbody>
+          {% for row in [
+            ('Standard','Frecuente','ms','—'),
+            ('Standard-IA','Infrecuente','ms','30 días'),
+            ('One Zone-IA','Infrecuente, 1 AZ','ms','30 días'),
+            ('Glacier Instant','Archivado acceso instantáneo','ms','90 días'),
+            ('Glacier Flexible','Archivado','3-5h','90 días'),
+            ('Glacier Deep Archive','Archivado largo plazo','12-48h','180 días'),
+            ('Intelligent-Tiering','Variable (mueve auto)','ms','—'),
+          ] %}
+          <tr class="border-b border-gray-800/50 hover:bg-gray-800/30">
+            <td class="p-3 font-medium text-blue-300">{{ row[0] }}</td>
+            <td class="p-3 text-gray-300">{{ row[1] }}</td>
+            <td class="p-3 text-gray-400">{{ row[2] }}</td>
+            <td class="p-3 text-gray-500">{{ row[3] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 text-xs space-y-2">
+      <p class="text-blue-400 font-semibold mb-2">EBS vs EFS vs FSx vs S3</p>
+      <p><span class="text-orange-300 font-semibold">EBS</span> — Bloque para <span class="text-orange-200">1 EC2, 1 AZ</span>. SSD/HDD. Boot volume. "disco duro" de la instancia.</p>
+      <p><span class="text-blue-300 font-semibold">EFS</span> — NFS compartido <span class="text-blue-200">multi-EC2, multi-AZ</span>. Solo Linux. Escala automática. Más caro.</p>
+      <p><span class="text-purple-300 font-semibold">FSx for Windows</span> — SMB (Windows). Active Directory integrado.</p>
+      <p><span class="text-green-300 font-semibold">FSx for Lustre</span> — HPC de alto rendimiento. Integra con S3.</p>
+      <p><span class="text-cyan-300 font-semibold">Storage Gateway</span> — Puente on-prem ↔ S3. Híbrido continuo.</p>
+      <p><span class="text-yellow-300 font-semibold">DataSync</span> — Migración masiva online on-prem → AWS (incremental).</p>
+    </div>
+  </div>
+
+  <!-- DB -->
+  <div x-show="sec==='db'" class="space-y-4">
+    <div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl">
+      <table class="w-full text-xs">
+        <thead><tr class="border-b border-gray-800">
+          <th class="text-left p-3 text-gray-400">Servicio</th>
+          <th class="text-left p-3 text-gray-400">Tipo</th>
+          <th class="text-left p-3 text-gray-400">Cuándo</th>
+        </tr></thead>
+        <tbody>
+          {% for row in [
+            ('RDS','SQL relacional (MySQL, PostgreSQL, Oracle, SQL Server)','OLTP estándar, apps web con BD relacional'),
+            ('Aurora','SQL propietario AWS (5x MySQL, 3x PostgreSQL)','Máximo rendimiento relacional, serverless opcional'),
+            ('DynamoDB','NoSQL key-value/document serverless','Latencia ms, escala ilimitada, apps móviles/gaming'),
+            ('Redshift','Data Warehouse columnar OLAP','Analítica BI, queries SQL sobre TBs/PBs'),
+            ('ElastiCache Redis','En memoria — persistencia, pub/sub','Caché, sesiones, leaderboards, cola de mensajes'),
+            ('ElastiCache Memcached','En memoria — caché puro','Caché simple distribuida, sin persistencia'),
+            ('DocumentDB','MongoDB compatible (JSON)','Apps que ya usan MongoDB'),
+            ('Neptune','Grafos','Redes sociales, detección de fraude, grafos de conocimiento'),
+            ('QLDB','Libro mayor inmutable verificable','Transacciones financieras, auditoría inmutable'),
+            ('OpenSearch','Búsqueda full-text + análisis logs','Logs en tiempo real, buscadores, OpenSearch Dashboards'),
+            ('EMR','Big Data (Hadoop/Spark/Hive)','ETL masivo, análisis genómico, MapReduce'),
+            ('Athena','SQL serverless sobre S3','Consultas ad-hoc sobre S3, $5/TB'),
+            ('Glue','ETL serverless','Preparar/transformar datos para analítica'),
+            ('QuickSight','BI y dashboards con ML','Visualización para no técnicos, serverless'),
+          ] %}
+          <tr class="border-b border-gray-800/50 hover:bg-gray-800/30">
+            <td class="p-3 font-medium text-emerald-300">{{ row[0] }}</td>
+            <td class="p-3 text-gray-300">{{ row[1] }}</td>
+            <td class="p-3 text-gray-400">{{ row[2] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-4 text-xs space-y-1">
+      <p class="text-emerald-400 font-semibold mb-2">Reglas rápidas BD</p>
+      <p>"<span class="text-yellow-300">búsqueda full-text / logs en tiempo real</span>" → <span class="text-emerald-400 font-semibold">OpenSearch</span></p>
+      <p>"<span class="text-yellow-300">Hadoop / Spark / MapReduce</span>" → <span class="text-emerald-400 font-semibold">EMR</span></p>
+      <p>"<span class="text-yellow-300">migrar base de datos a AWS</span>" → <span class="text-emerald-400 font-semibold">DMS</span> (+ SCT si cambia motor)</p>
+      <p>"<span class="text-yellow-300">SQL sobre datos en S3</span>" → <span class="text-emerald-400 font-semibold">Athena</span></p>
+      <p>"<span class="text-yellow-300">NoSQL latencia ms serverless</span>" → <span class="text-emerald-400 font-semibold">DynamoDB</span></p>
+    </div>
+  </div>
+
+  <!-- NETWORK -->
+  <div x-show="sec==='network'" class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      {% for name, color, desc in [
+        ('VPC','blue','Red privada regional. Subnets públicas (+ IGW) y privadas (+ NAT GW). Route Tables. Tú controlas el espacio de IPs.'),
+        ('Security Groups','green','Stateful — nivel instancia/ENI. Solo ALLOW. Evalúa TODAS las reglas.'),
+        ('NACLs','yellow','Stateless — nivel subred. ALLOW y DENY. Evalúa en orden numérico. Procesa cada paquete por separado.'),
+        ('Route 53','purple','DNS gestionado. Políticas: Simple, Weighted, Latency, Failover, Geolocation, Geoproximity, Multi-value.'),
+        ('CloudFront','orange','CDN global. Cachea en Edge Locations. Solo HTTP/HTTPS. Reduce latencia de contenido estático.'),
+        ('Global Accelerator','red','Red privada AWS. NO cachea. TCP/UDP. IP Anycast estática. Gaming, VoIP, APIs globales.'),
+        ('ALB','cyan','Capa 7 HTTP/HTTPS. Routing por path/host. DNS estático. Para EC2, ECS, Lambda.'),
+        ('NLB','pink','Capa 4 TCP/UDP. Millones req/s. IP Elastic estática. Para latencia ultra-baja.'),
+        ('Direct Connect','indigo','Conexión física privada on-prem ↔ AWS. Meses de aprovisionamiento. Más rápido y seguro.'),
+        ('VPN Site-to-Site','violet','Túnel cifrado sobre internet público. Rápido de configurar. Customer GW + Virtual Private GW.'),
+        ('Transit Gateway','teal','Hub-and-spoke. Conecta miles de VPCs + on-prem. SÍ transitivo.'),
+        ('PrivateLink','lime','Expone servicio a otras VPCs de forma privada. No necesita peering.'),
+      ] %}
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+        <p class="text-{{ color }}-400 font-semibold mb-1">{{ name }}</p>
+        <p class="text-gray-400">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-4 text-xs">
+      <p class="text-orange-400 font-semibold mb-2">CloudFront vs Global Accelerator</p>
+      <p class="text-gray-300"><span class="text-orange-300 font-semibold">CloudFront</span> = SÍ cachea · HTTP/HTTPS · contenido estático (imágenes, video, HTML)</p>
+      <p class="text-gray-300 mt-1"><span class="text-red-300 font-semibold">Global Accelerator</span> = NO cachea · TCP/UDP · gaming/VoIP/APIs · IP Anycast estática</p>
+    </div>
+  </div>
+
+  <!-- COMPUTE/SERVERLESS -->
+  <div x-show="sec==='compute'" class="space-y-4">
+    <div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl">
+      <table class="w-full text-xs">
+        <thead><tr class="border-b border-gray-800">
+          <th class="text-left p-3 text-gray-400">Servicio</th>
+          <th class="text-left p-3 text-gray-400">¿Qué es?</th>
+          <th class="text-left p-3 text-gray-400">Caso de uso</th>
+        </tr></thead>
+        <tbody>
+          {% for row in [
+            ('Lambda','Funciones serverless event-driven · máx 15 min','APIs, procesamiento de archivos, automatización'),
+            ('ECS','Contenedores Docker (tú gestionas EC2)','Microservicios, apps containerizadas'),
+            ('Fargate','Contenedores serverless sin gestionar EC2','Como ECS pero sin infraestructura'),
+            ('EKS','Kubernetes gestionado (AWS gestiona control plane)','Migrar apps Kubernetes on-prem a AWS'),
+            ('ECR','Registro privado de imágenes Docker','CodeBuild → ECR → ECS/EKS. Inspector escanea.'),
+            ('API Gateway','Crea APIs REST/HTTP/WebSocket','Trío serverless: API GW → Lambda → DynamoDB'),
+            ('Step Functions','Orquesta workflows multi-paso visualmente','Pipeline: validar→cobrar→notificar. Retry automático.'),
+            ('AWS Batch','Batch computing en EC2/Spot gestionado','Análisis genómico, renderizado, simulaciones largas'),
+            ('Elastic Beanstalk','PaaS: subes código, AWS gestiona infra','Deploy rápido sin gestionar EC2/balanceadores'),
+            ('Lightsail','VPS precio fijo todo incluido','WordPress, blogs, principiantes'),
+            ('WorkSpaces','Escritorio virtual completo DaaS persistente','Teletrabajo, BYOD, datos sensibles'),
+          ] %}
+          <tr class="border-b border-gray-800/50 hover:bg-gray-800/30">
+            <td class="p-3 font-medium text-yellow-300">{{ row[0] }}</td>
+            <td class="p-3 text-gray-300">{{ row[1] }}</td>
+            <td class="p-3 text-gray-400">{{ row[2] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <div class="bg-amber-950/30 border border-amber-900 rounded-xl p-4 space-y-1.5">
+        <p class="text-amber-400 font-semibold mb-2">Mensajería y Streaming</p>
+        <p><span class="text-yellow-300 font-semibold">SQS</span> — Cola cloud-native serverless. App nueva. Escala ilimitada.</p>
+        <p><span class="text-orange-300 font-semibold">SNS</span> — Pub/Sub, fan-out a múltiples suscriptores.</p>
+        <p><span class="text-red-300 font-semibold">Amazon MQ</span> — Migración on-prem ActiveMQ/RabbitMQ. JMS/AMQP/MQTT.</p>
+        <p><span class="text-blue-300 font-semibold">Kinesis Streams</span> — Streaming tiempo real. Tú escribes consumidores.</p>
+        <p><span class="text-cyan-300 font-semibold">Kinesis Firehose</span> — Entrega automática stream→S3/Redshift/OpenSearch.</p>
+        <p><span class="text-purple-300 font-semibold">Pinpoint</span> — Email/SMS/push marketing. Segmentación y analytics.</p>
+        <p><span class="text-green-300 font-semibold">SES</span> — Email transaccional/bulk. HTML, plantillas, tracking.</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 text-xs">
+        <p class="text-orange-400 font-semibold mb-2">CI/CD Pipeline AWS</p>
+        <div class="space-y-1 text-gray-300">
+          <p><span class="text-orange-300 font-semibold">CodeCommit</span> — Repositorio Git privado</p>
+          <p><span class="text-yellow-300 font-semibold">CodeBuild</span> — Compila, testea y empaqueta</p>
+          <p><span class="text-blue-300 font-semibold">CodeDeploy</span> — Despliega en EC2/Lambda/on-prem</p>
+          <p><span class="text-green-300 font-semibold">CodePipeline</span> — Orquesta todo el flujo CI/CD</p>
+        </div>
+        <div class="mt-3 flex items-center gap-1 text-gray-500 flex-wrap">
+          <span class="bg-gray-800 rounded px-2 py-0.5">CodeCommit</span>
+          <span>→</span>
+          <span class="bg-gray-800 rounded px-2 py-0.5">CodeBuild</span>
+          <span>→</span>
+          <span class="bg-gray-800 rounded px-2 py-0.5">CodeDeploy</span>
+          <span>→</span>
+          <span class="bg-gray-800 rounded px-2 py-0.5">CodePipeline</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECURITY -->
+  <div x-show="sec==='security'" class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+      {% for name, color, desc in [
+        ('Shield Standard','blue','GRATIS. DDoS automático capas 3/4 para todos.'),
+        ('Shield Advanced','blue','Pago. Ataques sofisticados, diagnósticos, CloudFront+Route53, soporte 24/7.'),
+        ('WAF','red','Firewall capa 7 HTTP. Web ACL. SQL injection, XSS, rate limiting, geo-block. En ALB/CloudFront/API GW.'),
+        ('GuardDuty','yellow','ML sobre CloudTrail/VPC Flow Logs/DNS. Sin agentes. Detecta amenazas activas. Mining de crypto.'),
+        ('Inspector','green','Vulnerabilidades CVEs en EC2 (agente SSM), ECR, Lambda. Puntuación de riesgo.'),
+        ('Macie','purple','Detecta PII y datos sensibles en S3 con ML.'),
+        ('KMS','orange','Gestiona claves de cifrado. S3/EBS/RDS. BYOK soportado.'),
+        ('CloudHSM','amber','Hardware físico dedicado. TÚ controlas las claves completamente.'),
+        ('Secrets Manager','pink','Almacena y ROTA automáticamente credenciales BD y API keys. Pago.'),
+        ('SSM Parameter Store','lime','Config y secretos jerárquicos. GRATIS estándar. Sin rotación. Para variables de entorno.'),
+        ('SSM Session Manager','lime','Acceso shell a EC2 SIN puerto 22 ni SSH. Registrado en CloudTrail.'),
+        ('Artifact','gray','Portal compliance: descarga SOC/PCI/ISO/HIPAA. Gestiona BAA/NDA. No monitorea.'),
+        ('Cognito','cyan','Auth para usuarios FINALES de apps. Login Google/Facebook (federación).'),
+        ('IAM Identity Center','indigo','SSO centralizado para múltiples cuentas AWS y apps (Office365, Salesforce). Integra AD. Antes: AWS SSO.'),
+        ('STS','indigo','Credenciales TEMPORALES para roles, federación, cross-account.'),
+        ('Security Hub','lime','Consolida hallazgos GuardDuty+Inspector+Macie+Config. Score 0-100%. CIS Benchmark.'),
+        ('Detective','rose','Investiga causa raíz de incidentes con ML y grafos visuales.'),
+        ('Config','teal','Registra cambios de configuración de recursos. "¿Cuándo cambió esto?"'),
+        ('Access Analyzer','violet','Detecta recursos compartidos fuera de la zona de confianza (tu cuenta/org).'),
+        ('ACM','sky','Certificados SSL/TLS GRATIS renovación automática. ALB, CloudFront, API GW. CloudFront → cert en us-east-1.'),
+        ('Network Firewall','orange','Protección VPC capas 3-7. Inspección tráfico VPC-a-VPC, saliente, Direct Connect.'),
+        ('Firewall Manager','red','Aplica WAF/Shield/SG a TODA la org automáticamente. Requiere Organizations.'),
+        ('Health Dashboard','teal','Estado servicios AWS. Account Health = impacto en TU cuenta. ≠ CloudWatch.'),
+      ] %}
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+        <p class="text-{{ color }}-400 font-semibold text-xs mb-1">{{ name }}</p>
+        <p class="text-gray-400 text-xs">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="bg-orange-950/20 border border-orange-900 rounded-xl p-4 text-xs">
+      <p class="text-orange-300 font-semibold mb-2">Regla mnemónica seguridad:</p>
+      <p class="text-gray-300 leading-relaxed">
+        GuardDuty = <span class="text-yellow-400">detecta amenazas activas</span> ·
+        Inspector = <span class="text-green-400">vulnerabilidades CVE</span> ·
+        Macie = <span class="text-purple-400">datos sensibles en S3</span> ·
+        Config = <span class="text-teal-400">historial de cambios</span> ·
+        CloudTrail = <span class="text-blue-400">quién hizo qué</span> ·
+        ACM = <span class="text-sky-400">certificados HTTPS gratis</span> ·
+        IAM Identity Center = <span class="text-indigo-300">SSO multi-cuenta</span> ·
+        Firewall Manager = <span class="text-red-300">WAF centralizado organización</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- AI/ML -->
+  <div x-show="sec==='ai'" class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+      {% for name, color, desc in [
+        ('Amazon Lex','blue','Chatbots con voz y texto. Motor de Alexa. NLU, intenciones y entidades. Integra con Connect (IVR).'),
+        ('Amazon Polly','green','Texto → Voz (TTS). Deep learning. Múltiples idiomas y voces.'),
+        ('Amazon Transcribe','yellow','Voz → Texto (STT). Elimina PII automáticamente del audio.'),
+        ('Amazon Rekognition','red','Análisis imágenes/video: objetos, rostros, texto, moderación de contenido.'),
+        ('Amazon Comprehend','purple','NLP: sentimientos, entidades, temas en texto. Serverless.'),
+        ('Amazon Translate','cyan','Traducción automática entre idiomas a escala.'),
+        ('Amazon Textract','orange','Extrae texto, tablas y formularios de documentos/PDFs escaneados.'),
+        ('Amazon Kendra','pink','Búsqueda inteligente en documentos empresariales. ML.'),
+        ('Amazon Personalize','lime','Recomendaciones personalizadas en tiempo real (como Amazon.com).'),
+        ('Amazon Forecast','indigo','Predicciones ML (demanda, finanzas, inventario).'),
+        ('SageMaker','blue','Plataforma ML completa: construye, entrena y despliega modelos propios.'),
+        ('Amazon Bedrock','amber','Acceso a LLMs (Claude, Titan, Llama) vía API. Sin gestionar infraestructura ML.'),
+        ('Amazon Q','violet','Asistente IA empresarial. Responde sobre tu negocio, código, datos.'),
+        ('Amazon Connect','teal','Call center virtual en la nube. Voz + chat. Integra con Lex (IVR). Contact Lens = análisis sentimiento.'),
+        ('AWS IoT Core','emerald','Conecta devices IoT a AWS. MQTT. Device Shadow (estado offline). Rules Engine → Lambda/DynamoDB/S3.'),
+      ] %}
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+        <p class="text-{{ color }}-400 font-semibold mb-1">{{ name }}</p>
+        <p class="text-gray-400">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="bg-blue-950/20 border border-blue-900 rounded-xl p-4 text-xs">
+      <p class="text-blue-300 font-semibold mb-2">Regla rápida IA:</p>
+      <p class="text-gray-300 leading-relaxed">
+        Voz→Texto = <span class="text-yellow-400">Transcribe</span> ·
+        Texto→Voz = <span class="text-green-400">Polly</span> ·
+        Chatbot = <span class="text-blue-400">Lex</span> ·
+        Imágenes/Video = <span class="text-red-400">Rekognition</span> ·
+        Documentos escaneados = <span class="text-orange-400">Textract</span> ·
+        Sentimiento/NLP = <span class="text-purple-400">Comprehend</span> ·
+        Modelos propios = <span class="text-blue-300">SageMaker</span> ·
+        LLMs/Fundacionales = <span class="text-amber-400">Bedrock</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- COSTOS -->
+  <div x-show="sec==='cost'" class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      {% for name, color, desc in [
+        ('Pricing Calculator','orange','Estima costos ANTES de usar AWS. Planificación de proyectos.'),
+        ('Cost Explorer','blue','Analiza histórico de costos. Predice próximos 12 meses. Visualiza por servicio/cuenta.'),
+        ('AWS Budgets','green','Crea alertas cuando SUPERAS o se acerca a tu umbral. Email/SNS. Cuatro tipos de presupuesto.'),
+        ('Cost Anomaly Detection','purple','ML detecta gastos inusuales automáticamente. Alerta antes de que sea grande.'),
+        ('Compute Optimizer','yellow','ML recomienda tamaño óptimo de EC2, Lambda, EBS. Analiza CloudWatch.'),
+        ('Trusted Advisor','teal','Recomendaciones en 5 categorías: Costo, Rendimiento, Seguridad, Tolerancia, Límites.'),
+        ('Savings Plans','indigo','Compromiso $/hora por 1-3 años. Más flexible que Reserved Instances.'),
+        ('Reserved Instances','pink','Compromiso 1-3 años para familia+región específica. Hasta 75% dto.'),
+        ('Spot Instances','red','Capacidad sobrante hasta 90% dto. INTERRUMPIBLE (2 min aviso).'),
+        ('Free Tier','lime','Siempre gratis: Lambda 1M/mes, DynamoDB 25GB. 12 meses: EC2 t2.micro, S3 5GB. Prueba: 90 días SageMaker.'),
+        ('Organizations/Billing','cyan','Una factura consolidada para todas las cuentas. Descuentos por volumen combinado. Comparte Reserved Instances.'),
+        ('AWS Marketplace','gray','Catálogo de software de terceros (SaaS, AMIs, contenedores). Pago integrado en factura AWS.'),
+      ] %}
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+        <p class="text-{{ color }}-400 font-semibold mb-1">{{ name }}</p>
+        <p class="text-gray-400">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-4 text-xs">
+      <p class="text-orange-400 font-semibold mb-2">3 factores de costo en AWS</p>
+      <p class="text-gray-300">1. <span class="text-white font-semibold">Cómputo</span> — tiempo activo de instancia / ejecuciones Lambda</p>
+      <p class="text-gray-300">2. <span class="text-white font-semibold">Almacenamiento</span> — GB/mes en S3, EBS, RDS</p>
+      <p class="text-gray-300">3. <span class="text-white font-semibold">Transferencia de datos SALIENTES (Egress)</span> — tráfico hacia internet o entre regiones</p>
+      <p class="text-gray-500 mt-2">* Ingress (entrada de datos a AWS) = generalmente GRATIS</p>
+      <p class="text-gray-500">* Transferencia entre servicios en la misma región = generalmente gratis</p>
+    </div>
+  </div>
+
+  <!-- SOPORTE -->
+  <div x-show="sec==='support'" class="space-y-4">
+    <div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl">
+      <table class="w-full text-xs">
+        <thead><tr class="border-b border-gray-800">
+          <th class="text-left p-3 text-gray-400">Plan</th>
+          <th class="text-left p-3 text-gray-400">Precio</th>
+          <th class="text-left p-3 text-gray-400">Respuesta crítica</th>
+          <th class="text-left p-3 text-gray-400">Qué incluye</th>
+        </tr></thead>
+        <tbody>
+          {% for row in [
+            ('Basic','Gratis','—','Documentación, foros, Health Dashboard, Trusted Advisor 7 checks'),
+            ('Developer','$29/mes','< 12 horas laboral','1 contacto técnico, email en horario laboral'),
+            ('Business','$100/mes','< 1 hora 24/7','Ilimitados contactos, tel/chat 24/7, Trusted Advisor completo, Health API'),
+            ('Enterprise On-Ramp','$5,500/mes','< 30 minutos','Pool de TAMs, Concierge, revisión arquitectura'),
+            ('Enterprise','$15,000/mes','< 15 minutos','TAM dedicado, Concierge, revisión proactiva, capacitación'),
+          ] %}
+          <tr class="border-b border-gray-800/50 hover:bg-gray-800/30">
+            <td class="p-3 font-medium text-orange-300">{{ row[0] }}</td>
+            <td class="p-3 text-gray-300">{{ row[1] }}</td>
+            <td class="p-3 text-yellow-300">{{ row[2] }}</td>
+            <td class="p-3 text-gray-400">{{ row[3] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <p class="text-teal-400 font-semibold mb-2">Trusted Advisor — 5 categorías</p>
+        <ol class="space-y-1 text-gray-300 list-decimal list-inside">
+          <li>Optimización de costos</li>
+          <li>Rendimiento</li>
+          <li>Seguridad</li>
+          <li>Tolerancia a fallos</li>
+          <li>Límites de servicio (Service Quotas)</li>
+        </ol>
+        <p class="text-gray-500 mt-2">Basic/Developer = solo 7 checks básicos de seguridad y límites</p>
+        <p class="text-gray-500">Business/Enterprise = acceso COMPLETO a todos los checks</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <p class="text-orange-400 font-semibold mb-2">Otros servicios de gestión</p>
+        <p class="text-gray-300"><span class="text-cyan-400 font-semibold">IAM Identity Center</span> — SSO para múltiples cuentas + apps corporativas</p>
+        <p class="text-gray-300 mt-1"><span class="text-purple-400 font-semibold">RAM</span> — Comparte recursos AWS entre cuentas sin copiar</p>
+        <p class="text-gray-300 mt-1"><span class="text-blue-400 font-semibold">Service Catalog</span> — Portal self-service para lanzar productos preaprobados</p>
+        <p class="text-gray-300 mt-1"><span class="text-green-400 font-semibold">Well-Architected Tool</span> — Evalúa workloads contra los 6 pilares del WAF</p>
+        <p class="text-gray-300 mt-1"><span class="text-yellow-400 font-semibold">Control Tower</span> — Automatiza entorno multi-cuenta seguro (Landing Zone)</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
