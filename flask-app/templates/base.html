@@ -25,8 +25,8 @@
   <script src="{{ url_for('static', filename='js/htmx.min.js') }}"></script>
   <style>
     [x-cloak] { display: none !important; }
-    .card-flip { perspective: 1000px; }
-    .card-inner { transition: transform 0.5s; transform-style: preserve-3d; }
+    .card-flip { perspective: 1000px; position: relative; }
+    .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
     .card-inner.flipped { transform: rotateY(180deg); }
     .card-front, .card-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
     .card-back { transform: rotateY(180deg); }
@@ -55,6 +55,10 @@
         <a href="/repaso" class="px-3 py-1.5 rounded-lg text-sm font-medium transition
            {% if request.path.startswith('/repaso') %}bg-orange-500 text-white{% else %}text-gray-400 hover:text-white hover:bg-gray-800{% endif %}">
           📊 Repaso
+        </a>
+        <a href="/servicios" class="px-3 py-1.5 rounded-lg text-sm font-medium transition
+           {% if request.path.startswith('/servicios') %}bg-orange-500 text-white{% else %}text-gray-400 hover:text-white hover:bg-gray-800{% endif %}">
+          ☁️ Servicios
         </a>
       </div>
     </div>

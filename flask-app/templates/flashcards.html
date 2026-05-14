@@ -2,7 +2,8 @@
 {% block title %}Flashcards — AWS CCP Study{% endblock %}
 
 {% block content %}
-<div x-data="flashApp({{ cards | tojson }})" x-init="init()" x-cloak class="space-y-4">
+<script>const _cards = {{ cards | tojson }};</script>
+<div x-data="flashApp(_cards)" x-init="init()" x-cloak class="space-y-4">
 
   <!-- Header + filtros -->
   <div class="flex flex-wrap items-center justify-between gap-3">
@@ -38,7 +39,7 @@
 
   <!-- Card -->
   <template x-if="cards.length > 0">
-    <div class="card-flip cursor-pointer" style="min-height:280px" @click="flip()">
+    <div class="card-flip cursor-pointer" style="height:300px" @click="flip()">
       <div class="card-inner rounded-2xl" :class="flipped ? 'flipped' : ''">
 
         <!-- FRONT -->

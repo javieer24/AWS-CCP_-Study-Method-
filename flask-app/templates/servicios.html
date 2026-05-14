@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Servicios Floci — AWS CCP Study{% endblock %}
+
+{% block content %}
+<div x-data="serviciosApp()" x-init="init()" class="space-y-5">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold text-white">☁️ Servicios AWS — Floci</h1>
+      <p class="text-gray-400 text-sm">
+        Simulador local · v{{ version }} ·
+        <span class="text-green-400 font-medium">{{ services | length }} servicios activos</span>
+      </p>
+    </div>
+    <button @click="recargar()"
+      class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg text-xs text-gray-300 transition flex items-center gap-1.5">
+      🔄 Recargar
+    </button>
+  </div>
+
+  <!-- Selector de categoría -->
+  <div class="flex flex-wrap gap-2">
+    {% for cat, emoji in [('todos','🌐'),('compute','⚙️'),('storage','🗄️'),('database','🛢️'),('security','🔒'),('messaging','📨'),('networking','🌐'),('devops','🔧'),('analytics','📊'),('ai','🤖')] %}
+    <button @click="categoria='{{ cat }}'"
+      class="px-3 py-1 rounded-full text-xs font-medium border transition"
+      :class="categoria==='{{ cat }}' ? 'bg-orange-600 border-orange-600 text-white' : 'border-gray-700 text-gray-400 hover:border-gray-500 hover:text-white'">
+      {{ emoji }} {{ cat | title }}
+    </button>
+    {% endfor %}
+  </div>
+
+  <!-- Grid de servicios -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <template x-for="svc in serviciosFiltrados" :key="svc.key">
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden transition-all"
+           :class="activo === svc.key ? 'border-orange-700/50' : 'hover:border-gray-700'">
+
+        <!-- Cabecera del servicio -->
+        <button class="w-full p-4 text-left flex items-center justify-between gap-3"
+                @click="toggle(svc.key)">
+          <div class="flex items-center gap-3">
+            <span class="text-xl" x-text="svc.emoji"></span>
+            <div>
+              <p class="text-white font-semibold text-sm" x-text="svc.nombre"></p>
+              <p class="text-gray-500 text-xs" x-text="svc.desc"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs px-2 py-0.5 rounded-full font-medium"
+              :class="svc.estado === 'running' ? 'bg-green-900/50 text-green-400' : 'bg-red-900/50 text-red-400'"
+              x-text="svc.estado === 'running' ? '● activo' : '● offline'"></span>
+            <span class="text-gray-600 text-xs" x-text="activo === svc.key ? '▲' : '▼'"></span>
+          </div>
+        </button>
+
+        <!-- Panel de recursos (se abre al hacer click) -->
+        <div x-show="activo === svc.key" x-transition class="border-t border-gray-800 p-4 space-y-3">
+
+          <button @click="cargarRecursos(svc)"
+            class="w-full py-2 bg-orange-600/20 hover:bg-orange-600/30 border border-orange-800/50 text-orange-300 text-xs font-medium rounded-xl transition"
+            :disabled="cargando === svc.key">
+            <span x-show="cargando !== svc.key">📋 Ver recursos en Floci</span>
+            <span x-show="cargando === svc.key">⏳ Cargando...</span>
+          </button>
+
+          <!-- Tabla de resultados -->
+          <template x-if="recursos[svc.key]">
+            <div>
+              <div x-show="recursos[svc.key].ok === false" class="text-red-400 text-xs bg-red-900/20 rounded-xl p-3">
+                ⚠️ <span x-text="recursos[svc.key].error || 'Sin recursos configurados aún'"></span>
+              </div>
+
+              <template x-if="recursos[svc.key].ok && recursos[svc.key].items">
+                <div>
+                  <p class="text-gray-500 text-xs mb-2">
+                    <span x-text="recursos[svc.key].total || 0"></span> recurso(s) encontrado(s)
+                  </p>
+                  <div x-show="recursos[svc.key].items.length === 0" class="text-gray-600 text-xs text-center py-3">
+                    Sin recursos aún en este servicio
+                  </div>
+                  <div x-show="recursos[svc.key].items.length > 0" class="space-y-1 max-h-48 overflow-y-auto">
+                    <template x-for="(item, idx) in recursos[svc.key].items" :key="idx">
+                      <div class="bg-gray-800 rounded-lg px-3 py-2 text-xs">
+                        <template x-for="[k, v] in Object.entries(item)" :key="k">
+                          <div class="flex justify-between gap-2" x-show="v !== undefined && v !== ''">
+                            <span class="text-gray-500 shrink-0" x-text="k"></span>
+                            <span class="text-gray-200 truncate text-right" x-text="v"></span>
+                          </div>
+                        </template>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </template>
+
+          <!-- Info de estudio del servicio -->
+          <div class="bg-gray-800/50 rounded-xl p-3 text-xs text-gray-400 leading-relaxed" x-text="svc.info"></div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+</div>
+
+<script>
+const CATALOGO = [
+  // COMPUTE
+  { key: "ec2",              nombre: "EC2",               emoji: "🖥️",  cat: "compute",    api: "/api/floci/ec2/instancias",          desc: "Instancias de cómputo",         info: "Máquinas virtuales escalables. Tipos: General Purpose, Compute Optimized, Memory Optimized, Storage Optimized, Accelerated Computing." },
+  { key: "lambda",           nombre: "Lambda",             emoji: "⚡",  cat: "compute",    api: "/api/floci/lambda/funciones",         desc: "Funciones serverless",          info: "Serverless: ejecutas código sin gestionar servidores. Pagas por invocación. Ideal para eventos, APIs, procesamiento de datos." },
+  { key: "ecs",              nombre: "ECS",                emoji: "🐳",  cat: "compute",    api: "/api/floci/ecs/clusters",             desc: "Contenedores orquestados",      info: "Elastic Container Service: orquesta contenedores Docker. Alternativa gestionada a Kubernetes." },
+  { key: "eks",              nombre: "EKS",                emoji: "☸️",  cat: "compute",    api: null,                                  desc: "Kubernetes gestionado",         info: "Elastic Kubernetes Service: Kubernetes completamente gestionado. Mayor control que ECS." },
+  { key: "autoscaling",      nombre: "Auto Scaling",       emoji: "📈",  cat: "compute",    api: null,                                  desc: "Escalado automático EC2",       info: "Ajusta automáticamente el número de instancias EC2. Define mínimo, deseado y máximo. Integra con CloudWatch." },
+  { key: "elasticloadbalancing", nombre: "ELB",            emoji: "⚖️",  cat: "compute",    api: null,                                  desc: "Balanceo de carga",             info: "Elastic Load Balancer distribuye tráfico. ALB (capa 7 / HTTP), NLB (capa 4 / TCP), CLB (clásico)." },
+  // STORAGE
+  { key: "s3",               nombre: "S3",                 emoji: "🪣",  cat: "storage",    api: "/api/floci/s3/buckets",               desc: "Object storage ilimitado",      info: "Simple Storage Service: almacenamiento de objetos. Clases: Standard, IA, Glacier. Sin límite de almacenamiento. Altamente duradero (99.999999999%)." },
+  { key: "backup",           nombre: "Backup",             emoji: "💾",  cat: "storage",    api: null,                                  desc: "Respaldos centralizados",       info: "AWS Backup centraliza y automatiza respaldos de EBS, RDS, DynamoDB, EFS y otros servicios." },
+  { key: "transfer",         nombre: "Transfer Family",    emoji: "📁",  cat: "storage",    api: null,                                  desc: "Transferencia SFTP/FTP/FTPS",   info: "Servicio gestionado para transferencia de archivos SFTP, FTP y FTPS hacia y desde S3 o EFS." },
+  // DATABASE
+  { key: "dynamodb",         nombre: "DynamoDB",           emoji: "⚡🗄️",cat: "database",   api: "/api/floci/dynamodb/tablas",           desc: "NoSQL serverless",              info: "Base de datos NoSQL serverless de AWS. Latencia en milisegundos a cualquier escala. Ideal para datos de sesión, catálogos, gaming." },
+  { key: "rds",              nombre: "RDS",                emoji: "🛢️",  cat: "database",   api: "/api/floci/rds/instancias",            desc: "Bases de datos gestionadas",    info: "Relational Database Service: MySQL, PostgreSQL, Oracle, SQL Server, MariaDB. Multi-AZ para HA. Read Replicas para escalar lecturas." },
+  { key: "elasticache",      nombre: "ElastiCache",        emoji: "🚀",  cat: "database",   api: null,                                  desc: "Caché en memoria",              info: "Redis o Memcached gestionados. Reduce latencia de aplicaciones cacheando consultas frecuentes. Submilisegundo de latencia." },
+  { key: "athena",           nombre: "Athena",             emoji: "🔍",  cat: "database",   api: null,                                  desc: "SQL sobre S3",                  info: "Consultas SQL interactivas directamente sobre datos en S3. Serverless. Pagas por datos escaneados. Ideal para análisis ad-hoc." },
+  // SECURITY
+  { key: "iam",              nombre: "IAM",                emoji: "🔐",  cat: "security",   api: "/api/floci/iam/usuarios",              desc: "Identidades y accesos",         info: "Identity & Access Management: usuarios, grupos, roles, políticas. GLOBAL (no regional). Principio de mínimo privilegio." },
+  { key: "kms",              nombre: "KMS",                emoji: "🗝️",  cat: "security",   api: "/api/floci/kms/claves",               desc: "Gestión de claves",             info: "Key Management Service: crea y gestiona claves de cifrado. Se integra con S3, RDS, EBS, Lambda. FIPS 140-2." },
+  { key: "secretsmanager",   nombre: "Secrets Manager",    emoji: "🤫",  cat: "security",   api: "/api/floci/secretsmanager/secretos",   desc: "Almacén de secretos",           info: "Almacena y rota automáticamente credenciales de bases de datos, API keys y otros secretos. Integra con RDS para rotación automática." },
+  { key: "ssm",              nombre: "SSM",                emoji: "🔧",  cat: "security",   api: "/api/floci/ssm/parametros",            desc: "Parameter Store y más",         info: "Systems Manager: gestión de instancias, Parameter Store para configuración, Session Manager para acceso sin SSH (puerto 22)." },
+  { key: "cognito-idp",      nombre: "Cognito",            emoji: "👤",  cat: "security",   api: "/api/floci/cognito/pools",             desc: "Autenticación de usuarios",     info: "Autenticación y autorización de usuarios para apps. User Pools (auth) e Identity Pools (acceso AWS). Soporta OAuth, SAML, OpenID." },
+  { key: "acm",              nombre: "ACM",                emoji: "📜",  cat: "security",   api: null,                                  desc: "Certificados SSL/TLS",          info: "AWS Certificate Manager: provisiona y renueva automáticamente certificados SSL/TLS para dominios en CloudFront, ELB, API Gateway." },
+  // MESSAGING
+  { key: "sqs",              nombre: "SQS",                emoji: "📬",  cat: "messaging",  api: "/api/floci/sqs/colas",                 desc: "Colas de mensajes",             info: "Simple Queue Service: desacopla componentes. Standard (orden no garantizado) vs FIFO (orden exacto). Pull-based (el consumidor pide)." },
+  { key: "sns",              nombre: "SNS",                emoji: "📢",  cat: "messaging",  api: "/api/floci/sns/temas",                 desc: "Notificaciones pub/sub",        info: "Simple Notification Service: publicar-suscribir. Push-based (AWS empuja). Suscriptores: email, SMS, SQS, Lambda, HTTP." },
+  { key: "kinesis",          nombre: "Kinesis",            emoji: "🌊",  cat: "messaging",  api: "/api/floci/kinesis/streams",           desc: "Streaming de datos",            info: "Streaming en tiempo real. Kinesis Data Streams (retención 1-365 días), Firehose (a S3/Redshift), Analytics (SQL en stream)." },
+  { key: "events",           nombre: "EventBridge",        emoji: "🎯",  cat: "messaging",  api: null,                                  desc: "Bus de eventos",                info: "Serveless event bus. Conecta apps de AWS, SaaS y custom events. Reglas para enrutar eventos a targets (Lambda, SQS, etc.)." },
+  { key: "scheduler",        nombre: "EventBridge Scheduler", emoji: "⏰", cat: "messaging", api: null,                                 desc: "Tareas programadas",            info: "Programa invocaciones de Lambda, SQS, etc. a intervalos fijos o con expresiones cron. Más potente que CloudWatch Events." },
+  { key: "firehose",         nombre: "Firehose",           emoji: "🔥",  cat: "messaging",  api: null,                                  desc: "Delivery a S3/Redshift",        info: "Kinesis Firehose: carga automática de streams a S3, Redshift, OpenSearch o Splunk. Transformación con Lambda opcional." },
+  { key: "email",            nombre: "SES",                emoji: "📧",  cat: "messaging",  api: null,                                  desc: "Email transaccional",           info: "Simple Email Service: envío de emails transaccionales y marketing. Alta entregabilidad. Integra con Lambda y SNS." },
+  { key: "kafka",            nombre: "MSK (Kafka)",        emoji: "🔄",  cat: "messaging",  api: null,                                  desc: "Kafka gestionado",              info: "Amazon Managed Streaming for Apache Kafka. Streaming de eventos compatible con Kafka sin gestionar la infraestructura." },
+  { key: "pipes",            nombre: "EventBridge Pipes",  emoji: "🔗",  cat: "messaging",  api: null,                                  desc: "Conecta fuentes y targets",     info: "Conecta fuentes de eventos (SQS, DynamoDB, Kinesis) con targets (Lambda, SQS, SNS) con filtrado y enriquecimiento." },
+  // NETWORKING
+  { key: "apigateway",       nombre: "API Gateway",        emoji: "🚪",  cat: "networking", api: null,                                  desc: "APIs REST / HTTP",              info: "Crea, publica y gestiona APIs REST, HTTP y WebSocket. Integra con Lambda para APIs serverless. Throttling, autenticación, CORS." },
+  { key: "apigatewayv2",     nombre: "API Gateway v2",     emoji: "🚪",  cat: "networking", api: null,                                  desc: "APIs HTTP y WebSocket",         info: "Versión mejorada: HTTP APIs (más barato, más rápido) y WebSocket APIs para comunicación bidireccional." },
+  { key: "route53",          nombre: "Route 53",           emoji: "🌐",  cat: "networking", api: "/api/floci/route53/zonas",             desc: "DNS global",                    info: "Servicio DNS GLOBAL de AWS. Routing: Simple, Weighted, Latency, Failover, Geolocation, Geoproximity, Multivalue. Health checks." },
+  // DEVOPS
+  { key: "cloudformation",   nombre: "CloudFormation",     emoji: "📋",  cat: "devops",     api: "/api/floci/cloudformation/stacks",     desc: "Infraestructura como código",   info: "IaC de AWS: define tu infraestructura en JSON o YAML (templates). Stacks, drift detection, rollback automático." },
+  { key: "codebuild",        nombre: "CodeBuild",          emoji: "🏗️",  cat: "devops",     api: null,                                  desc: "CI/CD — build",                 info: "Servicio de compilación gestionado. Parte del pipeline CI/CD de AWS junto con CodePipeline y CodeDeploy." },
+  { key: "codedeploy",       nombre: "CodeDeploy",         emoji: "🚀",  cat: "devops",     api: null,                                  desc: "CI/CD — deploy",                info: "Despliega automáticamente código en EC2, Lambda, ECS o on-premise. Estrategias: rolling, blue/green, canary." },
+  { key: "ecr",              nombre: "ECR",                emoji: "📦",  cat: "devops",     api: null,                                  desc: "Registro de contenedores",      info: "Elastic Container Registry: registro privado de imágenes Docker integrado con ECS y EKS. Escaneo de vulnerabilidades." },
+  // ANALYTICS / AI
+  { key: "glue",             nombre: "Glue",               emoji: "🔀",  cat: "analytics",  api: null,                                  desc: "ETL serverless",                info: "ETL (Extract, Transform, Load) serverless. Descubre esquemas con Glue Crawler, transforma datos, carga en Redshift o S3." },
+  { key: "es",               nombre: "OpenSearch",         emoji: "🔎",  cat: "analytics",  api: null,                                  desc: "Búsqueda y analytics",          info: "OpenSearch Service (antes Elasticsearch): análisis y búsqueda de logs. Integra con CloudWatch Logs para análisis." },
+  { key: "textract",         nombre: "Textract",           emoji: "📄",  cat: "ai",         api: null,                                  desc: "Extrae texto de documentos",    info: "Extrae texto, formularios y tablas de documentos (PDFs, imágenes) usando ML. Sin necesidad de entrenar modelos." },
+  { key: "bedrock-runtime",  nombre: "Bedrock",            emoji: "🤖",  cat: "ai",         api: null,                                  desc: "Modelos de IA generativa",      info: "Acceso a modelos fundacionales (Claude, Llama, Titan, Stable Diffusion) sin gestionar infraestructura. Serverless." },
+  // MONITORING / OBSERVABILITY
+  { key: "logs",             nombre: "CloudWatch Logs",    emoji: "📝",  cat: "devops",     api: "/api/floci/logs/grupos",               desc: "Logs centralizados",            info: "Centraliza logs de Lambda, EC2, ECS, API Gateway y más. Log Groups → Log Streams. Alarmas y dashboards en CloudWatch." },
+  { key: "monitoring",       nombre: "CloudWatch",         emoji: "📊",  cat: "devops",     api: null,                                  desc: "Métricas y alarmas",            info: "Monitorización: métricas, dashboards, alarmas. Dispara Auto Scaling basado en CPU/memoria. Integra con SNS para notificaciones." },
+  { key: "states",           nombre: "Step Functions",     emoji: "🔁",  cat: "devops",     api: null,                                  desc: "Orquestación de workflows",     info: "Orquesta flujos de trabajo serverless con máquinas de estado. Coordina Lambda, ECS, SQS con reintentos y manejo de errores." },
+  // OTHER
+  { key: "appconfig",        nombre: "AppConfig",          emoji: "⚙️",  cat: "devops",     api: null,                                  desc: "Configuración dinámica",        info: "Parte de Systems Manager. Despliega configuración de apps de forma controlada con validación y rollback." },
+  { key: "appconfigdata",    nombre: "AppConfig Data",     emoji: "⚙️",  cat: "devops",     api: null,                                  desc: "API de configuración",          info: "API para que las aplicaciones recuperen configuraciones de AppConfig en tiempo real." },
+  { key: "tagging",          nombre: "Resource Groups & Tagging", emoji: "🏷️", cat: "devops", api: null,                               desc: "Etiquetado de recursos",        info: "Organiza recursos AWS con tags clave-valor. Filtra por tag, gestiona costos por proyecto y aplica políticas de etiquetado." },
+  { key: "pricing",          nombre: "Pricing",            emoji: "💰",  cat: "analytics",  api: null,                                  desc: "API de precios AWS",            info: "API que devuelve precios de servicios AWS. Usado por herramientas de estimación de costos y el AWS Pricing Calculator." },
+];
+
+function serviciosApp() {
+  return {
+    categoria: "todos",
+    activo: null,
+    recursos: {},
+    cargando: null,
+
+    get serviciosFiltrados() {
+      const svcs = {{ services | tojson }};
+      return CATALOGO
+        .filter(s => this.categoria === "todos" || s.cat === this.categoria)
+        .map(s => ({ ...s, estado: svcs[s.key] || "offline" }));
+    },
+
+    init() {},
+
+    toggle(key) {
+      this.activo = this.activo === key ? null : key;
+    },
+
+    async cargarRecursos(svc) {
+      if (!svc.api) {
+        this.recursos[svc.key] = { ok: false, error: "Sin endpoint configurado para este servicio aún" };
+        return;
+      }
+      this.cargando = svc.key;
+      try {
+        const resp = await fetch(svc.api);
+        const data = await resp.json();
+        this.recursos[svc.key] = data;
+      } catch(e) {
+        this.recursos[svc.key] = { ok: false, error: e.message };
+      } finally {
+        this.cargando = null;
+      }
+    },
+
+    async recargar() {
+      this.recursos = {};
+      this.activo = null;
+    }
+  }
+}
+</script>
+{% endblock %}

@@ -2,7 +2,8 @@
 {% block title %}Simulacro — AWS CCP Study{% endblock %}
 
 {% block content %}
-<div x-data="simApp({{ quiz | tojson }})" x-init="init()" x-cloak>
+<script>const _quiz = {{ quiz | tojson }};</script>
+<div x-data="simApp(_quiz)" x-init="init()" x-cloak>
 
   <!-- MODO: CONFIGURACIÓN -->
   <div x-show="mode === 'config'" class="space-y-5 animate-slide-up">
