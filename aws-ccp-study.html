@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS CCP Study – Javier</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body{background:#0D1117;margin:0;}
+    .flip-card{perspective:1000px;cursor:pointer;}
+    .flip-inner{transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;position:relative;}
+    .flip-inner.flipped{transform:rotateY(180deg);}
+    .flip-front,.flip-back{backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+    .flip-back{transform:rotateY(180deg);position:absolute;inset:0;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .fade-in{animation:fadeIn .25s ease;}
+    ::-webkit-scrollbar{width:5px}
+    ::-webkit-scrollbar-track{background:#161b22}
+    ::-webkit-scrollbar-thumb{background:#FF9900;border-radius:3px}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback,useRef}=React;
+
+const DN={D1:'Conceptos de la Nube',D2:'Seguridad y Conformidad',D3:'Tecnología y Servicios',D4:'Facturación y Soporte'};
+const DC={D1:'text-blue-400',D2:'text-red-400',D3:'text-green-400',D4:'text-purple-400'};
+const DB={D1:'border-blue-700 bg-blue-900/20',D2:'border-red-700 bg-red-900/20',D3:'border-green-700 bg-green-900/20',D4:'border-purple-700 bg-purple-900/20'};
+
+// ─── FLASHCARDS ────────────────────────────────────────────────────────────
+const CARDS=[
+// ── D1: Conceptos ──
+{id:1,d:'D1',q:'¿Cuáles son las 6 ventajas de la nube AWS?',
+a:'1) Cambio CAPEX → OPEX\n2) Economías de escala masivas\n3) Dejar de adivinar capacidad\n4) Mayor velocidad y agilidad\n5) Dejar de gastar en datacenters\n6) Alcance global en minutos'},
+{id:2,d:'D1',q:'¿4 criterios para elegir una región AWS?',
+a:'1) Cumplimiento normativo (residencia de datos)\n2) Proximidad a usuarios (latencia)\n3) Servicios disponibles en esa región\n4) Precios (varían por región)'},
+{id:3,d:'D1',q:'¿Diferencia entre Región, AZ y Edge Location?',
+a:'Región = área geográfica con mínimo 3 AZs\nAZ = uno o más datacenters aislados con energía/red redundante\nEdge Location = punto de presencia para CloudFront/Route53, separado de regiones'},
+{id:4,d:'D1',q:'¿Qué es IaaS, PaaS y SaaS con ejemplos AWS?',
+a:'IaaS = infraestructura (EC2) → tú gestionas SO\nPaaS = plataforma (Elastic Beanstalk) → solo el código\nSaaS = software listo (Rekognition, Gmail) → solo usas'},
+{id:5,d:'D1',q:'¿Los 6 pilares del Well-Architected Framework?',
+a:'1) Excelencia operativa\n2) Seguridad\n3) Fiabilidad\n4) Eficiencia del rendimiento\n5) Optimización de costos\n6) Sostenibilidad\n\nMnemónico: ESFE-OS'},
+{id:6,d:'D1',q:'¿Las 6 perspectivas del AWS CAF?',
+a:'Empresariales: Negocio, Personas, Gobernanza\nTécnicas: Plataforma, Seguridad, Operaciones'},
+{id:7,d:'D1',q:'¿Las 7 estrategias de migración (7R)?',
+a:'Retire (retirar) • Retain (retener)\nRehost / lift&shift • Relocate (reubicar)\nReplatform (redefinir plataforma)\nRepurchase (recomprar)\nRefactor/Re-architect (refactorizar)'},
+{id:8,d:'D1',q:'¿Qué es AWS Outposts?',
+a:'Racks AWS físicos en tu datacenter on-premises. AWS gestiona el hardware. Para baja latencia local o residencia de datos. Modelo híbrido.'},
+{id:9,d:'D1',q:'Alta disponibilidad vs Elasticidad vs Agilidad',
+a:'Alta disponibilidad = mínimo tiempo de inactividad (multi-AZ)\nElasticidad = escala automática según demanda\nAgilidad = nuevos recursos disponibles en minutos, no semanas'},
+{id:10,d:'D1',q:'¿Servicios GLOBALES vs REGIONALES de AWS?',
+a:'Globales: IAM, Route 53, CloudFront, WAF\nRegionales: EC2, Elastic Beanstalk, Lambda, Rekognition, S3 (bucket es regional aunque sea global conceptualmente)'},
+{id:11,d:'D1',q:'¿Qué es Amazon Lex?',
+a:'Chatbots con voz y texto. Mismo motor que Alexa. Reconoce intenciones (intents) y entidades. Integra con Amazon Connect para call centers.'},
+{id:12,d:'D1',q:'¿Qué es Amazon Polly?',
+a:'Texto → Voz (TTS). Deep learning para voz realista en múltiples idiomas. Útil para apps de accesibilidad, audiolibros, asistentes.'},
+{id:13,d:'D1',q:'¿Qué es Amazon Rekognition?',
+a:'Análisis de imágenes y video con ML: objetos, personas, texto, rostros, moderación de contenido, recuento de personas.'},
+{id:14,d:'D1',q:'¿Qué es Amazon Transcribe?',
+a:'Voz → Texto (STT). Reconocimiento automático del habla. Elimina automáticamente PII del audio. Transcripción de videos.'},
+{id:15,d:'D1',q:'¿Qué es Amazon Comprehend?',
+a:'NLP (Procesamiento de Lenguaje Natural). Detecta sentimientos, entidades, temas y relaciones en texto. Serverless.'},
+{id:16,d:'D1',q:'¿Qué es Amazon SageMaker?',
+a:'Plataforma ML completa: construye, entrena y despliega modelos. Para científicos de datos. No para usuarios finales.'},
+{id:17,d:'D1',q:'¿Amazon Translate, Textract, Kendra, Personalize?',
+a:'Translate = traducción automática\nTextract = extrae texto/tablas de documentos escaneados\nKendra = búsqueda inteligente en documentos\nPersonalize = recomendaciones personalizadas (como Amazon.com)'},
+{id:18,d:'D1',q:'¿Amazon Forecast, Bedrock, Amazon Q?',
+a:'Forecast = predicciones con ML (demanda, finanzas)\nBedrock = acceso a LLMs/modelos fundacionales vía API\nAmazon Q = asistente IA para empresas (responde sobre tu negocio)'},
+{id:19,d:'D1',q:'¿Qué es CloudFormation vs CDK vs Beanstalk?',
+a:'CloudFormation = IaC declarativo con templates JSON/YAML\nCDK = define infra con Python/JS/Java que compila a CloudFormation\nBeanstalk = PaaS para desplegar apps sin gestionar infra (usa CF internamente)'},
+{id:20,d:'D1',q:'¿Qué es la Familia AWS Snow?',
+a:'Snowcone = 8TB HDD / 14TB SSD, portátil\nSnowball Edge = TBs/PBs, capacidad de cómputo\nSnowmobile = hasta exabytes (camión), >10PB\nOpsHub = app de escritorio para gestionarlos'},
+// ── D2: Seguridad ──
+{id:21,d:'D2',q:'¿Modelo de responsabilidad compartida?',
+a:'AWS = seguridad DE la nube\n(hardware, AZ, red física, hipervisor, servicios gestionados)\n\nCliente = seguridad EN la nube\n(datos, IAM, SO en EC2, cifrado, config de red, parches de SO)'},
+{id:22,d:'D2',q:'¿Diferencia entre Usuario raíz, Usuario IAM, Grupo, Rol y Política?',
+a:'Raíz = dueño cuenta, acceso total, solo emergencias + MFA obligatorio\nUsuario = persona/app con credenciales permanentes\nGrupo = conjunto de usuarios (no anidados)\nRol = acceso TEMPORAL sin credenciales fijas\nPolítica = JSON que define permisos (principio mínimo privilegio)'},
+{id:23,d:'D2',q:'¿3 formas de acceder a AWS?',
+a:'1) Consola web (contraseña + MFA)\n2) CLI (claves de acceso: Access Key ID + Secret)\n3) SDK (claves de acceso, integrado en código)'},
+{id:24,d:'D2',q:'¿IAM Credentials Report vs IAM Access Advisor?',
+a:'Credentials Report = listado de todos los usuarios y estado de credenciales (nivel cuenta)\nAccess Advisor = muestra permisos concedidos y última vez usados (nivel usuario)'},
+{id:25,d:'D2',q:'¿Shield Standard vs Shield Advanced?',
+a:'Standard = GRATIS, DDoS automático capa 3/4 para todos\nAdvanced = pago, ataques sofisticados, diagnósticos, CloudFront+Route53, soporte respuesta 24/7'},
+{id:26,d:'D2',q:'¿AWS WAF?',
+a:'Web App Firewall, capa 7 (HTTP/HTTPS). Web ACL con reglas para:\n• Bloquear IPs, rangos, países\n• SQL injection, XSS\n• Rate limiting\nDespliega en ALB, API Gateway, CloudFront'},
+{id:27,d:'D2',q:'¿AWS GuardDuty?',
+a:'Detección de amenazas con ML. Sin agentes. Analiza:\n• CloudTrail API calls\n• VPC Flow Logs\n• DNS logs\nDetecta minería de criptomonedas, credenciales comprometidas, comportamiento inusual'},
+{id:28,d:'D2',q:'¿AWS Inspector?',
+a:'Evalúa vulnerabilidades (CVEs) automáticamente en:\n• EC2 (con agente SSM)\n• Imágenes de contenedor (ECR)\n• Funciones Lambda\nAsigna puntuaciones de riesgo. Busca ANTES de que sean explotadas.'},
+{id:29,d:'D2',q:'¿AWS KMS vs CloudHSM?',
+a:'KMS = gestión de claves de cifrado administrado por AWS. Usado por S3, EBS, RDS. Puedes traer tu propia clave (BYOK).\nCloudHSM = hardware físico dedicado para cifrado. Tú gestionas las claves completamente.'},
+{id:30,d:'D2',q:'¿AWS Macie?',
+a:'ML para detectar información sensible (PII: nombres, tarjetas, SSN) en S3. Alerta sobre datos sensibles expuestos en buckets.'},
+{id:31,d:'D2',q:'¿AWS Secrets Manager?',
+a:'Almacena y ROTA automáticamente credenciales de BD, API keys, tokens. Integra con RDS para rotación sin downtime. Diferente de SSM Parameter Store.'},
+{id:32,d:'D2',q:'¿AWS Artifact?',
+a:'Portal self-service para DESCARGAR documentos de cumplimiento (SOC 1/2/3, PCI DSS, ISO 27001). Solo documentos. NO es herramienta activa.'},
+{id:33,d:'D2',q:'¿Diferencia entre NACL y Security Group?',
+a:'NACL = stateless (sin estado), nivel SUBRED, reglas ALLOW y DENY, evalúa en orden numérico, aplica a toda la subred\n\nSecurity Group = stateful (con estado, recuerda conexiones), nivel INSTANCIA/ENI, solo ALLOW, evalúa todas las reglas'},
+{id:34,d:'D2',q:'¿AWS Organizations y SCP?',
+a:'Organizations = gestión centralizada de múltiples cuentas AWS\nSCP (Service Control Policies) = RESTRINGEN acciones en cuentas miembro/OUs. Son techo de permisos. No aplican a cuenta maestra. No conceden permisos por sí solas.'},
+{id:35,d:'D2',q:'¿Amazon Config?',
+a:'Registra y audita cambios de configuración de recursos AWS a lo largo del tiempo. Puede enviar alertas SNS. Útil para: "¿cuándo cambió esta regla de seguridad?"'},
+{id:36,d:'D2',q:'¿Security Hub, Detective, Abuse?',
+a:'Security Hub = consolida hallazgos de GuardDuty, Inspector, Macie en un dashboard centralizado\nDetective = investiga causa raíz de incidentes con ML y grafos\nAbuse = reportar recursos AWS usados para actividad ilegal/spam'},
+{id:37,d:'D2',q:'¿AWS Certificate Manager (ACM)?',
+a:'Gestiona certificados SSL/TLS para HTTPS. Certificados públicos GRATIS con renovación automática. Integra con ALB, CloudFront, API Gateway.'},
+{id:38,d:'D2',q:'¿AWS Network Firewall?',
+a:'Protección para toda la VPC en capas 3-7. Inspecciona tráfico VPC-a-VPC, saliente a internet, entrante, hacia Direct Connect/VPN. Más granular que NACL.'},
+{id:39,d:'D2',q:'¿IAM Access Analyzer?',
+a:'Detecta recursos compartidos externamente fuera de la "zona de confianza" (tu cuenta/organización). Genera hallazgos cuando un recurso es accesible desde fuera.'},
+// ── D3: Tecnología ──
+{id:40,d:'D3',q:'¿EC2: On-Demand vs Reserved vs Spot vs Dedicated?',
+a:'On-Demand = sin compromiso, por segundo\nReserved = 1-3 años, hasta 75% dto, tipo específico\nSpot = capacidad sobrante, hasta 90% dto, INTERRUMPIBLE (2 min aviso)\nDedicated Host = servidor físico exclusivo (licencias, cumplimiento)'},
+{id:41,d:'D3',q:'¿Savings Plans vs Reserved Instances?',
+a:'Reserved = atado a familia de instancia + región específica\nSavings Plans = compromiso en $/hora por 1-3 años, más flexible:\n• EC2 Savings Plan (familia+región)\n• Compute Savings Plan (EC2+Lambda+Fargate, más flexible)'},
+{id:42,d:'D3',q:'¿6 familias de instancias EC2?',
+a:'General Purpose = equilibrio (T, M)\nCompute Optimized = CPU intensivo (C) → batch, gaming\nMemory Optimized = RAM intensivo (R, X) → BD en memoria\nStorage Optimized = IOPS alto (I, D) → OLTP\nAccelerated Computing = GPUs (P, G) → ML, gráficos\n(+ HPC para cómputo de alto rendimiento)'},
+{id:43,d:'D3',q:'¿Grupos de seguridad en EC2?',
+a:'Firewall stateful por instancia. Solo reglas ALLOW. Tráfico entrante bloqueado por defecto, saliente autorizado. Puertos clave: 22 SSH, 80 HTTP, 443 HTTPS, 3389 RDP'},
+{id:44,d:'D3',q:'¿ELB: ALB vs NLB vs GLB?',
+a:'ALB = capa 7 (HTTP/HTTPS), URL estático DNS, routing por path/host\nNLB = capa 4 (TCP/UDP), millones req/s, IP estática con Elastic IP\nGLB = capa 3 (IP), protocolo GENEVE, enruta a firewalls/appliances'},
+{id:45,d:'D3',q:'¿Auto Scaling Groups: tipos de escalado?',
+a:'Manual = cambias el tamaño a mano\nDinámico Simple/Pasos = alarma CloudWatch → añade/quita\nDinámico Seguimiento = mantiene CPU en X%\nProgramado = anticipas patrones conocidos\nPredictivo = ML predice tráfico futuro'},
+{id:46,d:'D3',q:'¿S3 vs EBS vs EFS vs FSx?',
+a:'S3 = objetos, cualquier AZ, ilimitado\nEBS = bloque para 1 EC2, 1 AZ\nEFS = NFS compartido multi-EC2, multi-AZ, solo Linux\nFSx for Windows = sistema archivos Windows (SMB)\nFSx for Lustre = HPC de alto rendimiento'},
+{id:47,d:'D3',q:'¿Clases de almacenamiento S3?',
+a:'Standard = acceso frecuente, alta disponibilidad\nStandard-IA = acceso infrecuente, min 30 días\nOne Zone-IA = 1 AZ, más barato, menos resiliente\nGlacier Instant = recuperación en ms, min 90 días\nGlacier Flexible = horas (3-5h), min 90 días\nGlacier Deep Archive = 12-48h, min 180 días\nIntelligent-Tiering = mueve automático según uso'},
+{id:48,d:'D3',q:'¿RDS vs Aurora vs DynamoDB vs Redshift?',
+a:'RDS = SQL relacional administrado (MySQL, PostgreSQL, Oracle, SQL Server)\nAurora = propietario AWS, 5x MySQL, 3x PostgreSQL, serverless opcional\nDynamoDB = NoSQL key-value serverless, latencia ms\nRedshift = Data Warehouse OLAP, columnar, análisis BI'},
+{id:49,d:'D3',q:'¿ElastiCache Redis vs Memcached?',
+a:'Redis = persistencia, pub/sub, replicación, clustering\nMemcached = puro caché distribuido, más simple\nAmbos = base de datos en memoria, baja latencia'},
+{id:50,d:'D3',q:'¿CloudTrail vs CloudWatch vs Config vs EventBridge?',
+a:'CloudTrail = auditoría de API calls (quién/qué/cuándo)\nCloudWatch = métricas, logs, alarmas operacionales\nConfig = cambios de configuración de recursos a lo largo del tiempo\nEventBridge = programar cron jobs o reaccionar a eventos de servicios'},
+{id:51,d:'D3',q:'¿SQS vs SNS vs Kinesis vs Amazon MQ?',
+a:'SQS = cola, retiene mensajes, pull, desacopla\nSNS = pub/sub, push inmediato a suscriptores\nKinesis = streaming de datos en tiempo real (BigData)\nAmazon MQ = migración de apps con RabbitMQ/ActiveMQ, protocolos MQTT/AMQP'},
+{id:52,d:'D3',q:'¿Lambda vs ECS vs Fargate?',
+a:'Lambda = serverless, sin infraestructura, hasta 15 min, event-driven\nECS = contenedores Docker, TÚ aprovisiones EC2\nFargate = contenedores Docker sin gestionar servidores (serverless containers)\nECR = registro privado de imágenes Docker'},
+{id:53,d:'D3',q:'¿CloudFront vs S3 Transfer Acceleration vs Global Accelerator?',
+a:'CloudFront = CDN, cachea contenido en Edge Locations, protección DDoS\nS3 Transfer Acceleration = sube archivos a S3 vía Edge Location más cercana\nGlobal Accelerator = pasa tráfico por red privada AWS (no internet), IP estática, no cachea'},
+{id:54,d:'D3',q:'¿Route 53: 4 políticas de routing?',
+a:'Simple = un solo destino, sin health checks\nWeighted = distribución por peso (%)\nLatency = redirige al recurso con menor latencia\nFailover = principal → secundario si el principal falla'},
+{id:55,d:'D3',q:'¿VPC: componentes principales?',
+a:'VPC = red privada regional\nSubred pública = acceso a internet via IGW\nSubred privada = sin acceso directo a internet\nInternet Gateway = conecta VPC a internet\nNAT Gateway = subred privada → internet (saliente solo)\nRoute Table = define a dónde va el tráfico'},
+{id:56,d:'D3',q:'¿Direct Connect vs VPN Site-to-Site?',
+a:'Direct Connect = conexión FÍSICA privada a AWS, tarda meses, más rápido/seguro, sin internet público\nVPN Site-to-Site = conexión cifrada sobre internet público, más rápida de configurar (Customer GW + Virtual Private GW)'},
+{id:57,d:'D3',q:'¿VPC Peering vs Transit Gateway vs PrivateLink?',
+a:'VPC Peering = conecta 2 VPCs privadamente, NO transitivo (debe configurarse par a par)\nTransit Gateway = hub-and-spoke, conecta miles de VPCs + on-premises, SÍ transitivo\nPrivateLink = expone servicio privado a otras VPCs de forma segura y escalable'},
+{id:58,d:'D3',q:'¿AWS DataSync vs Storage Gateway vs Snow?',
+a:'DataSync = migración de datos online grandes volúmenes on-prem → AWS (incremental)\nStorage Gateway = almacenamiento híbrido, extiende on-prem a S3 (puente continuo)\nSnow Family = migración offline física cuando la red es inviable (TB/PB/EB)'},
+{id:59,d:'D3',q:'¿Servicios de migración: DMS, Application Migration Service, Migration Evaluator?',
+a:'DMS = migra BD (homo o heterogénea), fuente disponible durante migración\nApplication Migration Service = migra servidores físicos/virtuales a AWS (lift&shift)\nMigration Evaluator = análisis del estado actual para caso de negocio de migración'},
+{id:60,d:'D3',q:'¿AWS CodeCommit/CodeBuild/CodeDeploy/CodePipeline?',
+a:'CodeCommit = repositorio Git (como GitHub)\nCodeBuild = compila, testea y empaqueta código\nCodeDeploy = despliega en EC2/servidores (híbrido)\nCodePipeline = orquesta todo el flujo CI/CD'},
+{id:61,d:'D3',q:'¿Bases de datos especializadas: DocumentDB, Neptune, QLDB, ElastiCache?',
+a:'DocumentDB = MongoDB compatible, NoSQL documentos JSON\nNeptune = base de datos de grafos (redes sociales, detección fraude)\nQLDB = libro mayor inmutable verificable criptográficamente (transacciones financieras)\nElastiCache = en memoria (Redis/Memcached), caché y sesiones'},
+{id:62,d:'D3',q:'¿Amazon EMR, Athena, QuickSight, Glue?',
+a:'EMR = clusters Hadoop/BigData en EC2\nAthena = SQL serverless sobre datos en S3 ($5/TB)\nQuickSight = dashboards BI con ML, sin servidor\nGlue = ETL serverless, preparar datos para analítica'},
+// ── D4: Facturación ──
+{id:63,d:'D4',q:'¿Calculadora AWS vs Cost Explorer vs Budgets vs Trusted Advisor?',
+a:'Pricing Calculator = estima ANTES de usar (planificación)\nCost Explorer = analiza históricos, predice hasta 12 meses\nBudgets = alertas cuando superas umbral (SNS/email)\nTrusted Advisor = recomendaciones en 5 categorías'},
+{id:64,d:'D4',q:'¿3 factores de costo en AWS?',
+a:'1) Cómputo (tiempo activo de instancia)\n2) Almacenamiento (GB/mes)\n3) Transferencia de datos SALIENTES (egress)\n\n* Ingress (entrada) = generalmente GRATIS\n* Transferencia entre servicios misma región = generalmente gratis'},
+{id:65,d:'D4',q:'¿Planes de soporte AWS en orden?',
+a:'Basic (gratis) → Developer ($29/mes, 1 contacto)\n→ Business ($100/mes, 24/7 tel/chat, Trusted Advisor completo)\n→ Enterprise On-Ramp ($5,500/mes, pool TAMs, 30min)\n→ Enterprise ($15,000/mes, TAM dedicado, 15min)'},
+{id:66,d:'D4',q:'¿Consolidated Billing y AWS Organizations?',
+a:'Una factura para todas las cuentas. Combina uso para descuentos por volumen (S3, EC2, data transfer). Cuenta maestra paga todo. Puede compartir Reserved Instances entre cuentas.'},
+{id:67,d:'D4',q:'¿AWS Control Tower?',
+a:'Automatiza la creación de un entorno multi-cuenta seguro (Landing Zone). Construido sobre Organizations + SCPs + Config + CloudTrail + IAM Identity Center.\n\nCrea automáticamente:\n• Management Account (administración)\n• Log Archive Account (centraliza logs)\n• Audit Account (solo lectura para auditores)\n\nGuardrails = reglas de gobernanza:\n• Preventivos (via SCP) = BLOQUEAN acciones\n• Detectivos (via Config) = ALERTAN violaciones\n• Mandatory = siempre activos\n• Elective = opcionales\n\nAccount Factory = plantilla para crear nuevas cuentas ya configuradas'},
+{id:73,d:'D2',q:'¿Control Tower vs Organizations vs Config: diferencias clave?',
+a:'Organizations = agrupa cuentas en OUs, aplica SCPs manualmente\nControl Tower = AUTOMATIZA Organizations + Config + CloudTrail + IAM Identity Center con best practices → Landing Zone lista para producción\nConfig = registra cambios de configuración de recursos individualmente\n\nREGLA EXAMEN:\n• "Configurar automáticamente multi-cuenta" → Control Tower\n• "Agrupar cuentas / SCPs" → Organizations\n• "Auditar cambios de configuración" → Config'},
+{id:74,d:'D2',q:'¿Tipos de Guardrails en AWS Control Tower?',
+a:'Por COMPORTAMIENTO:\n• Preventivo → implementado con SCP → BLOQUEA la acción antes de ocurrir\n• Detectivo → implementado con Config → DETECTA y alerta la violación\n\nPor OBLIGATORIEDAD:\n• Mandatory → siempre activos, NO se pueden desactivar\n• Strongly Recommended → best practices AWS\n• Elective → opcionales según necesidad\n\nEjemplo mandatory preventivo: "Prohibir deshabilitar CloudTrail"\nEjemplo detective elective: "Detectar si root no tiene MFA"'},
+{id:75,d:'D2',q:'¿Qué es una Landing Zone en AWS Control Tower?',
+a:'El entorno multi-cuenta completo y seguro que Control Tower configura automáticamente siguiendo best practices de AWS.\n\nIncluye:\n• Estructura de OUs (Core OU, Custom OUs, Sandbox OU)\n• 3 cuentas base automáticas (Management, Log Archive, Audit)\n• Guardrails mandatory activos desde el día 1\n• IAM Identity Center (SSO centralizado)\n• CloudTrail multi-cuenta habilitado\n• Config Rules activas\n\nEs la "base segura" desde donde creces tu organización en AWS'},
+{id:76,d:'D2',q:'¿Qué es AWS Security Hub y qué servicios agrega?',
+a:'Panel centralizado de seguridad que agrega y normaliza hallazgos de:\n• GuardDuty (amenazas ML)\n• Inspector (vulnerabilidades CVE)\n• Macie (PII en S3)\n• AWS Config (configuración)\n• Firewall Manager\n• Herramientas de partners (Splunk, CrowdStrike...)\n\nNormaliza todo al formato ASFF (Amazon Security Finding Format)\nDa un Security Score 0-100%\nVerifica contra estándares: CIS Benchmark, PCI DSS, FSBP, NIST 800-53\nIntegra con EventBridge para auto-remediación'},
+{id:77,d:'D2',q:'¿Security Hub vs GuardDuty vs Inspector vs Macie?',
+a:'GuardDuty = detecta AMENAZAS activas (ML + comportamiento anómalo)\nInspector = busca VULNERABILIDADES (CVEs en EC2, Lambda, contenedores)\nMacie = detecta DATOS SENSIBLES/PII en buckets S3\nConfig = rastrea CAMBIOS de configuración de recursos\n\nSecurity Hub = AGREGA hallazgos de TODOS los anteriores\n             + verifica CUMPLIMIENTO (CIS, PCI DSS, NIST)\n             + Security SCORE centralizado\n\nREGLA: "panel único", "un solo lugar", "puntaje seguridad", "CIS Benchmark" → Security Hub'},
+{id:68,d:'D4',q:'¿AWS Compute Optimizer vs Cost Anomaly Detection?',
+a:'Compute Optimizer = usa ML para recomendar tamaño óptimo de EC2, Lambda, EBS. Analiza métricas CloudWatch.\nCost Anomaly Detection = ML para detectar gastos inusuales automáticamente'},
+{id:69,d:'D4',q:'¿3 categorías del Free Tier?',
+a:'Siempre gratis = Lambda (1M req/mes), DynamoDB (25GB), CloudWatch métricas básicas\n12 meses gratis = EC2 t2.micro, S3 5GB, RDS db.t2.micro\nPrueba gratuita = por período específico (ej: 90 días SageMaker)'},
+{id:70,d:'D4',q:'¿Trusted Advisor: 5 categorías y planes?',
+a:'5 categorías: Optimización de costos, Rendimiento, Seguridad, Tolerancia a fallos, Límites de servicio\nBasic/Developer = solo 7 checks básicos\nBusiness/Enterprise = acceso completo a todas las comprobaciones'},
+{id:71,d:'D4',q:'¿AWS Resource Access Manager (RAM) y Service Catalog?',
+a:'RAM = comparte recursos AWS propios con otras cuentas (sin necesidad de copiar)\nService Catalog = portal self-service para que usuarios lancen productos preaprobados por admins'},
+{id:72,d:'D4',q:'¿AWS STS (Security Token Service) y Cognito?',
+a:'STS = credenciales temporales con privilegios limitados. Para federación de identidades, roles cross-account, roles para EC2/Lambda.\nCognito = autenticación para usuarios FINALES de tus apps web/móviles. Login con Google/Facebook (federación).'},
+];
+
+// ─── QUIZ QUESTIONS ────────────────────────────────────────────────────────
+const QUIZ=[
+// D1
+{id:1,d:'D1',q:'¿Cuál es una ventaja de la nube AWS sobre centros de datos on-premises?',
+opts:['Mayor control del hardware físico','Eliminación de gastos de capital (CAPEX)','Velocidad de procesamiento garantizada','Precios fijos mensuales'],
+c:1,exp:'La nube convierte CAPEX en OPEX: pagas solo por lo que usas, sin inversión inicial en hardware ni infraestructura.'},
+{id:51,d:'D1',q:'¿Qué servicio AWS es más adecuado para lanzar una base de datos MySQL OLTP de alta escalabilidad?',
+opts:['Amazon Aurora','Amazon Redshift','Amazon Timestream','Amazon DynamoDB'],
+c:0,exp:'Amazon Aurora es una BD relacional compatible con MySQL y PostgreSQL construida para la nube. Ofrece 5x el rendimiento de MySQL estándar.'},
+{id:52,d:'D1',q:'¿Cuál componente de la infraestructura global de AWS está compuesto por uno o más centros de datos discretos con energía, red y conectividad redundantes?',
+opts:['VPC','Edge Location','Región de AWS','Zona de disponibilidad (AZ)'],
+c:3,exp:'Una AZ es uno o más centros de datos discretos aislados físicamente, conectados con redes de alta velocidad y baja latencia dentro de una región.'},
+{id:53,d:'D1',q:'Un componente del AWS CAF que busca maximizar el valor empresarial de la nube alineando las inversiones con los objetivos y resultados empresariales. ¿Cuál perspectiva es?',
+opts:['Perspectiva de Seguridad','Perspectiva de Operaciones','Perspectiva de Gobernanza','Perspectiva de Negocio'],
+c:3,exp:'La perspectiva de Negocio del CAF asegura que las inversiones en la nube se alineen con las ambiciones de transformación digital y los resultados empresariales.'},
+{id:54,d:'D1',q:'Una empresa quiere migrar a la nube. El equipo de operaciones necesita gestionar el rendimiento y la capacidad. ¿Qué perspectiva del AWS CAF aborda esto?',
+opts:['Perspectiva de Rendimiento y Capacidad','Perspectiva de Operaciones','Perspectiva de Plataforma','Perspectiva de Gobernanza'],
+c:1,exp:'La perspectiva de Operaciones del CAF gestiona la entrega de servicios cloud al nivel acordado, incluyendo gestión de rendimiento, capacidad y disponibilidad.'},
+{id:55,d:'D1',q:'¿Cuál de los siguientes principios de diseño cloud soporta el crecimiento en usuarios, tráfico o tamaño de datos sin un incremento proporcional de costos?',
+opts:['Desacoplar componentes','Escalabilidad','Diseñar para fallos','Ir serverless'],
+c:1,exp:'Escalabilidad es la capacidad de manejar el crecimiento de carga. AWS permite escalar horizontal o verticalmente para acomodar más demanda.'},
+{id:56,d:'D1',q:'¿Qué característica de AWS EC2 permite categorizar y organizar instancias basándose en la etapa de despliegue, propietario o proyecto?',
+opts:['EC2 AMI','EC2 User Data','EC2 Tags (Etiquetas)','EC2 Security Groups'],
+c:2,exp:'Las etiquetas (tags) de EC2 son metadatos de pares clave-valor que permiten organizar y filtrar instancias por departamento, entorno (prod/dev), proyecto, etc.'},
+{id:57,d:'D1',q:'¿Qué permite a los clientes encontrar, comprar y comenzar a usar software de terceros inmediatamente en AWS?',
+opts:['AWS Service Catalog','AWS Marketplace','AWS AppStream','AWS Partner Network'],
+c:1,exp:'AWS Marketplace es un catálogo digital con miles de listados de software de proveedores independientes: AMIs, plantillas CloudFormation, SaaS y contenedores.'},
+{id:58,d:'D1',q:'¿Qué herramienta de AWS permite revisar arquitecturas comparándolas contra los 6 pilares del Well-Architected Framework y adoptar mejores prácticas?',
+opts:['AWS Trusted Advisor','AWS Well-Architected Tool','AWS Config','AWS Control Tower'],
+c:1,exp:'La herramienta Well-Architected permite hacer revisiones formales de arquitecturas contra los 6 pilares y recibir recomendaciones de mejora.'},
+{id:59,d:'D1',q:'¿Cuál es el principal beneficio de la elasticidad en la nube comparado con la implementación on-premises?',
+opts:['Mayor control del hardware','Los recursos escalan automáticamente según la demanda sin sobre-aprovisionamiento','Precios más predecibles','Menor latencia garantizada'],
+c:1,exp:'La elasticidad en cloud permite ajustar automáticamente los recursos según la demanda, evitando pagar por capacidad no utilizada o quedarse sin recursos.'},
+{id:60,d:'D1',q:'La agilidad como beneficio del cloud computing proporciona a los clientes ¿qué ventaja principalmente?',
+opts:['Mayor velocidad de CPU','Acceso a nuevos recursos de TI en minutos en vez de semanas','Precios más bajos que on-premises','Conexiones de red más rápidas'],
+c:1,exp:'La agilidad permite a los desarrolladores acceder a recursos (servidores, almacenamiento, bases de datos) en minutos, acelerando la experimentación e innovación.'},
+{id:2,d:'D1',q:'Una empresa necesita que sus datos permanezcan en el país por ley. ¿Qué criterio de región aplica?',
+opts:['Latencia','Precio','Cumplimiento normativo','Disponibilidad de servicios'],
+c:2,exp:'El cumplimiento normativo (leyes de residencia de datos, GDPR, etc.) es el criterio principal y NO negociable cuando hay restricciones legales.'},
+{id:3,d:'D1',q:'¿Qué componente AWS está separado de las regiones y sirve para entregar contenido con baja latencia?',
+opts:['Zona de disponibilidad','Edge Location','AWS Outposts','VPC'],
+c:1,exp:'Las Edge Locations son puntos de presencia usados por CloudFront y Route53. Están distribuidas mundialmente, separadas de las regiones.'},
+{id:4,d:'D1',q:'Una startup quiere desplegar sin gestionar servidores, enfocándose solo en el código. ¿Qué modelo de servicio?',
+opts:['IaaS','On-premises','PaaS','Dedicated Host'],
+c:2,exp:'PaaS (Elastic Beanstalk) abstrae la gestión del servidor. El desarrollador sube el código y AWS gestiona el entorno.'},
+{id:5,d:'D1',q:'¿Cuántos pilares tiene el AWS Well-Architected Framework?',
+opts:['4','5','6','7'],
+c:2,exp:'6 pilares: Excelencia operativa, Seguridad, Fiabilidad, Eficiencia del rendimiento, Optimización de costos y Sostenibilidad (añadido en 2021).'},
+{id:6,d:'D1',q:'¿Qué pilar del WAF cubre recuperación ante fallos y escalado para satisfacer la demanda?',
+opts:['Seguridad','Excelencia operativa','Fiabilidad','Sostenibilidad'],
+c:2,exp:'El pilar de Fiabilidad cubre recuperación ante interrupciones, adquisición dinámica de recursos y mitigación de fallos.'},
+{id:7,d:'D1',q:'¿Qué servicio AWS lleva racks de infraestructura física al datacenter on-premises del cliente?',
+opts:['AWS Local Zones','AWS Outposts','AWS Direct Connect','Amazon VPC'],
+c:1,exp:'Outposts es hardware AWS físicamente instalado en tu datacenter. Te da acceso a servicios AWS con baja latencia local.'},
+{id:8,d:'D1',q:'¿Cuál estrategia de migración mueve la aplicación a la nube sin cambios (lift & shift)?',
+opts:['Refactorizar','Realojar (Rehost)','Redefinir plataforma','Recomprar'],
+c:1,exp:'Rehost o "lift & shift" migra la aplicación exactamente como está, sin modificar código ni arquitectura.'},
+{id:9,d:'D1',q:'¿Qué servicio AWS crea chatbots con comprensión del lenguaje natural?',
+opts:['Amazon Polly','Amazon Lex','Amazon Transcribe','Amazon Comprehend'],
+c:1,exp:'Amazon Lex usa el mismo motor de IA que Alexa para crear interfaces conversacionales (chatbots de voz y texto).'},
+{id:10,d:'D1',q:'¿Qué servicio convierte texto en audio hablado (Text-to-Speech)?',
+opts:['Amazon Transcribe','Amazon Rekognition','Amazon Polly','Amazon Comprehend'],
+c:2,exp:'Amazon Polly usa deep learning para generar voz realista en múltiples idiomas y voces a partir de texto.'},
+{id:11,d:'D1',q:'¿Cuántas zonas de disponibilidad tiene mínimo una región AWS?',
+opts:['1','2','3','6'],
+c:2,exp:'Cada región tiene mínimo 3 AZs (máximo 6). Esto permite alta disponibilidad. Las AZs están separadas físicamente pero conectadas con fibra de alta velocidad.'},
+{id:12,d:'D1',q:'¿Qué servicio extrae texto y datos estructurados de documentos y formularios escaneados?',
+opts:['Amazon Comprehend','Amazon Rekognition','Amazon Textract','Amazon Transcribe'],
+c:2,exp:'Textract usa IA para extraer texto, formularios y tablas de documentos escaneados, PDFs y imágenes.'},
+// D2 — Preguntas de Tutorials Dojo (estilo examen real)
+{id:61,d:'D2',q:'¿Qué identidad de IAM está asociada con las claves de acceso (Access Keys) usadas para gestionar recursos AWS vía CLI?',
+opts:['Rol IAM','Política IAM','Usuario IAM','Grupo IAM'],
+c:2,exp:'Las Access Keys son credenciales de largo plazo para un usuario IAM o el root. Se usan con la CLI y el SDK. Nunca se generan para grupos o políticas.'},
+{id:62,d:'D2',q:'¿Qué servicio de AWS consolida hallazgos de seguridad de GuardDuty, Inspector y Macie en un solo panel con verificaciones de cumplimiento?',
+opts:['AWS Config','AWS CloudTrail','AWS Security Hub','Amazon Detective'],
+c:2,exp:'Security Hub consolida hallazgos de múltiples servicios de seguridad AWS en un dashboard centralizado con comprobaciones automatizadas de cumplimiento.'},
+{id:63,d:'D2',q:'¿Qué credenciales se necesitan para que los desarrolladores accedan a servicios AWS mediante la CLI o SDK?',
+opts:['Access Keys (Access Key ID + Secret)','Claves API privadas','Usuario IAM y contraseña web','Claves SSH de EC2'],
+c:0,exp:'Las Access Keys (Access Key ID + Secret Access Key) son las credenciales de largo plazo para CLI y SDK. Las contraseñas aplican solo para la consola web.'},
+{id:64,d:'D2',q:'Una empresa almacena fotos y videos en Amazon S3. ¿Qué mecanismo restringe el acceso a nivel de bucket completo?',
+opts:['Security Group','Clave SSH','Network ACL','Bucket Policy'],
+c:3,exp:'Las Bucket Policies son documentos JSON adjuntos al bucket S3 que controlan quién puede acceder a los objetos. Son el mecanismo principal de control de acceso en S3.'},
+{id:65,d:'D2',q:'En el Modelo de Responsabilidad Compartida, ¿cuál de los siguientes es un control COMPARTIDO entre AWS y el cliente?',
+opts:['Controles físicos y ambientales del datacenter','Concienciación y formación (Awareness & Training)','Cifrado del lado del cliente','Mantenimiento del hipervisor'],
+c:1,exp:'Awareness & Training es un control compartido: AWS forma a sus empleados en seguridad, y el cliente debe formar a los suyos en buenas prácticas de seguridad cloud.'},
+{id:66,d:'D2',q:'¿Cuál es la forma más segura de dar acceso TEMPORAL a una aplicación para que acceda a recursos AWS?',
+opts:['Crear un usuario IAM con Access Keys y asignarlo','Crear un grupo IAM con los permisos','Crear un rol IAM y que la aplicación lo asuma','Embeber credenciales AWS en el código'],
+c:2,exp:'Los roles IAM proporcionan credenciales temporales rotadas automáticamente. La aplicación asume el rol sin necesitar credenciales permanentes almacenadas.'},
+{id:67,d:'D2',q:'¿Cuál de las siguientes es una característica válida de los Grupos IAM?',
+opts:['Existe un grupo por defecto con todos los usuarios','Un usuario puede pertenecer a múltiples grupos','Los grupos pueden contener otros grupos (anidados)','No hay límite de grupos por cuenta'],
+c:1,exp:'Un usuario IAM puede pertenecer a múltiples grupos. Los grupos NO se pueden anidar. No existe grupo por defecto automático con todos los usuarios.'},
+{id:68,d:'D2',q:'¿Qué servicio detecta amenazas usando ML analizando CloudTrail, VPC Flow Logs y DNS, y puede conectarse a AWS Network Firewall para bloquear tráfico malicioso?',
+opts:['AWS WAF','Amazon GuardDuty','AWS Shield','Amazon Macie'],
+c:1,exp:'GuardDuty usa ML y detección de anomalías para detectar amenazas. Puede integrarse con Network Firewall para bloquear automáticamente el tráfico malicioso detectado.'},
+{id:69,d:'D2',q:'¿Qué servicio AWS proporciona almacenamiento seguro de claves criptográficas usando hardware físico dedicado donde el cliente controla completamente las claves?',
+opts:['AWS KMS','AWS Secrets Manager','AWS CloudHSM','AWS Certificate Manager'],
+c:2,exp:'CloudHSM usa módulos de seguridad de hardware (HSM) físicos dedicados. A diferencia de KMS (donde AWS gestiona el hardware), CloudHSM da control completo de claves al cliente.'},
+{id:70,d:'D2',q:'¿Qué servicio permite filtrar tráfico web malicioso basándose en condiciones como IPs, cabeceras HTTP o patrones de strings en las solicitudes?',
+opts:['AWS Network Firewall','AWS Shield Advanced','AWS WAF','NACL de VPC'],
+c:2,exp:'AWS WAF permite crear Web ACLs con reglas para bloquear IPs, SQL injection, XSS, geo-restricciones y rate limiting en capa 7 (HTTP/HTTPS).'},
+{id:71,d:'D2',q:'Al migrar una aplicación de on-premises a AWS, ¿de qué es responsable la empresa cliente según el modelo compartido?',
+opts:['Gestionar las licencias de software de la aplicación','Parchear el SO del host e hipervisor','Mantenimiento de la infraestructura física del datacenter','Seguridad física del datacenter de AWS'],
+c:0,exp:'El cliente gestiona: datos, SO del huésped (en EC2), aplicaciones, licencias de software, config de red y firewall. AWS gestiona la infraestructura subyacente.'},
+// D2
+{id:13,d:'D2',q:'Con EC2 (IaaS), ¿de qué es responsable el CLIENTE según el modelo compartido?',
+opts:['Seguridad física del datacenter','Hardware de red','Sistema operativo y sus parches','Hipervisor'],
+c:2,exp:'En IaaS el cliente gestiona el SO, parches, aplicaciones y configuración de red. AWS gestiona hardware, red física e hipervisor.'},
+{id:14,d:'D2',q:'¿Qué elemento IAM otorga acceso TEMPORAL sin credenciales permanentes?',
+opts:['Usuario IAM','Grupo IAM','Política IAM','Rol IAM'],
+c:3,exp:'Los Roles IAM se asumen temporalmente. No tienen contraseña ni access keys fijas. Los asumen EC2, Lambda, usuarios federados, etc.'},
+{id:15,d:'D2',q:'¿Qué servicio protege automáticamente contra DDoS sin costo adicional para todos los clientes?',
+opts:['AWS WAF','AWS Shield Standard','AWS GuardDuty','AWS Macie'],
+c:1,exp:'Shield Standard está incluido gratis y protege automáticamente contra ataques DDoS volumétricos comunes de capa 3 y 4.'},
+{id:16,d:'D2',q:'¿Qué servicio detecta amenazas usando ML analizando CloudTrail y VPC Flow Logs?',
+opts:['AWS Config','AWS Inspector','AWS GuardDuty','AWS Shield'],
+c:2,exp:'GuardDuty analiza CloudTrail, VPC Flow Logs y DNS logs con ML para detectar comportamiento sospechoso. No requiere agentes.'},
+{id:17,d:'D2',q:'¿Qué servicio permite descargar reportes de cumplimiento SOC 2 y PCI DSS?',
+opts:['AWS Config','AWS Audit Manager','AWS Artifact','AWS Trusted Advisor'],
+c:2,exp:'AWS Artifact es el portal para descargar reportes de auditoría. Solo descarga documentos, no es herramienta activa de seguridad.'},
+{id:18,d:'D2',q:'¿En qué difiere una NACL de un Security Group?',
+opts:['Opera a nivel de instancia','Solo tiene reglas de permitir','Es sin estado y puede denegar explícitamente','Solo aplica al tráfico saliente'],
+c:2,exp:'NACLs son stateless y tienen ALLOW y DENY. Los Security Groups son stateful y solo ALLOW. NACL = subred, SG = instancia.'},
+{id:19,d:'D2',q:'¿Qué servicio almacena y rota automáticamente credenciales de bases de datos?',
+opts:['AWS KMS','AWS IAM','AWS Secrets Manager','AWS Certificate Manager'],
+c:2,exp:'Secrets Manager almacena, gestiona y rota automáticamente secretos: contraseñas RDS, API keys, tokens OAuth.'},
+{id:20,d:'D2',q:'¿Cuál es la recomendación de AWS para el usuario raíz de la cuenta?',
+opts:['Usarlo diariamente con MFA activado','Compartirlo entre administradores','Activar MFA y usarlo solo para tareas que requieren root','Eliminarlo tras crear usuarios IAM'],
+c:2,exp:'AWS recomienda activar MFA en root y usarlo solo para tareas exclusivas de root (cerrar cuenta, cambiar plan soporte). No se puede eliminar.'},
+{id:21,d:'D2',q:'¿Qué herramienta IAM muestra cuándo se accedió por última vez a cada servicio?',
+opts:['Credentials Report','Access Advisor','IAM Access Analyzer','CloudTrail'],
+c:1,exp:'IAM Access Advisor muestra los permisos concedidos y la última vez que se usaron, útil para aplicar mínimo privilegio.'},
+{id:22,d:'D2',q:'¿Qué servicio busca vulnerabilidades (CVEs) en EC2 y contenedores antes de ser explotadas?',
+opts:['GuardDuty','Macie','Inspector','Config'],
+c:2,exp:'Inspector evalúa vulnerabilidades de seguridad proactivamente. GuardDuty detecta amenazas reactivamente. Inspector busca ANTES que sean explotadas.'},
+{id:23,d:'D2',q:'Las políticas de control de servicio (SCP) de AWS Organizations:',
+opts:['Conceden permisos adicionales a las cuentas','Aplican también a la cuenta maestra','Restringen acciones en cuentas miembro/OUs','Reemplazan las políticas IAM'],
+c:2,exp:'SCPs son techo de permisos para cuentas miembro y OUs. No conceden permisos por sí solas, no aplican a la cuenta maestra.'},
+{id:24,d:'D2',q:'¿Qué servicio cifra claves de encriptación y es usado por S3, EBS y RDS?',
+opts:['CloudHSM','AWS KMS','Secrets Manager','ACM'],
+c:1,exp:'KMS gestiona claves de cifrado. Cuando un servicio AWS cifra datos, generalmente usa KMS. Soporta BYOK (Bring Your Own Key).'},
+// D3 — Preguntas de Tutorials Dojo
+{id:72,d:'D3',q:'¿Cuál es el número mínimo de Zonas de Disponibilidad que debe configurarse para un Application Load Balancer?',
+opts:['1','2','3','4'],
+c:1,exp:'Un ALB requiere al menos 2 AZs para garantizar alta disponibilidad. Si una AZ falla, el ALB sigue distribuyendo tráfico entre las instancias en las otras AZs.'},
+{id:73,d:'D3',q:'¿Qué servicio proporciona un historial de eventos y llamadas a la API realizadas en una cuenta AWS, incluyendo acciones desde la consola, SDK y CLI?',
+opts:['AWS Config','AWS CloudTrail','AWS Infrastructure Event Management','Amazon CloudWatch'],
+c:1,exp:'CloudTrail registra toda la actividad de API de la cuenta AWS, incluyendo quién realizó qué acción, cuándo y desde dónde. Esencial para auditoría y forensics.'},
+{id:74,d:'D3',q:'¿Qué servicio es más adecuado para almacenar los resultados de operaciones de lectura/escritura intensivas (I/O-intensive) y reducir la carga en la base de datos?',
+opts:['Amazon CloudFront','Amazon ElastiCache','Amazon DynamoDB Accelerator (DAX)','AWS IoT Greengrass'],
+c:1,exp:'ElastiCache ofrece Redis y Memcached administrados como caché en memoria. Reduce la carga de las BD para cargas de lectura intensiva con latencia sub-milisegundo.'},
+{id:75,d:'D3',q:'¿Qué tipo de Elastic Load Balancer soporta path-based routing, host-based routing y comunicación bidireccional gRPC?',
+opts:['Network Load Balancer','Gateway Load Balancer','Application Load Balancer','Classic Load Balancer'],
+c:2,exp:'El ALB opera en capa 7 y soporta routing avanzado: por path (/api, /web), por host (dominio), por cabecera HTTP y gRPC para microservicios.'},
+{id:76,d:'D3',q:'¿Para qué se usa principalmente Amazon CloudWatch?',
+opts:['Auditoría de llamadas API de la cuenta','Evaluaciones automatizadas de seguridad','Repositorio de métricas y logs con alarmas','Repositorio de reglas de cumplimiento'],
+c:2,exp:'CloudWatch es un repositorio de métricas y logs. Los servicios AWS envían métricas a CloudWatch, que puede disparar alarmas cuando los valores superan umbrales.'},
+{id:77,d:'D3',q:'Un equipo de desarrollo necesita ejecutar cientos de miles de trabajos de procesamiento por lotes completamente administrados en AWS. ¿Qué servicio usar?',
+opts:['AWS Lambda','Amazon ECS','AWS Fargate','AWS Batch'],
+c:3,exp:'AWS Batch gestiona dinámicamente el aprovisionamiento de instancias EC2 o Spot para ejecutar trabajos por lotes a cualquier escala. Sin límite de tiempo como Lambda.'},
+{id:78,d:'D3',q:'¿Qué servicio de AWS simplifica las operaciones de centros de contacto, mejora la eficiencia de agentes y puede escalar para millones de clientes?',
+opts:['AWS Direct Connect','Amazon WorkSpaces','Amazon Connect','Amazon Lex'],
+c:2,exp:'Amazon Connect es un servicio de centro de contacto virtual basado en la nube que ofrece experiencias fluidas de voz y chat. Integra con Lex para IVR inteligente.'},
+{id:79,d:'D3',q:'Un desarrollador necesita instalar su aplicación en contenedores Docker. ¿Qué servicio de AWS permite gestionar y desplegar contenedores de forma totalmente administrada?',
+opts:['Amazon EC2','AWS Lambda','Amazon Lightsail','Amazon ECS'],
+c:3,exp:'Amazon ECS (Elastic Container Service) permite ejecutar y gestionar contenedores Docker en AWS. Puede usarse con EC2 o con Fargate (serverless).'},
+{id:80,d:'D3',q:'¿Qué servicio de AWS es un servicio de integración continua (CI) completamente administrado que compila código, ejecuta pruebas y produce artefactos?',
+opts:['AWS CodeDeploy','AWS CodePipeline','AWS CodeCommit','AWS CodeBuild'],
+c:3,exp:'CodeBuild es un servicio CI serverless que compila código fuente, ejecuta tests y produce paquetes listos para despliegue. No hay servidores que aprovisionar.'},
+{id:81,d:'D3',q:'¿Qué servicio de AWS muestra el estado general de todos los servicios AWS disponibles e informa sobre interrupciones en curso o planificadas?',
+opts:['Amazon CloudWatch','AWS Trusted Advisor','AWS Health Dashboard','AWS Service Quotas'],
+c:2,exp:'AWS Health Dashboard muestra el estado de todos los servicios AWS en todas las regiones. La vista "Account Health" muestra eventos que afectan específicamente a tu cuenta.'},
+{id:82,d:'D3',q:'¿Qué servicio de almacenamiento híbrido de AWS permite conectar tu infraestructura on-premises con almacenamiento en la nube S3 de forma continua?',
+opts:['AWS DataSync','AWS Snow Family','AWS Storage Gateway','Amazon S3 Transfer Acceleration'],
+c:2,exp:'Storage Gateway es un puente entre on-premises y S3. Permite extender el almacenamiento local a la nube de forma transparente para las aplicaciones existentes.'},
+{id:83,d:'D3',q:'Un desarrollador necesita acceder a una instancia EC2 Linux para modificar un archivo de configuración. ¿Qué método de acceso SSH no requiere abrir el puerto 22 en el Security Group?',
+opts:['SSH directo desde terminal','EC2 Instance Connect (navegador)','Protocolo RDP','AWS Direct Connect'],
+c:1,exp:'EC2 Instance Connect permite acceso SSH desde el navegador o CLI sin necesidad de gestionar claves SSH ni abrir el puerto 22 permanentemente en el Security Group.'},
+{id:84,d:'D3',q:'¿Qué servicio de AWS usa Edge Locations globales para entregar contenido a usuarios? (elige el que usa Edge Locations para caché)',
+opts:['AWS Global Accelerator','Amazon CloudFront','Amazon Route 53','Amazon S3'],
+c:1,exp:'CloudFront usa Edge Locations como puntos de caché para contenido. Global Accelerator también usa Edge Locations pero para routing de red (no caché de contenido).'},
+{id:85,d:'D3',q:'¿Qué es la clase de almacenamiento S3 One Zone-IA más adecuada?',
+opts:['Datos de acceso frecuente que necesitan alta durabilidad','Datos de acceso infrecuente que pueden ser re-creados si se pierden','Archivado de largo plazo con recuperación en horas','Datos que requieren acceso en milisegundos'],
+c:1,exp:'S3 One Zone-IA almacena datos en una sola AZ (más barato que Standard-IA). Si la AZ falla, los datos se pierden. Ideal para datos reproducibles o copias de respaldo secundarias.'},
+{id:86,d:'D3',q:'¿Qué servicio AWS es el principal para migrar servidores físicos, virtuales y en la nube hacia AWS (lift-and-shift a escala)?',
+opts:['AWS Database Migration Service','AWS Application Migration Service (MGN)','AWS DataSync','AWS Snow Family'],
+c:1,exp:'AWS Application Migration Service (MGN) es el servicio principal para migrar aplicaciones a AWS haciendo lift-and-shift. Replica continuamente servidores hasta el cutover.'},
+{id:87,d:'D3',q:'¿Cuál es el principal beneficio de crear un sistema escalable en la nube?',
+opts:['Las aplicaciones pueden hacer failover correctamente','Las aplicaciones responden a cambios en la demanda sin sobreaprovisionar ni quedarse cortos','Se reduce el número de instancias necesarias','Se garantiza latencia de milisegundos'],
+c:1,exp:'La escalabilidad permite que el sistema maneje incrementos de carga (más usuarios, tráfico o datos) ajustando los recursos dinámicamente, optimizando costos y rendimiento.'},
+// D3
+{id:25,d:'D3',q:'¿Qué tipo de instancia EC2 puede ser interrumpida por AWS pero ofrece hasta 90% de descuento?',
+opts:['Reserved','On-Demand','Dedicated','Spot'],
+c:3,exp:'Spot usa capacidad EC2 sobrante. AWS puede recuperarla con 2 min de aviso. Ideal para batch, procesamiento tolerante a interrupciones.'},
+{id:26,d:'D3',q:'¿Qué almacenamiento AWS permite compartir archivos entre múltiples EC2 simultáneamente?',
+opts:['Amazon S3','Amazon EBS','Amazon EFS','Amazon Glacier'],
+c:2,exp:'EFS es un sistema NFS administrado que puede montarse en múltiples EC2 a la vez, incluso en diferentes AZs. Solo Linux.'},
+{id:27,d:'D3',q:'¿Qué servicio registra TODAS las llamadas API en una cuenta AWS?',
+opts:['CloudWatch','CloudTrail','Config','Inspector'],
+c:1,exp:'CloudTrail registra toda actividad de API: quién hizo qué, cuándo, desde dónde. Esencial para auditoría y cumplimiento.'},
+{id:28,d:'D3',q:'¿Qué base de datos es NoSQL serverless con latencia de milisegundos a cualquier escala?',
+opts:['Amazon RDS','Amazon Redshift','Amazon Aurora','Amazon DynamoDB'],
+c:3,exp:'DynamoDB es NoSQL key-value serverless. Latencia de un dígito en milisegundos. Escala a millones de peticiones por segundo.'},
+{id:29,d:'D3',q:'¿Cuál es la diferencia principal entre SQS y SNS?',
+opts:['SQS es push, SNS es pull','SQS retiene mensajes en cola; SNS entrega a múltiples suscriptores inmediatamente','SNS es más barato','Solo SQS funciona con Lambda'],
+c:1,exp:'SQS retiene mensajes hasta que el consumidor los procesa (desacoplamiento). SNS entrega inmediatamente a todos los suscriptores (fan-out).'},
+{id:30,d:'D3',q:'¿Qué servicio distribuye contenido estático desde la Edge Location más cercana al usuario?',
+opts:['Route 53','AWS Global Accelerator','Amazon CloudFront','Amazon VPC'],
+c:2,exp:'CloudFront es la CDN de AWS. Cachea contenido en Edge Locations para mínima latencia. Incluye protección DDoS básica.'},
+{id:31,d:'D3',q:'¿Qué servicio conecta un datacenter on-premises a AWS con enlace físico dedicado sin internet?',
+opts:['VPN Site-to-Site','AWS Direct Connect','Amazon VPC','AWS PrivateLink'],
+c:1,exp:'Direct Connect es una conexión de red privada y dedicada. Sin internet público, más rápida y consistente. Tarda semanas/meses en configurar.'},
+{id:32,d:'D3',q:'¿Cuál es la diferencia entre ECS y Fargate?',
+opts:['ECS es serverless, Fargate no','Con ECS tú gestionas las instancias EC2; Fargate es serverless','Fargate solo soporta contenedores Windows','ECS no soporta Docker'],
+c:1,exp:'ECS lanza contenedores Docker pero TÚ aprovisiones y gestionas las instancias EC2 subyacentes. Fargate es serverless: solo defines CPU/RAM.'},
+{id:33,d:'D3',q:'¿Qué servicio serverless ejecuta código en respuesta a eventos y cobra por solicitud + duración?',
+opts:['EC2 Reserved','AWS Fargate','AWS Lambda','Amazon ECS'],
+c:2,exp:'Lambda es serverless: sin servidores que gestionar, máx 15 min de ejecución, pago por llamada y duración. 1M solicitudes gratis/mes.'},
+{id:34,d:'D3',q:'¿Qué base de datos AWS está optimizada para análisis de grandes volúmenes (OLAP) con consultas SQL?',
+opts:['RDS MySQL','DynamoDB','Amazon Redshift','ElastiCache'],
+c:2,exp:'Redshift es Data Warehouse para OLAP. Almacenamiento columnar, procesamiento paralelo. Integra con QuickSight y herramientas BI.'},
+{id:35,d:'D3',q:'¿Qué servicio de AWS es una solución SQL relacional con rendimiento 5x superior a MySQL estándar?',
+opts:['RDS MySQL','Amazon Aurora','Amazon Redshift','DynamoDB'],
+c:1,exp:'Aurora es tecnología propietaria de AWS. Compatible con MySQL y PostgreSQL. 5x MySQL, 3x PostgreSQL. Crece automáticamente.'},
+{id:36,d:'D3',q:'¿Qué servicio conecta miles de VPCs y redes on-premises en una arquitectura hub-and-spoke?',
+opts:['VPC Peering','AWS PrivateLink','Transit Gateway','Direct Connect'],
+c:2,exp:'Transit Gateway actúa como hub central. Conecta VPCs y on-premises de forma transitiva. VPC Peering NO es transitivo.'},
+{id:37,d:'D3',q:'¿Qué herramienta AWS orquesta el pipeline CI/CD completo (código → build → test → deploy)?',
+opts:['CodeCommit','CodeDeploy','CodeBuild','CodePipeline'],
+c:3,exp:'CodePipeline orquesta todo el flujo: CodeCommit (repo) → CodeBuild (build/test) → CodeDeploy (despliegue).'},
+{id:38,d:'D3',q:'¿Qué servicio de almacenamiento S3 es el más económico para archivado a largo plazo con acceso infrecuente?',
+opts:['S3 Standard','S3 Glacier Deep Archive','S3 One Zone-IA','S3 Intelligent-Tiering'],
+c:1,exp:'S3 Glacier Deep Archive es la clase más barata. Recuperación en 12-48h. Mínimo 180 días de almacenamiento. Para cumplimiento y archivado.'},
+// D4
+{id:39,d:'D4',q:'¿Qué herramienta estima el costo de servicios AWS ANTES de implementarlos?',
+opts:['AWS Cost Explorer','AWS Budgets','AWS Pricing Calculator','AWS Trusted Advisor'],
+c:2,exp:'AWS Pricing Calculator permite modelar arquitecturas y estimar costos antes de crear nada. Ideal para propuestas.'},
+{id:40,d:'D4',q:'¿Qué instancia EC2 ofrece hasta 75% de descuento a cambio de compromiso de 1 o 3 años?',
+opts:['On-Demand','Spot','Reserved','Dedicated'],
+c:2,exp:'Reserved Instances ofrecen descuentos significativos a cambio de comprometerse con tipo/familia de instancia por 1 o 3 años.'},
+{id:41,d:'D4',q:'¿Cuál es el plan de soporte mínimo para acceso 24/7 por teléfono y chat?',
+opts:['Developer','Business','Enterprise On-Ramp','Enterprise'],
+c:1,exp:'El plan Business ($100/mes mínimo) es el primer nivel con soporte técnico 24/7 por teléfono, chat y email.'},
+{id:42,d:'D4',q:'¿Qué servicio genera alertas cuando el gasto supera un umbral definido?',
+opts:['Cost Explorer','AWS Budgets','AWS Pricing Calculator','Cost Allocation Tags'],
+c:1,exp:'AWS Budgets permite definir umbrales y recibir alertas (email/SNS) cuando el costo real o proyectado los supera.'},
+{id:43,d:'D4',q:'¿Cuál es el beneficio del Consolidated Billing en AWS Organizations?',
+opts:['Elimina la necesidad de IAM','Una factura única + descuentos por volumen combinados','Permite compartir instancias EC2','Reduce latencia entre cuentas'],
+c:1,exp:'Consolidated Billing consolida el gasto en una factura y combina el uso de todas las cuentas para descuentos por volumen.'},
+{id:44,d:'D4',q:'¿Qué categoría del Free Tier de AWS está disponible indefinidamente?',
+opts:['12 meses gratis','Prueba gratuita','Siempre gratis','Créditos de inicio'],
+c:2,exp:'"Siempre gratis": Lambda (1M req/mes), DynamoDB (25GB), CloudWatch métricas básicas. Sin fecha de expiración.'},
+{id:45,d:'D4',q:'¿Qué transferencia de datos cobra AWS?',
+opts:['Datos que entran a AWS','Datos entre servicios misma región','Datos que salen de AWS hacia internet','Datos entre AZs misma región'],
+c:2,exp:'AWS cobra el egress (datos salientes a internet). El ingress (entrada) es generalmente gratuito. Tráfico entre AZs tiene costo menor.'},
+{id:46,d:'D4',q:'¿Qué servicio usa ML para recomendar el tamaño óptimo de EC2 según métricas de uso?',
+opts:['AWS Budgets','Cost Explorer','AWS Compute Optimizer','Trusted Advisor'],
+c:2,exp:'Compute Optimizer analiza métricas CloudWatch de uso real y recomienda la configuración óptima de EC2, Lambda, EBS para reducir costos.'},
+{id:47,d:'D4',q:'¿Qué es AWS Control Tower?',
+opts:['Herramienta para migrar servidores','Configura y gobierna entorno multi-cuenta seguro con best practices','Servicio de monitorización de costos','Sistema de backup automatizado'],
+c:1,exp:'Control Tower automatiza el setup de un entorno multi-cuenta usando Organizations + SCPs + guardrails (reglas de gobernanza).'},
+{id:48,d:'D4',q:'¿Qué servicio da credenciales temporales para acceso cross-account o federación de identidades?',
+opts:['IAM User','AWS Cognito','AWS STS','IAM Group'],
+c:2,exp:'STS (Security Token Service) emite credenciales temporales con tiempo de expiración. Para roles, federación y acceso entre cuentas.'},
+{id:49,d:'D4',q:'¿Trusted Advisor evalúa tu cuenta en cuántas categorías?',
+opts:['3','4','5','6'],
+c:2,exp:'5 categorías: Optimización de costos, Rendimiento, Seguridad, Tolerancia a fallos, Límites de servicio. Plan Basic/Dev = 7 checks básicos.'},
+{id:50,d:'D4',q:'¿Qué servicio permite compartir recursos AWS propios con otras cuentas sin necesidad de copiarlos?',
+opts:['AWS Service Catalog','AWS RAM (Resource Access Manager)','AWS Control Tower','AWS Config'],
+c:1,exp:'RAM permite compartir recursos (subnets, Transit Gateways, License Manager, etc.) con otras cuentas o con la organización.'},
+// D4 — Preguntas de Tutorials Dojo
+{id:88,d:'D4',q:'¿Qué herramienta de administración de costos permite rastrear el uso de Reserved Instances de EC2 y proporciona visibilidad en la tarifa RI aplicada a los recursos?',
+opts:['AWS Cost and Usage Report','AWS Budgets','AWS Cost Explorer','AWS Price List Bulk API'],
+c:0,exp:'El AWS Cost and Usage Report (CUR) es el informe más granular sobre costos y uso. Permite rastrear uso de RIs y Savings Plans con detalle horario o diario.'},
+{id:89,d:'D4',q:'¿Cuál es el principal beneficio financiero de migrar sistemas on-premises a AWS?',
+opts:['Reemplazar gastos de capital (CAPEX) con bajos costos variables (OPEX)','Reemplazar costos variables con bajos costos de capital','Eliminar todos los costos de TI','Obtener hardware dedicado sin costo adicional'],
+c:0,exp:'AWS permite reemplazar grandes inversiones de capital (servidores, datacenters) con costos variables bajos, pagando solo por lo que se usa cuando se necesita.'},
+{id:90,d:'D4',q:'Una empresa usa múltiples servicios AWS y quiere asegurarse de que el entorno sigue las mejores prácticas y optimiza costos, seguridad y rendimiento. ¿Qué servicio usar?',
+opts:['Amazon Inspector','AWS Trusted Advisor','AWS Cost Explorer','AWS Budgets'],
+c:1,exp:'Trusted Advisor es un servicio online que proporciona orientación en tiempo real para aprovisionar recursos siguiendo best practices de AWS en 5 categorías.'},
+{id:91,d:'D4',q:'¿Qué tipo de Reserved Instance permite cambiar el tipo de instancia, SO o tenancy durante el término del contrato?',
+opts:['Scheduled RI','Zonal RI','Standard RI','Convertible RI'],
+c:3,exp:'Convertible RI permite cambiar la familia de instancia, SO, tenancy y scope durante el plazo. Ofrece menor descuento que Standard RI a cambio de más flexibilidad.'},
+{id:92,d:'D4',q:'¿Qué herramienta AWS permite categorizar recursos y rastrear costos a nivel detallado por proyecto, departamento o entorno?',
+opts:['Amazon Aurora Backtrack','AWS Budgets','Cost Allocation Tags','Consolidated Billing'],
+c:2,exp:'Las Cost Allocation Tags son pares clave-valor asignados a recursos. Permiten rastrear costos en Cost Explorer y Cost & Usage Reports por proyecto, departamento, etc.'},
+{id:93,d:'D4',q:'¿Qué opción de compra de EC2 permite abordar requisitos de cumplimiento regulatorio y licencias de software vinculadas al servidor físico?',
+opts:['Dedicated Instance','Reserved Instance','Dedicated Host','On-Demand Instance'],
+c:2,exp:'Dedicated Host es un servidor físico completamente dedicado. Permite usar licencias de software vinculadas al servidor (socket, núcleo) y cumplir requisitos de cumplimiento.'},
+{id:94,d:'D4',q:'¿Qué servicio proporciona los datos más granulares sobre costos y uso de AWS, incluyendo datos que pueden cargarse en Athena, Redshift o QuickSight?',
+opts:['AWS Cost and Usage Reports (CUR)','AWS Budgets','Consolidated Billing','AWS Cost Explorer'],
+c:0,exp:'El AWS Cost and Usage Report (CUR) es el conjunto de datos más completo de costos y uso. Puede integrarse con Athena, Redshift o QuickSight para análisis avanzado.'},
+{id:95,d:'D4',q:'Una empresa con plan Basic de soporte necesita recursos para desplegar y mejorar su entorno AWS. ¿Qué acceso de soporte técnico tiene?',
+opts:['Instructor AWS dedicado','Consulta con Technical Account Manager','Acceso a AWS Support API','Documentación, foros y AWS re:Post únicamente'],
+c:3,exp:'El plan Basic solo incluye documentación, whitepapers, foros de soporte y acceso a AWS re:Post. No incluye soporte técnico directo ni TAM.'},
+{id:96,d:'D4',q:'¿Cuál es el AWS Support Plan más económico que da acceso a la API de AWS Support para gestión programática de casos?',
+opts:['Enterprise','Enterprise On-Ramp','Business','Developer'],
+c:2,exp:'El plan Business es el mínimo que incluye acceso a la AWS Support API para crear, gestionar y cerrar casos de soporte de forma programática.'},
+{id:97,d:'D4',q:'¿Cuál de las siguientes acciones genera cargos en AWS?',
+opts:['Transferencia de datos de internet hacia EC2 (ingress)','Crear VPCs adicionales','Transferencia de archivos EC2 entre dos regiones AWS','Usar AWS CloudFormation para crear recursos'],
+c:2,exp:'La transferencia de datos entre regiones AWS genera cargos. El ingress (entrada de datos) es gratis. Crear VPCs y usar CloudFormation no tienen costo propio.'},
+{id:98,d:'D4',q:'¿Qué modelo de precios de AWS reduce automáticamente el costo en cualquier uso de instancias EC2 sin necesidad de reservas ni compromisos, a cambio de un compromiso de gasto en $/hora?',
+opts:['On-Demand Instances','Spot Instances','Dedicated Instances','Savings Plans'],
+c:3,exp:'Los Savings Plans son el modelo más flexible: compromiso en $/hora por 1 o 3 años. Se aplica automáticamente a EC2, Lambda y Fargate con descuentos de hasta 72%.'},
+{id:102,d:'D2',q:'Una empresa usa GuardDuty, Inspector y Macie. El CISO quiere un único panel que muestre todos los hallazgos de seguridad y verifique el cumplimiento con CIS Benchmark. ¿Qué servicio usar?',
+opts:['AWS CloudTrail','AWS Security Hub','Amazon Detective','AWS Config'],
+c:1,exp:'Security Hub es el "aggregator" central de seguridad. Recoge hallazgos de GuardDuty, Inspector, Macie y más, los normaliza en formato ASFF, calcula un Security Score y verifica automáticamente contra estándares como CIS AWS Foundations Benchmark y PCI DSS.'},
+{id:103,d:'D2',q:'¿Qué formato usa AWS Security Hub para normalizar los hallazgos de seguridad de distintos servicios?',
+opts:['JSON estándar de CloudWatch','ASFF (Amazon Security Finding Format)','CSV exportado por Config','STIX (Structured Threat Information Expression)'],
+c:1,exp:'Security Hub usa ASFF (Amazon Security Finding Format) como formato común para todos los hallazgos. Esto permite que GuardDuty, Inspector, Macie y herramientas de partners (Splunk, CrowdStrike) publiquen hallazgos en un formato unificado que Security Hub puede procesar y mostrar.'},
+{id:104,d:'D2',q:'¿Qué acción puede tomar Security Hub automáticamente cuando detecta un hallazgo crítico?',
+opts:['Parchear automáticamente la instancia EC2 vulnerable','Enviar el hallazgo a Amazon EventBridge para desencadenar una remediación automática','Borrar el recurso que generó el hallazgo','Enviar un correo directamente desde Security Hub'],
+c:1,exp:'Security Hub se integra con Amazon EventBridge. Cuando llega un hallazgo crítico, EventBridge puede desencadenar un Lambda, Step Functions u otras acciones para remediación automática. Security Hub detecta y enruta; la remediación la ejecutan otros servicios.'},
+{id:99,d:'D2',q:'Una empresa quiere establecer un entorno AWS multi-cuenta que aplique automáticamente políticas de seguridad y cumpla con las mejores prácticas desde el primer día. ¿Qué servicio debe usar?',
+opts:['AWS Organizations','AWS Control Tower','AWS Config','AWS CloudFormation StackSets'],
+c:1,exp:'Control Tower es la respuesta cuando se pide "configurar automáticamente" un entorno multi-cuenta seguro con guardrails. Organizations solo agrupa cuentas; Control Tower automatiza TODO: Organizations + SCPs + Config + CloudTrail + IAM Identity Center.'},
+{id:100,d:'D2',q:'En AWS Control Tower, ¿qué tipo de Guardrail impide que los usuarios de una cuenta miembro deshabiliten CloudTrail?',
+opts:['Detective Guardrail usando AWS Config','Preventive Guardrail usando SCP','Mandatory Guardrail usando IAM Policy','Elective Guardrail usando CloudWatch'],
+c:1,exp:'Los Guardrails Preventivos se implementan usando Service Control Policies (SCPs) de AWS Organizations. BLOQUEAN la acción antes de que ocurra. Los Detectivos usan Config Rules y solo ALERTAN después. "Deshabilitar CloudTrail" es un guardrail Mandatory Preventivo en Control Tower.'},
+{id:101,d:'D2',q:'¿Cuáles son las tres cuentas AWS que Control Tower crea automáticamente al configurar una Landing Zone?',
+opts:['Management, Development, Production','Management, Log Archive, Audit','Root, Admin, Security','Master, Logging, Compliance'],
+c:1,exp:'Control Tower crea automáticamente: (1) Management Account = administra Control Tower; (2) Log Archive Account = centraliza todos los logs de CloudTrail y Config; (3) Audit Account = acceso de solo lectura para auditores y herramientas de seguridad. Estas cuentas no se pueden eliminar.'},
+];
+
+// ─── UTILS ────────────────────────────────────────────────────────────────
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+const scaled=(c,t)=>Math.round(100+(c/t)*900);
+const fmtTime=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+const fmtDate=d=>new Date(d).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'2-digit'});
+
+function useLS(key,init){
+  const[v,setV]=useState(()=>{try{const s=localStorage.getItem(key);return s?JSON.parse(s):init;}catch{return init;}});
+  const set=useCallback(val=>{setV(val);try{localStorage.setItem(key,JSON.stringify(val));}catch{};},[key]);
+  return[v,set];
+}
+
+// ─── NAV ──────────────────────────────────────────────────────────────────
+function Nav({tab,setTab}){
+  const tabs=[{id:'cards',label:'Flashcards',icon:'🃏'},{id:'sim',label:'Simulacro',icon:'📝'},{id:'ref',label:'Repaso',icon:'📊'},{id:'prog',label:'Progreso',icon:'📈'}];
+  return(
+    <nav className="sticky top-0 z-50 border-b border-gray-800" style={{background:'#0D1117dd',backdropFilter:'blur(8px)'}}>
+      <div className="max-w-3xl mx-auto px-3 py-3 flex items-center gap-3">
+        <span className="text-orange-400 font-bold text-sm hidden sm:block whitespace-nowrap">AWS CCP</span>
+        <div className="flex gap-1 flex-1">
+          {tabs.map(t=>(
+            <button key={t.id} onClick={()=>setTab(t.id)}
+              className={`flex-1 px-2 py-2 rounded-lg text-sm font-medium transition-all ${tab===t.id?'bg-orange-500 text-white':'text-gray-400 hover:text-white hover:bg-gray-800'}`}>
+              <span className="sm:hidden">{t.icon}</span>
+              <span className="hidden sm:inline">{t.icon} {t.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+// ─── FLASHCARDS ───────────────────────────────────────────────────────────
+function Flashcards(){
+  const[status,setStatus]=useLS('aws_card_status',{});
+  const[domain,setDomain]=useState('all');
+  const[flipped,setFlipped]=useState(false);
+  const[idx,setIdx]=useState(0);
+  const[deck,setDeck]=useState([]);
+  const[done,setDone]=useState(false);
+
+  const buildDeck=useCallback(()=>{
+    let pool=domain==='all'?CARDS:CARDS.filter(c=>c.d===domain);
+    const w=[];pool.forEach(c=>{w.push(c);if(status[c.id]==='review')w.push(c);});
+    setDeck(shuffle(w));setIdx(0);setFlipped(false);setDone(false);
+  },[domain,status]);
+
+  useEffect(()=>{buildDeck();},[domain]);
+
+  const card=deck[idx];
+  const mark=s=>{
+    setStatus({...status,[card.id]:s});
+    if(idx+1>=deck.length)setDone(true);
+    else{setIdx(i=>i+1);setFlipped(false);}
+  };
+
+  const known=CARDS.filter(c=>status[c.id]==='known').length;
+  const review=CARDS.filter(c=>status[c.id]==='review').length;
+
+  if(done)return(
+    <div className="max-w-lg mx-auto px-4 py-12 text-center fade-in">
+      <div className="text-5xl mb-4">🎉</div>
+      <h2 className="text-2xl font-bold text-white mb-6">Deck completado</h2>
+      <div className="flex justify-center gap-8 mb-8">
+        <div><div className="text-3xl font-bold text-green-400">{known}</div><div className="text-gray-500 text-sm">Dominadas</div></div>
+        <div><div className="text-3xl font-bold text-red-400">{review}</div><div className="text-gray-500 text-sm">A repasar</div></div>
+        <div><div className="text-3xl font-bold text-gray-500">{CARDS.length-known-review}</div><div className="text-gray-500 text-sm">Sin revisar</div></div>
+      </div>
+      <button onClick={buildDeck} className="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold transition-all">Reiniciar deck</button>
+    </div>
+  );
+  if(!card)return null;
+  return(
+    <div className="max-w-lg mx-auto px-4 py-6">
+      <div className="flex gap-2 flex-wrap mb-5">
+        {['all','D1','D2','D3','D4'].map(d=>(
+          <button key={d} onClick={()=>setDomain(d)}
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${domain===d?'bg-orange-500 text-white':'bg-gray-800 text-gray-400 hover:text-white'}`}>
+            {d==='all'?`Todos (${CARDS.length})`:`${d} (${CARDS.filter(c=>c.d===d).length})`}
+          </button>
+        ))}
+      </div>
+      <div className="flex justify-between text-xs text-gray-500 mb-1">
+        <span>{idx+1}/{deck.length}</span>
+        <span className={DC[card.d]}>{DN[card.d]}</span>
+        <span>{Math.round(known/CARDS.length*100)}% dominado</span>
+      </div>
+      <div className="h-1 bg-gray-800 rounded-full mb-5"><div className="h-1 bg-orange-500 rounded-full transition-all" style={{width:`${(idx+1)/deck.length*100}%`}}/></div>
+      <div className="flip-card w-full mb-5" style={{minHeight:'260px'}} onClick={()=>setFlipped(f=>!f)}>
+        <div className={`flip-inner w-full ${flipped?'flipped':''}`} style={{minHeight:'260px'}}>
+          <div className={`flip-front w-full rounded-2xl border flex flex-col items-center justify-center p-7 text-center ${DB[card.d]}`} style={{minHeight:'260px'}}>
+            <div className="text-xs text-gray-500 mb-3 uppercase tracking-wider">{DN[card.d]}</div>
+            <p className="text-white text-lg font-semibold leading-relaxed">{card.q}</p>
+            <p className="text-gray-600 text-xs mt-5">Toca para ver respuesta</p>
+          </div>
+          <div className="flip-back w-full rounded-2xl border border-gray-600 bg-gray-800/90 flex flex-col items-center justify-center p-7 text-center" style={{minHeight:'260px'}}>
+            <p className="text-gray-500 text-xs mb-3 uppercase tracking-wider">Respuesta</p>
+            <p className="text-white leading-relaxed whitespace-pre-line">{card.a}</p>
+          </div>
+        </div>
+      </div>
+      <div className="flex gap-3">
+        <button onClick={()=>mark('review')} className="flex-1 py-3 rounded-xl bg-red-900/40 border border-red-800 text-red-400 hover:bg-red-900/60 font-semibold transition-all">Repasar ✗</button>
+        <button onClick={()=>mark('known')} className="flex-1 py-3 rounded-xl bg-green-900/40 border border-green-800 text-green-400 hover:bg-green-900/60 font-semibold transition-all">Lo sé ✓</button>
+      </div>
+      <button onClick={()=>{setStatus({});buildDeck();}} className="w-full mt-3 text-xs text-gray-700 hover:text-gray-400 py-1 transition-all">Reiniciar todo el progreso</button>
+    </div>
+  );
+}
+
+// ─── SIMULATOR ────────────────────────────────────────────────────────────
+function Simulator(){
+  const[history,setHistory]=useLS('aws_quiz_history',[]);
+  const[phase,setPhase]=useState('setup');
+  const[count,setCount]=useState(20);
+  const[qs,setQs]=useState([]);
+  const[ans,setAns]=useState({});
+  const[cur,setCur]=useState(0);
+  const[timeLeft,setTimeLeft]=useState(0);
+  const[saved,setSaved]=useState(false);
+  const timerRef=useRef();
+
+  const totalTime=c=>Math.round((c/65)*90*60);
+
+  const start=()=>{
+    const q=shuffle(QUIZ).slice(0,count);
+    setQs(q);setAns({});setCur(0);
+    setTimeLeft(totalTime(count));
+    setSaved(false);setPhase('running');
+  };
+
+  const finish=useCallback(()=>{clearInterval(timerRef.current);setPhase('results');},[]);
+
+  useEffect(()=>{
+    if(phase==='running'){
+      timerRef.current=setInterval(()=>{
+        setTimeLeft(t=>{if(t<=1){finish();return 0;}return t-1;});
+      },1000);
+    }
+    return()=>clearInterval(timerRef.current);
+  },[phase,finish]);
+
+  const calcR=(questions,answers)=>{
+    const bd={D1:0,D2:0,D3:0,D4:0},td={D1:0,D2:0,D3:0,D4:0};
+    let correct=0;
+    questions.forEach((q,i)=>{td[q.d]++;if(answers[i]===q.c){correct++;bd[q.d]++;}});
+    return{correct,total:questions.length,sc:scaled(correct,questions.length),bd,td};
+  };
+
+  useEffect(()=>{
+    if(phase==='results'&&qs.length>0&&!saved){
+      const r=calcR(qs,ans);
+      setHistory(prev=>[...prev,{date:new Date().toISOString(),...r}]);
+      setSaved(true);
+    }
+  },[phase,qs,ans,saved]);
+
+  if(phase==='setup'){
+    const last=history[history.length-1];
+    return(
+      <div className="max-w-md mx-auto px-4 py-10 fade-in">
+        <h2 className="text-2xl font-bold text-white text-center mb-2">Simulacro de Examen</h2>
+        <p className="text-gray-500 text-center mb-8 text-sm">{QUIZ.length} preguntas disponibles — mezcla aleatoria</p>
+        <div className="grid grid-cols-4 gap-3 mb-8">
+          {[10,20,50,65].map(n=>(
+            <button key={n} onClick={()=>setCount(n)}
+              className={`py-5 rounded-xl border-2 text-center transition-all ${count===n?'border-orange-500 bg-orange-500/20 text-orange-300':'border-gray-700 bg-gray-800/50 text-gray-400 hover:border-gray-500'}`}>
+              <div className="text-3xl font-bold">{n}</div>
+              <div className="text-xs mt-1 text-gray-500">{Math.round((n/65)*90)} min</div>
+            </button>
+          ))}
+        </div>
+        {last&&(
+          <div className="bg-gray-800 rounded-xl p-4 mb-5 flex justify-between items-center">
+            <div><p className="text-gray-500 text-xs mb-1">Último simulacro</p><p className="text-white text-sm">{last.correct}/{last.total} correctas</p></div>
+            <span className={`text-xl font-bold ${last.sc>=700?'text-green-400':'text-red-400'}`}>{last.sc}</span>
+          </div>
+        )}
+        <button onClick={start} className="w-full py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold text-lg transition-all">Comenzar examen</button>
+      </div>
+    );
+  }
+
+  if(phase==='running'){
+    const q=qs[cur];
+    const tt=totalTime(count);
+    const timerCol=timeLeft<60?'text-red-400':timeLeft<300?'text-yellow-400':'text-green-400';
+    const pick=i=>{
+      const newAns={...ans,[cur]:i};
+      setAns(newAns);
+      setTimeout(()=>{if(cur+1<qs.length)setCur(c=>c+1);else finish();},280);
+    };
+    return(
+      <div className="max-w-2xl mx-auto px-4 py-5 fade-in">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-gray-500 text-sm">{cur+1}/{qs.length}</span>
+          <span className={`font-mono font-bold text-xl ${timerCol}`}>{fmtTime(timeLeft)}</span>
+          <span className={`text-sm ${DC[q.d]}`}>{q.d}</span>
+        </div>
+        <div className="h-1 bg-gray-800 rounded-full mb-5"><div className="h-1 bg-orange-500 rounded-full transition-all" style={{width:`${(cur+1)/qs.length*100}%`}}/></div>
+        <div className="bg-gray-800 rounded-2xl p-5 mb-4">
+          <p className="text-xs text-gray-500 mb-2">{DN[q.d]}</p>
+          <p className="text-white text-base leading-relaxed">{q.q}</p>
+        </div>
+        <div className="space-y-2">
+          {q.opts.map((opt,i)=>(
+            <button key={i} onClick={()=>pick(i)}
+              className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all ${ans[cur]===i?'border-orange-500 bg-orange-500/20 text-orange-300':'border-gray-700 bg-gray-800/60 text-gray-300 hover:border-orange-400 hover:bg-gray-800'}`}>
+              <span className="text-gray-500 font-mono mr-3">{['A','B','C','D'][i]}.</span>{opt}
+            </button>
+          ))}
+        </div>
+        <div className="flex justify-between mt-4">
+          <button onClick={()=>setCur(c=>Math.max(0,c-1))} disabled={cur===0} className="px-4 py-2 rounded-lg bg-gray-800 text-gray-500 hover:text-white disabled:opacity-30 text-sm transition-all">← Anterior</button>
+          {cur+1<qs.length
+            ?<button onClick={()=>setCur(c=>c+1)} className="px-4 py-2 rounded-lg bg-gray-800 text-gray-400 hover:text-white text-sm">Siguiente →</button>
+            :<button onClick={finish} className="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold">Finalizar</button>
+          }
+        </div>
+      </div>
+    );
+  }
+
+  if(phase==='results'){
+    const r=calcR(qs,ans);
+    const passed=r.sc>=700;
+    return(
+      <div className="max-w-2xl mx-auto px-4 py-5 fade-in">
+        <div className="text-center mb-7">
+          <div className="text-5xl mb-3">{passed?'🏆':'📚'}</div>
+          <div className={`text-5xl font-bold mb-1 ${passed?'text-green-400':'text-orange-400'}`}>{r.sc}</div>
+          <div className="text-gray-400">/1000 — {passed?'¡APROBADO!':r.sc<700?`Faltan ~${700-r.sc} pts`:''}</div>
+          <div className="text-gray-500 text-sm mt-1">{r.correct}/{r.total} correctas ({Math.round(r.correct/r.total*100)}%)</div>
+          <div className="relative h-3 bg-gray-800 rounded-full overflow-hidden mt-4 max-w-xs mx-auto">
+            <div className="absolute inset-0 bg-gradient-to-r from-red-600 via-yellow-500 to-green-500 opacity-25"/>
+            <div className={`absolute h-full rounded-full transition-all ${passed?'bg-green-500':'bg-orange-500'}`} style={{width:`${Math.min(100,(r.sc-100)/900*100)}%`}}/>
+            <div className="absolute top-0 h-full w-0.5 bg-white/50" style={{left:`${(700-100)/900*100}%`}}/>
+          </div>
+          <div className="text-xs text-gray-600 mt-1">| 700 (meta)</div>
+        </div>
+        <div className="bg-gray-800 rounded-2xl p-5 mb-5">
+          <h3 className="text-white font-semibold mb-4">Por dominio</h3>
+          {['D1','D2','D3','D4'].map(d=>{
+            const c=r.bd[d]||0,t=r.td[d]||0;if(!t)return null;
+            const p=Math.round(c/t*100);
+            return(<div key={d} className="mb-3">
+              <div className="flex justify-between text-sm mb-1">
+                <span className={DC[d]}>{DN[d]}</span>
+                <span className="text-gray-400">{c}/{t} ({p}%)</span>
+              </div>
+              <div className="h-2 bg-gray-700 rounded-full"><div className={`h-2 rounded-full ${p>=70?'bg-green-500':p>=50?'bg-yellow-500':'bg-red-500'}`} style={{width:`${p}%`}}/></div>
+            </div>);
+          })}
+        </div>
+        <h3 className="text-white font-semibold mb-3">Preguntas falladas</h3>
+        {qs.map((q,i)=>{
+          if(ans[i]===q.c)return null;
+          return(<div key={i} className="bg-gray-800 rounded-xl p-4 mb-3 border border-red-900/60">
+            <span className={`text-xs ${DC[q.d]}`}>{DN[q.d]}</span>
+            <p className="text-white text-sm mt-1 mb-3">{q.q}</p>
+            <p className="text-red-400 text-sm">{ans[i]!==undefined?`✗ ${q.opts[ans[i]]}`:'✗ Sin responder'}</p>
+            <p className="text-green-400 text-sm">✓ {q.opts[q.c]}</p>
+            <p className="text-gray-400 text-xs mt-2 italic">{q.exp}</p>
+          </div>);
+        })}
+        {qs.every((q,i)=>ans[i]===q.c)&&<p className="text-green-400 text-center py-4">¡Todas correctas!</p>}
+        <button onClick={()=>setPhase('setup')} className="w-full mt-4 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold transition-all">Nuevo simulacro</button>
+      </div>
+    );
+  }
+  return null;
+}
+
+// ─── QUICK REFERENCE ─────────────────────────────────────────────────────
+function QuickRef(){
+  const[sec,setSec]=useState('ec2');
+  const sections=[
+    {id:'ec2',label:'EC2'},
+    {id:'storage',label:'Almacenamiento'},
+    {id:'db',label:'Bases de datos'},
+    {id:'network',label:'Red / VPC'},
+    {id:'compute',label:'Cómputo serverless'},
+    {id:'security',label:'Seguridad'},
+    {id:'ai',label:'IA & ML'},
+    {id:'cost',label:'Costos'},
+    {id:'support',label:'Soporte'},
+  ];
+  const T=({heads,rows})=>(
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead><tr className="border-b border-gray-700">{heads.map(h=><th key={h} className="text-left py-2.5 pr-4 text-orange-400 font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
+        <tbody>{rows.map((row,i)=><tr key={i} className="border-b border-gray-800/60">{row.map((cell,j)=><td key={j} className="py-2.5 pr-4 text-gray-300 align-top">{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+  const Card=({name,color,desc})=>(
+    <div className="bg-gray-800 rounded-xl p-3">
+      <div className={`font-semibold text-sm mb-1 ${color}`}>{name}</div>
+      <div className="text-gray-400 text-xs leading-relaxed">{desc}</div>
+    </div>
+  );
+  return(
+    <div className="max-w-3xl mx-auto px-4 py-6">
+      <div className="flex gap-2 flex-wrap mb-6">
+        {sections.map(s=>(
+          <button key={s.id} onClick={()=>setSec(s.id)}
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${sec===s.id?'bg-orange-500 text-white':'bg-gray-800 text-gray-400 hover:text-white'}`}>{s.label}</button>
+        ))}
+      </div>
+
+      {sec==='ec2'&&<div className="fade-in space-y-4">
+        <T heads={['Tipo','Descuento','Compromiso','Uso ideal']} rows={[
+          [<span className="text-blue-300 font-semibold">On-Demand</span>,'Ninguno','Ninguno','Pruebas, cargas impredecibles, corto plazo'],
+          [<span className="text-green-300 font-semibold">Reserved</span>,'Hasta 75%','1 o 3 años (tipo fijo)','Apps estables y predecibles (BD, servidores web)'],
+          [<span className="text-yellow-300 font-semibold">Savings Plans</span>,'Hasta 72%','1 o 3 años ($/hora)','Más flexible que Reserved, cubre EC2+Lambda+Fargate'],
+          [<span className="text-orange-300 font-semibold">Spot</span>,'Hasta 90%','Sin compromiso (interrumpible)','Batch, análisis, tolerante a interrupciones'],
+          [<span className="text-purple-300 font-semibold">Dedicated Host</span>,'—','Bajo demanda u 1-3 años','Licencias por socket, cumplimiento regulatorio'],
+          [<span className="text-pink-300 font-semibold">Capacity Reservation</span>,'Ninguno','Sin compromiso mínimo','Reservar capacidad en AZ específica sin descuento'],
+        ]}/>
+        <div className="bg-gray-800 rounded-xl p-4 text-sm">
+          <p className="text-orange-400 font-semibold mb-2">6 familias de instancias EC2</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            {[['General Purpose (T,M)','Equilibrio CPU/RAM/red'],['Compute Optimized (C)','CPU intensivo: batch, gaming, HPC'],['Memory Optimized (R,X)','RAM intensivo: BD en memoria, Big Data'],['Storage Optimized (I,D)','IOPS alto: OLTP, warehouses'],['Accel. Computing (P,G)','GPU: ML, gráficos, video encoding'],['HPC Optimized (Hpc)','Simulaciones científicas']].map(([n,d])=>(
+              <div key={n} className="bg-gray-700/50 rounded-lg p-2">
+                <div className="text-orange-300 font-medium">{n}</div>
+                <div className="text-gray-400 mt-0.5">{d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>}
+
+      {sec==='storage'&&<div className="fade-in space-y-4">
+        <T heads={['Servicio','Tipo','Acceso','Caso de uso']} rows={[
+          [<span className="text-blue-300 font-semibold">S3</span>,'Objetos','Cualquier AZ/Región, ilimitado','Archivos, imágenes, backups, hosting estático, data lake'],
+          [<span className="text-green-300 font-semibold">EBS</span>,'Bloque','1 EC2, 1 AZ','Disco SO, BD con alto IOPS, snapshots'],
+          [<span className="text-yellow-300 font-semibold">EFS</span>,'Archivos (NFS)','Múltiples EC2, multi-AZ (Linux)','Archivos compartidos, CMS, ML datasets'],
+          [<span className="text-purple-300 font-semibold">FSx Windows</span>,'Archivos (SMB)','Windows servers','Migración desde Windows File Server'],
+          [<span className="text-pink-300 font-semibold">FSx Lustre</span>,'Archivos (HPC)','Linux, alta velocidad','ML, HPC, procesamiento de video'],
+          [<span className="text-orange-300 font-semibold">Instance Store</span>,'Bloque físico','1 EC2, efímero','Caché temporal, buffer (SE PIERDE al parar)'],
+        ]}/>
+        <div className="bg-gray-800 rounded-xl p-4">
+          <p className="text-orange-400 font-semibold text-sm mb-3">Clases de almacenamiento S3</p>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            {[['Standard','Acceso frecuente, 99.99% disponibilidad'],['Standard-IA','Acceso infrecuente, min 30 días, costo recuperación'],['One Zone-IA','1 AZ, más barato, datos re-creables'],['Glacier Instant','Archivado, recuperación en ms, min 90 días'],['Glacier Flexible','1-5min / 3-5h / 5-12h, min 90 días'],['Glacier Deep Archive','12-48h, mínimo 180 días, más barato'],['Intelligent-Tiering','Auto-mueve entre niveles según uso, sin costo recuperación']].map(([n,d])=>(
+              <div key={n} className="bg-gray-700/50 rounded-lg p-2">
+                <div className="text-blue-300 font-medium">{n}</div>
+                <div className="text-gray-400 mt-0.5">{d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>}
+
+      {sec==='db'&&<div className="fade-in space-y-4">
+        <T heads={['Servicio','Tipo','Modelo','Caso de uso']} rows={[
+          [<span className="text-blue-300 font-semibold">RDS</span>,'SQL relacional','Administrado','MySQL, PostgreSQL, Oracle, SQL Server, MariaDB'],
+          [<span className="text-cyan-300 font-semibold">Aurora</span>,'SQL relacional','Propietario AWS','5x MySQL, 3x PostgreSQL, serverless opcional, multi-master'],
+          [<span className="text-yellow-300 font-semibold">DynamoDB</span>,'NoSQL key-value','Serverless','Latencia ms, escala masiva, gaming, IoT, sesiones'],
+          [<span className="text-red-300 font-semibold">Redshift</span>,'Data Warehouse','Clúster columnar','Análisis BI, PBs de datos, OLAP, QuickSight'],
+          [<span className="text-purple-300 font-semibold">ElastiCache</span>,'En memoria','Redis / Memcached','Caché, sesiones, ranking, pub/sub (Redis)'],
+          [<span className="text-green-300 font-semibold">DocumentDB</span>,'NoSQL documentos','Administrado','MongoDB-compatible, datos JSON'],
+          [<span className="text-orange-300 font-semibold">Neptune</span>,'Grafos','Administrado','Redes sociales, detección de fraude, grafos de conocimiento'],
+          [<span className="text-pink-300 font-semibold">QLDB</span>,'Libro mayor','Administrado','Transacciones financieras, inmutable, verificable criptográficamente'],
+          [<span className="text-indigo-300 font-semibold">Timestream</span>,'Series temporales','Serverless','IoT, telemetría, métricas de tiempo'],
+        ]}/>
+        <div className="bg-blue-900/20 border border-blue-800 rounded-xl p-4 text-xs text-blue-300">
+          <strong>Regla clave:</strong> Si dice "analítica / BI / grandes volúmenes" → Redshift. Si dice "caché" → ElastiCache. Si dice "NoSQL / latencia ms" → DynamoDB. Si dice "grafos" → Neptune. Si dice "inmutable / auditoría financiera" → QLDB.
+        </div>
+      </div>}
+
+      {sec==='network'&&<div className="fade-in space-y-4">
+        <div className="bg-gray-800 rounded-xl p-4">
+          <p className="text-orange-400 font-semibold text-sm mb-3">Componentes de una VPC</p>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            {[
+              ['VPC','Red privada virtual regional (CIDR block)'],
+              ['Subred pública','Acceso a internet vía Internet Gateway'],
+              ['Subred privada','Sin acceso directo a internet'],
+              ['Internet Gateway','Conecta VPC a internet (subred pública)'],
+              ['NAT Gateway','Subred privada → internet (solo saliente). Gestionado por AWS'],
+              ['Route Table','Define rutas de tráfico dentro de la VPC'],
+              ['VPC Peering','Conecta 2 VPCs, NO transitivo'],
+              ['Transit Gateway','Hub-and-spoke, SÍ transitivo, miles de VPCs'],
+              ['PrivateLink','Expone servicio privado a otras VPCs, más seguro'],
+              ['VPC Endpoints','Acceso privado a S3/DynamoDB sin internet (Gateway) o a otros servicios (Interface)'],
+            ].map(([n,d])=>(
+              <div key={n} className="bg-gray-700/50 rounded-lg p-2">
+                <div className="text-orange-300 font-medium">{n}</div>
+                <div className="text-gray-400 mt-0.5">{d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="bg-red-900/20 border border-red-800 rounded-xl p-4">
+          <p className="text-red-300 font-semibold text-sm mb-3">NACL vs Security Group — EXAMEN FRECUENTE</p>
+          <div className="grid grid-cols-2 gap-4 text-xs">
+            <div>
+              <div className="text-orange-400 font-semibold mb-2">NACL (ACL de red)</div>
+              <ul className="text-gray-300 space-y-1">
+                <li>• Sin estado (stateless)</li>
+                <li>• Nivel de SUBRED</li>
+                <li>• Reglas ALLOW y DENY</li>
+                <li>• Evalúa en orden numérico</li>
+                <li>• Se aplica a TODAS las instancias de la subred</li>
+              </ul>
+            </div>
+            <div>
+              <div className="text-orange-400 font-semibold mb-2">Security Group</div>
+              <ul className="text-gray-300 space-y-1">
+                <li>• Con estado (stateful)</li>
+                <li>• Nivel de INSTANCIA/ENI</li>
+                <li>• Solo reglas ALLOW</li>
+                <li>• Evalúa TODAS las reglas</li>
+                <li>• Recuerda conexiones activas</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <T heads={['Conexión','Descripción','Tiempo setup']} rows={[
+          [<span className="text-blue-300 font-semibold">VPN Site-to-Site</span>,'Cifrada sobre internet público. Customer GW + Virtual Private GW','Minutos'],
+          [<span className="text-green-300 font-semibold">Direct Connect</span>,'Enlace físico privado dedicado. Sin internet. Más rápido y estable','Semanas/meses'],
+          [<span className="text-yellow-300 font-semibold">VPN Client</span>,'Tu PC → red privada AWS vía OpenVPN (IP privada)','Minutos'],
+          [<span className="text-purple-300 font-semibold">Transit Gateway</span>,'Hub para miles de VPCs + on-premises (transitivo)','Variable'],
+        ]}/>
+      </div>}
+
+      {sec==='compute'&&<div className="fade-in space-y-4">
+        <T heads={['Servicio','¿Qué es?','Límite','Caso de uso']} rows={[
+          [<span className="text-yellow-300 font-semibold">Lambda</span>,'Funciones serverless event-driven','15 min máx','APIs, procesamiento de archivos, automatización'],
+          [<span className="text-blue-300 font-semibold">ECS</span>,'Contenedores Docker en EC2 (tú gestionas EC2)','Sin límite','Microservicios, apps containerizadas'],
+          [<span className="text-green-300 font-semibold">Fargate</span>,'Contenedores serverless (sin gestionar EC2)','Sin límite','Como ECS pero sin gestionar infraestructura'],
+          [<span className="text-purple-300 font-semibold">Lightsail</span>,'Servidores virtuales sencillos, precio fijo','Fijo','Apps sencillas, WordPress, sin experiencia en cloud'],
+          [<span className="text-orange-300 font-semibold">Batch</span>,'Procesamiento por lotes en EC2/Spot','Sin límite','Análisis de datos, renderizado, simulaciones'],
+          [<span className="text-pink-300 font-semibold">App Runner</span>,'Despliega apps web/APIs desde código/imagen','—','La forma más simple de desplegar contenedores'],
+        ]}/>
+        <div className="bg-gray-800 rounded-xl p-4 text-xs">
+          <p className="text-orange-400 font-semibold mb-2">CI/CD Pipeline en AWS</p>
+          <div className="flex flex-wrap gap-2 items-center">
+            {['CodeCommit\n(repositorio Git)','→','CodeBuild\n(compila + testea)','→','CodeDeploy\n(despliega)','→','CodePipeline\n(orquesta todo)'].map((s,i)=>(
+              <div key={i} className={s==='→'?'text-orange-400 font-bold text-lg':'bg-gray-700 rounded-lg p-2 text-center text-gray-300 min-w-fit'} style={{whiteSpace:'pre-line'}}>{s}</div>
+            ))}
+          </div>
+        </div>
+      </div>}
+
+      {sec==='security'&&<div className="fade-in space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[
+            {n:'Shield Standard',c:'text-blue-400',d:'Gratis. DDoS automático capas 3/4 para todos.'},
+            {n:'Shield Advanced',c:'text-blue-300',d:'Pago. Ataques sofisticados, diagnósticos, CloudFront+Route53, soporte 24/7.'},
+            {n:'WAF',c:'text-red-400',d:'Firewall capa 7 (HTTP). Web ACL. SQL injection, XSS, rate limiting, geo-block.'},
+            {n:'GuardDuty',c:'text-yellow-400',d:'ML sobre CloudTrail/VPC Flow Logs/DNS. Sin agentes. Detecta amenazas activas.'},
+            {n:'Inspector',c:'text-green-400',d:'Vulnerabilidades CVEs en EC2 (con agente SSM), contenedores ECR, Lambda.'},
+            {n:'Macie',c:'text-purple-400',d:'Detecta PII y datos sensibles en S3 con ML.'},
+            {n:'KMS',c:'text-orange-400',d:'Gestiona claves de cifrado. Usado por S3, EBS, RDS. BYOK soportado.'},
+            {n:'CloudHSM',c:'text-amber-400',d:'Hardware físico dedicado. Tú controlas las claves completamente.'},
+            {n:'Secrets Manager',c:'text-pink-400',d:'Almacena y ROTA automáticamente credenciales de BD y API keys.'},
+            {n:'Artifact',c:'text-gray-400',d:'Solo descarga SOC/PCI/ISO. No es herramienta activa.'},
+            {n:'Cognito',c:'text-cyan-400',d:'Auth para usuarios FINALES de apps. Login con Google/Facebook.'},
+            {n:'STS',c:'text-indigo-400',d:'Credenciales TEMPORALES para roles, federación, cross-account.'},
+            {n:'Security Hub',c:'text-lime-400',d:'Consolida hallazgos de GuardDuty, Inspector, Macie en un dashboard.'},
+            {n:'Detective',c:'text-rose-400',d:'Investiga causa raíz de incidentes con ML y visualizaciones de grafos.'},
+            {n:'Config',c:'text-teal-400',d:'Registra cambios de config de recursos. "¿Cuándo cambió esto?"'},
+            {n:'Access Analyzer',c:'text-violet-400',d:'Detecta recursos compartidos fuera de la zona de confianza.'},
+          ].map(s=><Card key={s.n} {...s}/>)}
+        </div>
+        <div className="bg-orange-900/20 border border-orange-800 rounded-xl p-4 text-xs">
+          <p className="text-orange-300 font-semibold mb-2">Regla mnemónica seguridad:</p>
+          <p className="text-gray-300">GuardDuty = <span className="text-yellow-400">detecta amenazas activas</span> | Inspector = <span className="text-green-400">vulnerabilidades proactivas</span> | Macie = <span className="text-purple-400">datos sensibles en S3</span> | Config = <span className="text-teal-400">historial de cambios</span> | CloudTrail = <span className="text-blue-400">quién hizo qué</span></p>
+        </div>
+      </div>}
+
+      {sec==='ai'&&<div className="fade-in space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[
+            {n:'Amazon Lex',c:'text-blue-400',d:'Chatbots con voz y texto. Motor de Alexa. NLU, intenciones y entidades.'},
+            {n:'Amazon Polly',c:'text-green-400',d:'Texto → Voz (TTS). Deep learning. Múltiples idiomas y voces.'},
+            {n:'Amazon Transcribe',c:'text-yellow-400',d:'Voz → Texto (STT). Elimina PII automáticamente del audio.'},
+            {n:'Amazon Rekognition',c:'text-red-400',d:'Análisis de imágenes/video: objetos, rostros, texto, moderación.'},
+            {n:'Amazon Comprehend',c:'text-purple-400',d:'NLP: sentimientos, entidades, temas, relaciones en texto.'},
+            {n:'Amazon Translate',c:'text-cyan-400',d:'Traducción automática entre idiomas, grandes volúmenes.'},
+            {n:'Amazon Textract',c:'text-orange-400',d:'Extrae texto, tablas y formularios de documentos/PDFs escaneados.'},
+            {n:'Amazon Kendra',c:'text-pink-400',d:'Búsqueda inteligente en documentos empresariales. Aprende de interacciones.'},
+            {n:'Amazon Personalize',c:'text-lime-400',d:'Recomendaciones personalizadas en tiempo real (como Amazon.com).'},
+            {n:'Amazon Forecast',c:'text-indigo-400',d:'Predicciones con ML (demanda, finanzas, recursos). Reduce tiempo de meses a horas.'},
+            {n:'SageMaker',c:'text-blue-300',d:'Plataforma ML completa: construye, entrena y despliega modelos propios.'},
+            {n:'Amazon Bedrock',c:'text-amber-400',d:'Acceso a LLMs/modelos fundacionales (Claude, Titan, Llama) vía API.'},
+            {n:'Amazon Q',c:'text-violet-400',d:'Asistente IA para empresas. Responde sobre tu negocio, código, datos.'},
+            {n:'Amazon Connect',c:'text-teal-400',d:'Call center virtual en la nube. Integra con Lex para IVR inteligente.'},
+          ].map(s=><Card key={s.n} {...s}/>)}
+        </div>
+        <div className="bg-blue-900/20 border border-blue-800 rounded-xl p-4 text-xs text-blue-300">
+          <strong>Regla rápida para el examen:</strong><br/>
+          "chatbot" → <strong>Lex</strong> | "voz a texto" → <strong>Transcribe</strong> | "texto a voz" → <strong>Polly</strong> | "analizar imagen/video" → <strong>Rekognition</strong> | "extraer datos de documento" → <strong>Textract</strong> | "sentimiento/NLP" → <strong>Comprehend</strong> | "traducir" → <strong>Translate</strong> | "entrenar modelo" → <strong>SageMaker</strong> | "recomendaciones" → <strong>Personalize</strong>
+        </div>
+      </div>}
+
+      {sec==='cost'&&<div className="fade-in space-y-4">
+        <T heads={['Herramienta','Momento','Para qué']} rows={[
+          [<span className="text-blue-300 font-semibold">Pricing Calculator</span>,'ANTES de usar','Estimar costos de arquitecturas nuevas y presupuestar'],
+          [<span className="text-green-300 font-semibold">Cost Explorer</span>,'Análisis histórico','Ver/analizar gastos pasados, predecir próximos 12 meses'],
+          [<span className="text-yellow-300 font-semibold">AWS Budgets</span>,'Control proactivo','Alertas (email/SNS) cuando superas umbral de costo'],
+          [<span className="text-orange-300 font-semibold">Trusted Advisor</span>,'Optimización','Recomendaciones en costo, seg., rendimiento, tolerancia, límites'],
+          [<span className="text-purple-300 font-semibold">Compute Optimizer</span>,'Rightsizing','ML recomienda tamaño óptimo de EC2, EBS, Lambda'],
+          [<span className="text-pink-300 font-semibold">Cost Anomaly Detection</span>,'Alertas inteligentes','ML detecta gastos inusuales automáticamente'],
+          [<span className="text-cyan-300 font-semibold">Cost & Usage Report</span>,'Datos brutos','Reporte más completo de costos. Integra con Athena/QuickSight'],
+        ]}/>
+        <div className="bg-orange-900/20 border border-orange-800 rounded-xl p-4">
+          <p className="text-orange-300 text-sm font-semibold mb-2">Los 3 factores de costo en AWS:</p>
+          <div className="grid grid-cols-3 gap-2 text-xs mb-2">
+            {['Cómputo\n(tiempo activo)','Almacenamiento\n(GB/mes)','Egress\n(datos salientes)'].map(f=>(
+              <div key={f} className="bg-gray-800 rounded-lg p-2 text-center text-gray-300" style={{whiteSpace:'pre-line'}}>{f}</div>
+            ))}
+          </div>
+          <p className="text-gray-500 text-xs">* Ingress (entrada de datos a AWS) = generalmente GRATIS</p>
+        </div>
+        <div className="bg-gray-800 rounded-xl p-4 text-xs">
+          <p className="text-orange-400 font-semibold mb-2">3 categorías Free Tier:</p>
+          <div className="space-y-1 text-gray-300">
+            <p><span className="text-green-400">Siempre gratis:</span> Lambda 1M req/mes, DynamoDB 25GB, CloudWatch métricas básicas</p>
+            <p><span className="text-blue-400">12 meses gratis:</span> EC2 t2.micro, S3 5GB, RDS db.t2.micro</p>
+            <p><span className="text-yellow-400">Prueba gratuita:</span> Por período específico (SageMaker, Redshift, etc.)</p>
+          </div>
+        </div>
+      </div>}
+
+      {sec==='support'&&<div className="fade-in">
+        <T heads={['Plan','Precio mínimo','Respuesta urgente','Clave']} rows={[
+          [<span className="text-gray-400 font-semibold">Basic</span>,'Gratis','Solo foros','Trusted Advisor 7 checks, Personal Health Dashboard'],
+          [<span className="text-blue-300 font-semibold">Developer</span>,'$29/mes','12-24h laborable','1 contacto, email en horario laboral'],
+          [<span className="text-green-300 font-semibold">Business</span>,'$100/mes','1h urgente 24/7','Teléfono/chat 24/7, TA completo, API soporte'],
+          [<span className="text-yellow-300 font-semibold">Enterprise On-Ramp</span>,'$5,500/mes','30min crítico','Pool de TAMs, revisiones proactivas'],
+          [<span className="text-orange-400 font-semibold">Enterprise</span>,'$15,000/mes','15min crítico','TAM dedicado, concierge billing, revisión arquitectura'],
+        ]}/>
+        <div className="mt-4 bg-gray-800 rounded-xl p-4 text-xs">
+          <p className="text-orange-400 font-semibold mb-2">Trusted Advisor — 5 categorías:</p>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {[['Optimización\nde costos','text-green-400'],['Rendimiento','text-blue-400'],['Seguridad','text-red-400'],['Tolerancia\na fallos','text-yellow-400'],['Límites de\nservicio','text-purple-400']].map(([n,c])=>(
+              <div key={n} className="bg-gray-700/50 rounded-lg p-2 text-center">
+                <div className={`font-semibold ${c}`} style={{whiteSpace:'pre-line'}}>{n}</div>
+              </div>
+            ))}
+          </div>
+          <p className="text-gray-500 mt-2">Basic/Developer = 7 checks básicos | Business/Enterprise = acceso completo</p>
+        </div>
+      </div>}
+    </div>
+  );
+}
+
+// ─── PROGRESS ─────────────────────────────────────────────────────────────
+function Progress(){
+  const[history,setHistory]=useLS('aws_quiz_history',[]);
+  const[cardStatus]=useLS('aws_card_status',{});
+
+  const known=d=>CARDS.filter(c=>(!d||c.d===d)&&cardStatus[c.id]==='known').length;
+  const total=d=>CARDS.filter(c=>!d||c.d===d).length;
+
+  const best=history.length?Math.max(...history.map(h=>h.sc)):0;
+  const last=history[history.length-1];
+  const lastSc=last?.sc||0;
+
+  const motivation=()=>{
+    if(!last)return'¡Empieza tu primer simulacro para medir tu progreso!';
+    if(lastSc>=700)return'¡Ya estás aprobando! Sigue practicando. La meta es llegar seguro al examen.';
+    if(lastSc>=680)return`¡Muy cerca! Solo ${700-lastSc} pts más. Foco en D1 y D2.`;
+    if(lastSc>=650)return`Vas mejorando. Practica las tarjetas de Seguridad: NACL vs SG, GuardDuty vs Inspector.`;
+    if(lastSc>=620)return`Sigue así. Repasa los servicios de IA/ML y las herramientas de costos.`;
+    return'¡Cada simulacro te acerca más. Foco en las tarjetas que marcaste "Repasar". Tú puedes, Javier!';
+  };
+
+  const trend=()=>{
+    if(history.length<2)return null;
+    const prev=history[history.length-2].sc;
+    const diff=lastSc-prev;
+    if(diff>0)return{label:`+${diff} vs anterior`,color:'text-green-400'};
+    if(diff<0)return{label:`${diff} vs anterior`,color:'text-red-400'};
+    return{label:'Sin cambio',color:'text-gray-400'};
+  };
+  const t=trend();
+
+  return(
+    <div className="max-w-2xl mx-auto px-4 py-6 fade-in">
+      <div className="bg-orange-900/30 border border-orange-800/60 rounded-xl p-4 mb-6">
+        <p className="text-orange-300 text-sm">{motivation()}</p>
+        {t&&<p className={`text-xs mt-1 ${t.color}`}>{t.label}</p>}
+      </div>
+
+      <div className="bg-gray-800 rounded-2xl p-5 mb-5">
+        <div className="flex justify-between items-center mb-3">
+          <span className="text-white font-semibold">Meta: 700 pts</span>
+          <span className={`font-bold text-lg ${lastSc>=700?'text-green-400':'text-orange-400'}`}>{lastSc||'—'}/1000</span>
+        </div>
+        <div className="relative h-4 bg-gray-700 rounded-full overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-red-600 via-yellow-400 to-green-500 opacity-20"/>
+          <div className="absolute h-full bg-orange-500 rounded-full transition-all" style={{width:`${Math.min(100,Math.max(0,(lastSc-100)/900*100))}%`}}/>
+          <div className="absolute top-0 h-full w-0.5 bg-white/60" style={{left:`${(700-100)/900*100}%`}}/>
+        </div>
+        <div className="flex justify-between text-xs text-gray-600 mt-1"><span>100</span><span>700</span><span>1000</span></div>
+        <div className="grid grid-cols-3 gap-3 mt-4">
+          <div className="bg-gray-700 rounded-lg p-3 text-center"><div className="text-green-400 font-bold text-xl">{best||'—'}</div><div className="text-gray-500 text-xs">Mejor</div></div>
+          <div className="bg-gray-700 rounded-lg p-3 text-center"><div className="text-blue-400 font-bold text-xl">{history.length}</div><div className="text-gray-500 text-xs">Simulacros</div></div>
+          <div className="bg-gray-700 rounded-lg p-3 text-center"><div className="text-orange-400 font-bold text-xl">{known()}/{total()}</div><div className="text-gray-500 text-xs">Tarjetas</div></div>
+        </div>
+      </div>
+
+      <div className="bg-gray-800 rounded-2xl p-5 mb-5">
+        <h3 className="text-white font-semibold mb-4">Flashcards por dominio</h3>
+        {['D1','D2','D3','D4'].map(d=>{
+          const k=known(d),t=total(d),p=Math.round(k/t*100);
+          return(<div key={d} className="mb-3">
+            <div className="flex justify-between text-sm mb-1">
+              <span className={DC[d]}>{DN[d]}</span>
+              <span className="text-gray-400">{k}/{t} ({p}%)</span>
+            </div>
+            <div className="h-2 bg-gray-700 rounded-full"><div className={`h-2 rounded-full transition-all ${p>=80?'bg-green-500':p>=50?'bg-yellow-500':'bg-orange-500'}`} style={{width:`${p}%`}}/></div>
+          </div>);
+        })}
+      </div>
+
+      {history.length>0?(
+        <div className="bg-gray-800 rounded-2xl p-5">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-white font-semibold">Historial</h3>
+            <button onClick={()=>{if(confirm('¿Borrar historial?'))setHistory([]);}} className="text-xs text-gray-600 hover:text-red-400 transition-all">Borrar todo</button>
+          </div>
+          <div className="flex items-end gap-1 h-16 mb-4">
+            {[...history].slice(-12).map((h,i)=>(
+              <div key={i} className="flex-1 flex flex-col items-center">
+                <div className={`w-full rounded-t ${h.sc>=700?'bg-green-500':'bg-orange-500'}`} style={{height:`${Math.max(4,(h.sc-100)/900*100)}%`}} title={`${h.sc} — ${fmtDate(h.date)}`}/>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-2">
+            {[...history].reverse().slice(0,10).map((h,i)=>(
+              <div key={i} className="flex justify-between items-center py-2 border-b border-gray-700/60 last:border-0">
+                <div>
+                  <span className="text-gray-300 text-sm">{h.correct}/{h.total} correctas</span>
+                  <span className="text-gray-600 text-xs ml-3">{fmtDate(h.date)}</span>
+                </div>
+                <span className={`font-bold ${h.sc>=700?'text-green-400':'text-red-400'}`}>{h.sc}/1000</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ):(
+        <div className="text-center text-gray-600 py-8">
+          <p>Sin simulacros todavía.</p>
+          <p className="text-sm mt-1">Ve a Simulacro para empezar.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── ROOT ─────────────────────────────────────────────────────────────────
+function App(){
+  const[tab,setTab]=useState('cards');
+  return(
+    <div className="min-h-screen" style={{background:'#0D1117',color:'#e6edf3'}}>
+      <Nav tab={tab} setTab={setTab}/>
+      <div className="pb-10">
+        {tab==='cards'&&<Flashcards/>}
+        {tab==='sim'&&<Simulator/>}
+        {tab==='ref'&&<QuickRef/>}
+        {tab==='prog'&&<Progress/>}
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

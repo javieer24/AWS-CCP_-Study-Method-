@@ -1,0 +1,20 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Stack de estudio CCP - Javier
+
+Resources:
+  BucketEstudio:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: cloudformation-ccp-bucket
+
+  TablaDynamoDB:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: cloudformation-tabla-ccp
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
