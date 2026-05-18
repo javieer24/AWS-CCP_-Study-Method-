@@ -1,8 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Repaso Rápido — AWS CCP Study{% endblock %}
+{% block title %}Repaso Rápido — AWS CCP Study<script>
+const { createApp } = Vue;
+createApp({
+  data() { return { sec: "ec2" }; }
+}).mount("#repaso-app");
+</script>
+{% endblock %}
 
 {% block content %}
-<div x-data="{ sec: 'ec2' }" class="space-y-4">
+<div id="repaso-app" class="space-y-4">
 
   <h1 class="text-xl font-bold text-white">📊 Repaso Rápido</h1>
 
@@ -14,7 +20,7 @@
       ('security','Seguridad'), ('ai','IA/ML'),
       ('cost','Costos'), ('support','Soporte')
     ] %}
-    <button @click="sec='{{ id }}'"
+    <button @click="sec='{{ id }}'" 
       class="px-3 py-1.5 rounded-lg text-sm font-medium transition"
       :class="sec==='{{ id }}' ? 'bg-orange-600 text-white' : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'">
       {{ label }}
@@ -23,7 +29,7 @@
   </div>
 
   <!-- EC2 -->
-  <div x-show="sec==='ec2'" class="space-y-4">
+  <div v-show="sec===`ec2`" class="space-y-4">
     <div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl">
       <table class="w-full text-xs">
         <thead><tr class="border-b border-gray-800">
@@ -74,7 +80,7 @@
   </div>
 
   <!-- STORAGE -->
-  <div x-show="sec==='storage'" class="space-y-4">
+  <div v-show="sec===`storage`" class="space-y-4">
     <div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl">
       <table class="w-full text-xs">
         <thead><tr class="border-b border-gray-800">
@@ -115,7 +121,7 @@
   </div>
 
   <!-- DB -->
-  <div x-show="sec==='db'" class="space-y-4">
+  <div v-show="sec===`db`" class="space-y-4">
     <div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl">
       <table class="w-full text-xs">
         <thead><tr class="border-b border-gray-800">
@@ -160,7 +166,7 @@
   </div>
 
   <!-- NETWORK -->
-  <div x-show="sec==='network'" class="space-y-4">
+  <div v-show="sec===`network`" class="space-y-4">
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
       {% for name, color, desc in [
         ('VPC','blue','Red privada regional. Subnets públicas (+ IGW) y privadas (+ NAT GW). Route Tables. Tú controlas el espacio de IPs.'),
@@ -190,7 +196,7 @@
   </div>
 
   <!-- COMPUTE/SERVERLESS -->
-  <div x-show="sec==='compute'" class="space-y-4">
+  <div v-show="sec===`compute`" class="space-y-4">
     <div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl">
       <table class="w-full text-xs">
         <thead><tr class="border-b border-gray-800">
@@ -254,7 +260,7 @@
   </div>
 
   <!-- SECURITY -->
-  <div x-show="sec==='security'" class="space-y-4">
+  <div v-show="sec===`security`" class="space-y-4">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
       {% for name, color, desc in [
         ('Shield Standard','blue','GRATIS. DDoS automático capas 3/4 para todos.'),
@@ -303,7 +309,7 @@
   </div>
 
   <!-- AI/ML -->
-  <div x-show="sec==='ai'" class="space-y-4">
+  <div v-show="sec===`ai`" class="space-y-4">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
       {% for name, color, desc in [
         ('Amazon Lex','blue','Chatbots con voz y texto. Motor de Alexa. NLU, intenciones y entidades. Integra con Connect (IVR).'),
@@ -344,7 +350,7 @@
   </div>
 
   <!-- COSTOS -->
-  <div x-show="sec==='cost'" class="space-y-4">
+  <div v-show="sec===`cost`" class="space-y-4">
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
       {% for name, color, desc in [
         ('Pricing Calculator','orange','Estima costos ANTES de usar AWS. Planificación de proyectos.'),
@@ -377,7 +383,7 @@
   </div>
 
   <!-- SOPORTE -->
-  <div x-show="sec==='support'" class="space-y-4">
+  <div v-show="sec===`support`" class="space-y-4">
     <div class="overflow-x-auto bg-gray-900 border border-gray-800 rounded-2xl">
       <table class="w-full text-xs">
         <thead><tr class="border-b border-gray-800">
@@ -429,4 +435,11 @@
   </div>
 
 </div>
+<script>
+const { createApp } = Vue;
+createApp({
+  data() { return { sec: "ec2" }; }
+}).mount("#repaso-app");
+</script>
 {% endblock %}
+

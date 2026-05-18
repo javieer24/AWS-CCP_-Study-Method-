@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Conceptos — AWS CCP Study{% endblock %}
+
+{% block content %}
+<div id="app" v-cloak>
+
+  <!-- HEADER -->
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-orange-400">Conceptos Clave</h1>
+      <p class="text-gray-400 text-sm mt-1">Qué es, cuándo usar y con qué no confundir — guía de examen</p>
+    </div>
+    <!-- Domain filter -->
+    <div class="flex gap-2 flex-wrap">
+      <a href="/conceptos" class="px-3 py-1.5 rounded-lg text-sm font-medium transition
+         {% if domain == 'all' %}bg-orange-500 text-white{% else %}bg-gray-800 text-gray-300 hover:bg-gray-700{% endif %}">
+        Todos ({{ conceptos|length }})
+      </a>
+      {% for d, label in [('D1','D1 Cloud'), ('D2','D2 Seguridad'), ('D3','D3 Servicios'), ('D4','D4 Billing')] %}
+      <a href="/conceptos?d={{ d }}" class="px-3 py-1.5 rounded-lg text-sm font-medium transition
+         {% if domain == d %}bg-orange-500 text-white{% else %}bg-gray-800 text-gray-300 hover:bg-gray-700{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="mb-6">
+    <input v-model="search" type="text" placeholder="Buscar servicio o concepto..."
+      class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-orange-500">
+  </div>
+
+  <!-- CARDS GRID -->
+  <div class="space-y-4">
+    <div v-for="c in filtered" :key="c.id"
+         class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+
+      <!-- CARD HEADER (clickable) -->
+      <button @click="toggle(c.id)"
+              class="w-full flex items-start justify-between gap-4 px-5 py-4 text-left hover:bg-gray-800/50 transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span :class="{
+            'bg-blue-900/60 text-blue-300': c.d==='D1',
+            'bg-red-900/60 text-red-300': c.d==='D2',
+            'bg-green-900/60 text-green-300': c.d==='D3',
+            'bg-yellow-900/60 text-yellow-300': c.d==='D4'
+          }" class="text-xs font-bold px-2 py-0.5 rounded-md shrink-0">
+            [[ c.d ]]
+          </span>
+          <div class="min-w-0">
+            <div class="font-semibold text-gray-100 leading-tight">[[ c.servicio ]]</div>
+            <div class="text-xs text-gray-500 mt-0.5">[[ c.categoria ]]</div>
+          </div>
+        </div>
+        <svg :class="open.includes(c.id) ? 'rotate-180' : ''"
+             class="w-4 h-4 text-gray-500 transition-transform shrink-0 mt-1"
+             fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+
+      <!-- EXPANDED CONTENT -->
+      <div v-if="open.includes(c.id)" class="px-5 pb-5 space-y-4 border-t border-gray-800 pt-4">
+
+        <!-- QUE ES -->
+        <div class="flex gap-3">
+          <div class="text-orange-400 font-semibold text-xs uppercase tracking-wide w-24 shrink-0 pt-0.5">Qué es</div>
+          <p class="text-gray-300 text-sm leading-relaxed">[[ c.que_es ]]</p>
+        </div>
+
+        <!-- CUANDO USAR -->
+        <div class="flex gap-3">
+          <div class="text-green-400 font-semibold text-xs uppercase tracking-wide w-24 shrink-0 pt-0.5">Cuándo usar</div>
+          <p class="text-gray-300 text-sm leading-relaxed">[[ c.cuando_usar ]]</p>
+        </div>
+
+        <!-- VENTAJAS / PUNTOS CLAVE -->
+        <div v-if="c.ventajas && c.ventajas.length" class="flex gap-3">
+          <div class="text-blue-400 font-semibold text-xs uppercase tracking-wide w-24 shrink-0 pt-0.5">Puntos clave</div>
+          <ul class="space-y-1">
+            <li v-for="v in c.ventajas" :key="v" class="text-sm text-gray-300 flex gap-2">
+              <span class="text-orange-400 shrink-0">•</span>
+              <span>[[ v ]]</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- TIPOS / VARIANTES -->
+        <div v-if="c.tipos && c.tipos.length" class="flex gap-3">
+          <div class="text-purple-400 font-semibold text-xs uppercase tracking-wide w-24 shrink-0 pt-0.5">Variantes</div>
+          <ul class="space-y-1">
+            <li v-for="t in c.tipos" :key="t" class="text-sm text-gray-400 flex gap-2">
+              <span class="text-purple-400 shrink-0">→</span>
+              <span>[[ t ]]</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- NO CONFUNDIR -->
+        <div v-if="c.no_confundir" class="flex gap-3 bg-red-950/30 border border-red-900/40 rounded-xl px-4 py-3">
+          <div class="text-red-400 font-semibold text-xs uppercase tracking-wide w-24 shrink-0 pt-0.5">No confundir</div>
+          <p class="text-red-200 text-sm leading-relaxed">[[ c.no_confundir ]]</p>
+        </div>
+
+      </div>
+    </div>
+
+    <div v-if="!filtered.length" class="text-center text-gray-500 py-12">
+      No hay resultados para "[[ search ]]"
+    </div>
+  </div>
+
+</div>
+
+<script>
+const { createApp } = Vue;
+createApp({
+  delimiters: ['[[',']]'],
+  data() {
+    const params = new URLSearchParams(window.location.search);
+    const preSearch = params.get('q') || '';
+    return {
+      search: preSearch,
+      open: [],
+      conceptos: {{ conceptos | tojson }}
+    }
+  },
+  computed: {
+    filtered() {
+      if (!this.search.trim()) return this.conceptos;
+      const q = this.search.toLowerCase();
+      return this.conceptos.filter(c =>
+        c.servicio.toLowerCase().includes(q) ||
+        c.que_es.toLowerCase().includes(q) ||
+        c.categoria.toLowerCase().includes(q) ||
+        (c.no_confundir && c.no_confundir.toLowerCase().includes(q))
+      );
+    }
+  },
+  mounted() {
+    if (this.search && this.filtered.length === 1) {
+      this.open = [this.filtered[0].id];
+    }
+  },
+  methods: {
+    toggle(id) {
+      const idx = this.open.indexOf(id);
+      if (idx === -1) this.open.push(id);
+      else this.open.splice(idx, 1);
+    }
+  }
+}).mount('#app');
+</script>
+{% endblock %}

@@ -1,0 +1,535 @@
+[
+  {
+    "q": "You have a large number of log files that will be archived in AWS for a long time and should have a retrieval time of 12 hours or less. Which service is the most cost-effective storage class for this purpose?",
+    "opts": [
+      "Amazon S3 Standard-IA",
+      "Amazon S3 Glacier Instant Retrieval",
+      "Amazon S3 Glacier Deep Archive",
+      "Amazon EBS Cold HDD"
+    ],
+    "c": 2,
+    "exp": "Amazon S3 Glacier Deep Archive is Amazon S3ʼs lowest-cost storage class and supports long-term retention and digital preservation for data that may be accessed once or twice in a year. It is designed for customers — particularly those in highly-regulated industries, such as the Financial Services, Healthcare, and Public Sectors — that retain data sets for 7-10 years or longer to meet regulatory compliance requirements. S3 Glacier Deep Archive can also be used for backup and disaster recovery use cases, and is a cost-effective and easy-to-manage alternative to magnetic tape systems, whether the",
+    "d": "D3",
+    "id": 653
+  },
+  {
+    "q": "Which AWS support plan includes a Concierge Support Team that assists with billing and account inquiries and provides guidance on implementing billing and account best practices?",
+    "opts": [
+      "Business support+ plan",
+      "Business support+ plan",
+      "Unified Operations",
+      "Basic support plan"
+    ],
+    "c": 3,
+    "exp": "The Concierge Support Team is composed of AWS billing and account experts who specialize in working with enterprise accounts. They will quickly and efficiently assist you with your billing and account inquiries, and work with you to implement billing and account best practices so that you can focus on what matters: running your business. AWS Support offers a range of plans that provide access to tools and that support the success and operational health of your AWS T solutions. All support plans provide 24×7 access to customer service, AWS documentation, whitepapers, and support forums. For tec",
+    "d": "D4",
+    "id": 654
+  },
+  {
+    "q": "Which of the following AWS well-architected pillars discusses the use of the right computing resources to meet demand levels even as the demand changes and technologies evolve?",
+    "opts": [
+      "Performance Efficiency",
+      "Operational Excellence",
+      "Cost optimization",
+      "Reliability"
+    ],
+    "c": 0,
+    "exp": "The Well-Architected Framework has been developed to help cloud architects build secure, high-performing, resilient, and efficient infrastructure for their applications. This is based on six pillars namely: 1. Operational Excellence 2. Security 3. Reliability 4. Performance Efficiency 5. Cost Optimization 6. Sustainability T The performance efficiency pillar focuses on using IT and computing resources efficiently. It focuses on the ability to use computing resources efficiently to meet system requirements and to maintain that efficiency as efficiently to meet system requirements and to maintai",
+    "d": "D4",
+    "id": 655
+  },
+  {
+    "q": "A startup is in need of a database that is capable of self-healing and has a high throughput. Which of the following services fits these criteria?",
+    "opts": [
+      "Amazon Aurora",
+      "Amazon RDS",
+      "Amazon DynamoDB",
+      "Amazon MemoryDB for Redis"
+    ],
+    "c": 0,
+    "exp": "Aurora is a relational database engine that combines the speed and T reliability of high-end commercial databases with the simplicity and cost- effectiveness of open source databases. It is designed to transparently handle the loss of up to two copies of data without affecting database write availability and up to three copies without affecting read availability. Amazon Aurora storage is also self-healing. Data blocks and disks are continuously scanned for errors and repaired automatically. T Amazon Aurora is fully managed by Amazon Relational Database Service (RDS), which automates time-consu",
+    "d": "D3",
+    "id": 656
+  },
+  {
+    "q": "Which of the following purchase options offers the most significant discount compared to On-Demand instance pricing to process steady-state workloads that will continuously be running for a year and also provide capacity reservation?",
+    "opts": [
+      "Convertible Reserved Instance",
+      "Savings Plans",
+      "Standard Reserved Instance",
+      "Dedicated Instance"
+    ],
+    "c": 2,
+    "exp": "Reserved Instances provide you with a significant discount compared to On- Demand instance pricing. In addition, when Reserved Instances are assigned to a specific Availability Zone, they provide a capacity reservation, giving you additional confidence in your ability to launch instances when you need them. Standard Reserved Instances provide you with a significant discount compared to On-Demand instance pricing and can be purchased for a 1-year or 3-year term. The average discount off On-Demand instances varies based T term and chosen payment options. Customers have the flexibility to change ",
+    "d": "D3",
+    "id": 657
+  },
+  {
+    "q": "A customer needs to access a broad collection of AWS services via an intuitive, web-based user interface. T the following options would help the customer?",
+    "opts": [
+      "AWS Management Console",
+      "AWS Command Line Interface (AWS CLI)",
+      "AWS Cloud Development Kit (AWS CDK)",
+      "AWS Software Development Kit (AWS SDK)"
+    ],
+    "c": 0,
+    "exp": "The AWS Management Console provides a simple web interface for Amazon Web Services. You can log in using your AWS account name and password. If you have enabled AWS Multi-Factor Authentication, you will be prompted for your deviceʼs authentication code. T The home page provides access to each service console as well as an intuitive user interface for exploring AWS and getting helpful tips. Hence, the correct answer is: AWS Management Console. AWS Cloud Development Kit (AWS CDK) is incorrect because this is just a framework for defining cloud infrastructure using code. It allows developers to d",
+    "d": "D2",
+    "id": 658
+  },
+  {
+    "q": "Which of the following AWS services is supported by a dedicated AWS team focused on infrastructure management to assist enterprises with large-scale cloud adoption?",
+    "opts": [
+      "AWS Signer",
+      "APN Technology Partner",
+      "APN Consulting Partner",
+      "AWS Managed Services"
+    ],
+    "c": 3,
+    "exp": "AWS Managed Services (AMS) helps you adopt AWS at scale and operate more efficiently and securely. They leverage standard AWS services and offer guidance and execution of operational best practices with specialized automation, skills, and experience that are contextual to your environment T AMS provides proactive, preventative, and detective capabilities that raise the operational bar and help reduce risk without constraining agility, allowing you to focus on innovation. AMS also extends your team with operational capabilities, including monitoring, incident detection and management, security,",
+    "d": "D4",
+    "id": 659
+  },
+  {
+    "q": "Which of the following is a valid characteristic of an IAM Group?",
+    "opts": [
+      "Groups can be nested.",
+      "A group can contain many users, and a user can belong to multiple groups.",
+      "There's no limit to the number of groups you can have.",
+      "There is a default group that automatically includes all users in"
+    ],
+    "c": 1,
+    "exp": "An IAM group is a collection of IAM users. Groups let you specify permissions for multiple users, which can make it easier to manage the permissions for those users. For example, you could have a group called Admins and give that group the types of permissions that administrators typically need. Any user in that group automatically has the permissions that are assigned to the group. If a new user joins your organization and needs administrator privileges, you can assign the appropriate permissions by adding the user to that group. Similarly, if a person changes jobs in your organization, inste",
+    "d": "D2",
+    "id": 660
+  },
+  {
+    "q": "Among the following services, which is the most suitable one to use to store the results of I/O-intensive SQL database queries to improve application performance?",
+    "opts": [
+      "Amazon CloudFront",
+      "AWS IoT Greengrass",
+      "Amazon DynamoDB Accelerator (DAX)",
+      "Amazon ElastiCache"
+    ],
+    "c": 3,
+    "exp": "Amazon ElastiCache offers fully managed Redis and Memcached. Seamlessly deploy, run, and scale popular open source compatible in-memory data stores. With this service, you can build data-intensive apps or improve the T of your existing apps by retrieving data from high throughput and low latency in-memory data stores. The in-memory caching provided by Amazon ElastiCache can be used to significantly improve latency and throughput for many read-heavy application workloads (such as social networking, gaming, media sharing and Q&A portals) or compute-intensive workloads (such as a recommendation e",
+    "d": "D3",
+    "id": 661
+  },
+  {
+    "q": "Which among the options below can you use to launch a new Amazon RDS database cluster to your VPC? (Select TWO.)",
+    "opts": [
+      "AWS Management Console",
+      "AWS CodePipeline",
+      "AWS Concierge",
+      "AWS Systems Manager eCdl oTudFormation"
+    ],
+    "c": 0,
+    "exp": "Amazon Relational Database Service (Amazon RDS) makes it easy to set up, operate, and scale a relational database in the cloud. It provides cost-efficient and resizable capacity while automating time-consuming administration tasks such as hardware provisioning, database setup, patching and backups. It frees you to focus on your applications so you can give them the fast performance, high availability, security, and compatibility they need. You can launch a new RDS database cluster using the AWS Management You can launch a new RDS database cluster using the AWS Management Console, AWS CLI, AWS ",
+    "d": "D3",
+    "id": 662
+  },
+  {
+    "q": "An e-commerce company is considering migrating its website to the AWS Cloud to improve its scalability and reduce costs. Which statements explain the business value of migration to the AWS Cloud?",
+    "opts": [
+      "(Select TWO.)",
+      "Migrating to AWS Cloud offers the e-commerce jcavoiemr-pmaonnyje asccess to advanced analytics and machine learning capabilities.",
+      "Companies migrating to AWS Cloud can benefit from improving service level agreements (SLAs) while reducing risk and unplanned outages.",
+      "The migration of enterprise applications to the AWS Cloud makes these applications automatically available on mobile devices."
+    ],
+    "c": 1,
+    "exp": "Migration to the AWS Cloud is the process of moving data, programs, and other resources from an organizationʼs on-premises infrastructure to the AWS Cloud environment. Organizations may make use of AWSʼs advantages, like its adaptability, scalability, security, and affordability, thanks to this shift. Companies migrating to the AWS Cloud can improve their Service Level Agreements (SLAs) through high availability, reliability, and scalability. It can also help reduce risks associated with security breaches and compliance violations. By using AWS resources intended for security, disaster recover",
+    "d": "D1",
+    "id": 663
+  },
+  {
+    "q": "What does AWS do when a storage device reaches the end of its lifespan?",
+    "opts": [
+      "AWS follows a strict decommissioning process as described in compliance procedures",
+      "AWS archives the device in case customers request their data",
+      "AWS archives the device in case customers request their data again",
+      "AWS wipes the drives and sends it back to the manufacturer to procure a new one"
+    ],
+    "c": 0,
+    "exp": "Media storage devices used to store customer data are classified by AWS as Critical and treated accordingly, as high impact, throughout their life cycles. AWS has exacting standards on how to install, service, and eventually destroy the devices when they are no longer useful. T When a storage device has reached the end of its useful life, AWS decommissions media using techniques detailed in NIST 800-88. Media that stored customer data is not removed from AWS control untjailv iite hr-amso bnejeesn securely decommissioned. Hence, the correct answer is: AWS follows a strict decommissioning proces",
+    "d": "D3",
+    "id": 664
+  },
+  {
+    "q": "A startup plans to build a data lake using Amazon S3 as the primary storage platform. Which of the following options would incur costs? (Select TWO.)",
+    "opts": [
+      "nTg S3 event notifications. data to the internet.",
+      "Ingress data from the internet.",
+      "Setting up S3 lifecycle policies.",
+      "Creating S3 bucket policies."
+    ],
+    "c": 0,
+    "exp": "Amazon S3 provides an optimal foundation for a data lake because of its virtually unlimited scalability and high durability. You can seamlessly and non- disruptively increase storage from gigabytes to petabytes of content, paying only for what you use. Amazon S3 is designed to provide 99.999999999% durability. It has scalable performance, ease-of-use features, native encryption, and access control capabilities. Amazon S3 integrates with a broad portfolio of AWS and third-party ISV tools for data ingestion, data processing, and data security. T Egress data to the internet – also known as “data ",
+    "d": "D3",
+    "id": 665
+  },
+  {
+    "q": "Which of the following cloud design principles supports growth in users, traffic, or data size with no drop-in performance?",
+    "opts": [
+      "Decouple your components",
+      "Design for failure",
+      "Scalability",
+      "Go Serverless to reduce compute footprint"
+    ],
+    "c": 2,
+    "exp": "The AWS Cloud includes many design patterns and architectural options that you can apply to a wide variety of use cases. Some key design principles of the AWS Cloud include scalability, disposable resources, automation, loose coupling managed services instead of servers, and flexible data storage options. Systems that are expected to grow over time need to be built on top of a scalable architecture. Such an architecture can support growth in users, traffic, or data size with no drop-in performance. It should provide that scale in a linear manner where adding extra resources results in at least",
+    "d": "D3",
+    "id": 666
+  },
+  {
+    "q": "In Amazon EC2, which pricing construct adjusts its price based on supply and demand of EC2 instances?",
+    "opts": [
+      "Spot Instance",
+      "Convertible Reserved Instance",
+      "On-Demand Instance",
+      "Standard Reserved Instance"
+    ],
+    "c": 0,
+    "exp": "simplified the Amazon EC2 Spot instance pricing by moving to a T model that delivers low, predictable prices that adjust gradually based on long-term trends in supply and demand. You will continue to save up to 90% off the On-Demand instance price, and you will continue to pay the Spot price thatʼs in effect at the beginning of each instance hour for your running instance. Amazon EC2 Spot instances are spare compute capacity in the AWS cloud available to you at steep discounts compared to On-Demand prices. It can be interrupted by AWS EC2 with two minutes of notification when the service takes",
+    "d": "D4",
+    "id": 667
+  },
+  {
+    "q": "A company plans to use AWS to send email updates for its new products through SMTP, with the solution deployed using the AWS Cloud Development Kit. Which service should the company use?",
+    "opts": [
+      "Amazon Simple Queue Service (Amazon SQS)",
+      "Amazon Simple Email Service (Amazon SES)",
+      "Amazon Simple Notification Service (Amazon SNS)",
+      "Step Functions"
+    ],
+    "c": 1,
+    "exp": "Amazon Simple Email Service is a highly scalable and cost-effective service for sending and receiving emails. Amazon SES eliminates the complexity and expense of building an in-house email solution or licensing, installing, and operating a third-party email solution. You can use the SMTP interface or one of the AWS SDKs to integrate Amazon SES directly into your existing applications. You can also embed the email sending capabilities of Amazon SES into the software you already use, such as ticketing systems and email clients. clients. T SES is an excellent solution for anyone who needs a relia",
+    "d": "D3",
+    "id": 668
+  },
+  {
+    "q": "Which two services are used for Amazon Virtual Private Cloud (Amazon VPC) security and can be found in the VPC dashboard in the AWS Console? (Select",
+    "opts": [
+      "TWO.) yT Groups",
+      "Route 53",
+      "Amazon CloudFront",
+      "Network ACLs"
+    ],
+    "c": 3,
+    "exp": "Amazon Virtual Private Cloud (Amazon VPC) lets you provision a logically isolated section of the AWS Cloud where you can launch AWS resources in a virtual network that you define. You have complete control over your virtual networking environment, including a selection of your own IP address range, the creation of subnets, and the configuration of route tables and network gateways. You can use both IPv4 and IPv6 in your VPC for secure and easy access to resources and applications. You can easily customize the network configuration for your Amazon VPC. For example, you can create a public-facin",
+    "d": "D3",
+    "id": 669
+  },
+  {
+    "q": "A company plans to migrate on-premises VMs to AWS. To coordinate the large-scale migration, they must find a way to automate, schedule, and track the entire procedure. Which of the following services should they use?",
+    "opts": [
+      "Use AWS Application Migration Service to migrate on-premises workloads to AWS.",
+      "Use AWS Database Migration Service to migrate on-premises to AWS.",
+      "Use AWS Migration Hub to track the progress of migrations.",
+      "Use Amazon CloudWatch to monitor the migration process."
+    ],
+    "c": 0,
+    "exp": "AWS Application Migration Service (MGN) is the primary migration service recommended for lift and shift migrations to AWS. AWS Application Migration Service simplifies and expedites your migration to AWS by automatically converting your source servers from physical, virtual, or cloud infrastructure to run natively on AWS. It further simplifies your migration and reduces costs by enabling you to use the same automated process for a wide range of applications without changes to applications, their architecture, or the migrated servers. AWS MGN provides the following key benefits: yT operations a",
+    "d": "D3",
+    "id": 670
+  },
+  {
+    "q": "Which of the following is a threat detection service that continuously monitors for malicious activity and unauthorized behavior to protect AWS accounts and workloads, and can be connected to AWS Network Firewall to also block malicious traffic?",
+    "opts": [
+      "AWS WAF",
+      "Amazon GuardDuty",
+      "AWS Shield",
+      "Amazon Macie"
+    ],
+    "c": 1,
+    "exp": "Amazon GuardDuty is a threat detection service that continuously monitors for malicious activity and unauthorized behavior to protect your AWS accounts and workloads. With the cloud, the collection and aggregation of account and network activities are simplified, but it can be time-consuming for security teams to continuously analyze event log data for potential threats. With GuardDuty, you now have an intelligent and cost-effective option for continuous threat detection in the AWS Cloud. This service uses machine learning, anomaly detection, and integrated threat intelligence to identify and ",
+    "d": "D2",
+    "id": 671
+  },
+  {
+    "q": "machine learning-powered security service that discovers, T classifies, and protects sensitive data such as personally identifiable (PII) or intellectual property, and can send its findings to Amazon OpenSearch Service for further analysis?",
+    "opts": [
+      "Amazon Macie",
+      "Amazon Rekognition",
+      "Amazon Cognito",
+      "Amazon GuardDuty"
+    ],
+    "c": 0,
+    "exp": "Amazon Macie is a security service that uses machine learning to automatically discover, classify, and protect sensitive data in AWS. Amazon Macie recognizes sensitive data such as personally identifiable information (PII) or intellectual property, and provides you with dashboards and alerts that give visibility into how this data is being accessed or moved. The fully managed service continuously monitors data access activity for anomalies and generates detailed alerts when it detects risk of unauthorized access or inadvertent data leaks. Amazon Macie can send its findings to Amazon OpenSearch",
+    "d": "D2",
+    "id": 672
+  },
+  {
+    "q": "A website is experiencing varying levels of traffic throughout the day and is not fully consuming server capacity all the time. Which advantage does AWS Cloud provide over traditional data centers when it comes to handling traffic load?",
+    "opts": [
+      "High Availability",
+      "Elasticity",
+      "Quick capacity provisioning",
+      "Durability"
+    ],
+    "c": 1,
+    "exp": "Elasticity is the ability to acquire resources as you need them and release resources when you no longer need them. In the cloud, you want to do this automatically. T Most people associate cloud computing with the ease with which they can obtain resources when needed. This is only one aspect of elasticity. Another consideration is to contract when resources are no longer needed. Hence, is the correct answer is: Elasticity. Durability is incorrect since this characteristic concerns data durability than handling server load. High availability is incorrect since, based on the scenario, the websit",
+    "d": "D1",
+    "id": 673
+  },
+  {
+    "q": "Which of the following is a benefit of using AWS Config?",
+    "opts": [
+      "Facilitates the automation of AWS resource deployment.",
+      "Facilitates the management of user access to AWS resources.",
+      "Facilitates adherence to regulatory requirements and best practices.",
+      "Facilitates the real-time monitoring of AWS resources for security threats."
+    ],
+    "c": 2,
+    "exp": "AWS Config is a service that allows you to keep a record of your AWS resourcesʼ configuration history and assesses it for compliance with your internal policies and best practices. This data can be utilized for operational issue diagnosis, audit, and compliance-related purposes. T One of the primary benefits of using AWS Config is that it helps you ensure compliance with best practices and regulatory requirements. AWS Config enables you to monitor and evaluate the configurations of your AWS resources over time, making it easier to troubleshoot and manage your AWS infrastructure. This helps you",
+    "d": "D2",
+    "id": 674
+  },
+  {
+    "q": "A high-performance computing (HPC) application needs a storage service in AWS that can be used as a centralized Windows File Server for multiple EC2 instances. Which of the following should they use?",
+    "opts": [
+      "Amazon S3",
+      "Amazon EFS",
+      "Amazon FSx",
+      "Amazon EBS"
+    ],
+    "c": 2,
+    "exp": "Amazon FSx makes it easy and cost-effective to launch and run popular file systems. With Amazon FSx, you can leverage the rich feature sets and fast performance of widely-used open source and commercially licensed file systems, while avoiding time-consuming administrative tasks like hardware provisioning, software configuration, patching, and backups. It provides cost- efficient capacity and high levels of reliability, and it integrates with other AWS services so that you can manage and use the file systems in cloud- T Amazon FSx provides you with four file systems to choose from: 1. Amazon FS",
+    "d": "D3",
+    "id": 675
+  },
+  {
+    "q": "A company plans to launch an Amazon EC2 instance with an attached Amazon Elastic Block Store (Amazon EBS) volume in the default configuration. Billing is incurred only for the EBS storage when the instance is in a specific state. Which instance state is it?",
+    "opts": [
+      "Stopped",
+      "Terminated",
+      "Running",
+      "Pending"
+    ],
+    "c": 0,
+    "exp": "When you launch an instance, it enters the PENDING state. The instance type that you specified at launch determines the hardware of the host computer for your instance. We use the Amazon Machine Image (AMI) you specified at launch to boot the instance. After the instance is ready for you, it enters the RUNNING state. You can connect to your running instance and use it the way that youʼd use a computer sitting in front of you. As soon as your instance transitions to the RUNNING state, youʼre billed for each second, with a one-minute minimum, that you keep the instance running, even if the insta",
+    "d": "D3",
+    "id": 676
+  },
+  {
+    "q": "A manufacturing company plans to host a business-critical application on a single Amazon EC2 instance. What is the best way to increase the applicationʼs resilience with the LEAST operational overhead?",
+    "opts": [
+      "Launch multiple EC2 instances of the application using",
+      "StackSets in different AWS accounts.",
+      "Launch multiple EC2 instances of the application in multiple",
+      "Launch multiple EC2 instances of the application in multiple"
+    ],
+    "c": 0,
+    "exp": "Resiliency is the ability of a workload to recover from infrastructure or service disruptions, dynamically acquire computing resources to meet demand, and mitigate disruptions, such as misconfigurations or transient network issues. AWS Regions consist of AWS Availability Zones (AZs). Each AZ represents one or more distinct data centers with redundant power, networking, and connectivity within an AWS Region. A single AWS Region can contain three or more AZs. While each AZ is set at a considerable distance from others to ensure physical separation, they all lie within 100 km (60 miles) of one an",
+    "d": "D3",
+    "id": 677
+  },
+  {
+    "q": "What service provides the lowest-cost storage option for retaining database backups, which also allows occasional data retrieval in minutes, and can be used with Lifecycle policies to automatically move backups to the most cost- effective tier?",
+    "opts": [
+      "Amazon EBS",
+      "Amazon S3",
+      "Amazon S3 Glacier Flexible Retrieval",
+      "Amazon EFS"
+    ],
+    "c": 1,
+    "exp": "Amazon S3 Glacier storage classes are designed to be the lowest-cost Amazon S3 storage classes, allowing you to archive large amounts of data at a very low cost. This makes it feasible to retain all the data you want for use cases like data lakes, analytics, IoT, machine learning, compliance, and media asset archiving. You pay only for what you need, with no minimum or up-front fees. T S3 Glacier provides the following storage classes: – S3 Glacier Instant Retrieval for archiving data that might be needed once per quarter and needs to be restored quickly (milliseconds) – S3 Glacier Flexible Re",
+    "d": "D3",
+    "id": 678
+  },
+  {
+    "q": "Which of the following AWS service can help you automate and simplify the process of transferring data between on-premises storage systems and AWS storage services?",
+    "opts": [
+      "AWS DataSync",
+      "AWS Storage Gateway",
+      "AWS Direct Connect",
+      "AWS Transfer Family"
+    ],
+    "c": 0,
+    "exp": "AWS DataSync is a service that eliminates the laborious task of manually transferring large datasets between on-premises storage systems and AWS storage services. With the help of DataSync, you can quickly move large amounts of data across the file system, object storage, Amazon S3, Amazon EFS, and Amazon FSx for Windows file servers. Furthermore, many operations are carried out automatically by AWS Datasync, including scripting copy jobs, scheduling and monitoring transfers, verifying data, and optimizing network utilization. utilization. AWS DataSync is an online data migration and discovery",
+    "d": "D3",
+    "id": 679
+  },
+  {
+    "q": "zoefd ATmazon EC2 instance is the most suitable and cost-effective if the customer will be running mission-critical workloads continuously for a yrear?",
+    "opts": [
+      "On-Demand Instance",
+      "Reserved Instance",
+      "Dedicated Instance",
+      "Spot Instance"
+    ],
+    "c": 1,
+    "exp": "Reserved Instances provide you with a significant discount compared to On- Demand Instance pricing. RIs can provide a capacity reservation, offering additional confidence in your ability to launch the number of instances you have reserved when you need them. You can purchase a Reserved Instance for a one-year or three-year commitment, with the three-year commitment offering a bigger discount. With Reserved Instances (RIs), you can choose the type that best fits your application needs such as Standard RIs, Convertible RIs, and Scheduled RIs. Reserved Instances are recommended for: – Application",
+    "d": "D3",
+    "id": 680
+  },
+  {
+    "q": "What service will allow to safely store and automatically rotate database service will allow to secrets for services such as Amazon RDS and Amazon Redshift, while also integrating with AWS AppConfig as a configuration source?",
+    "opts": [
+      "AWS Secrets Manager",
+      "AWS Artifact",
+      "AWS Systems Manager Parameter Store",
+      "AWS KMS"
+    ],
+    "c": 0,
+    "exp": "AWS Secrets Manager helps you protect secrets needed to access your applications, services, and IT resources. The service enables you to easily manage, and retrieve database credentials, API keys, and other T secrets throughout their lifecycle. Users and applications retrieve secrets with a call to Secrets Manager APIs, eliminating the need to hardcode sensitive information in plain text. Secrets Manager offers secret rotation with built-in integration for Amazon RDS, Amazon Redshift, and Amazon DocumentDB. When you rotate a secret, you update the credentials in both the secret and the databas",
+    "d": "D2",
+    "id": 681
+  },
+  {
+    "q": "A developer needs to install an application in Docker containers, using AWS App2Container to standardize the packaging. Which of the following services eliminates the need to manage containers manually?",
+    "opts": [
+      "Amazon EC2",
+      "Amazon ECS",
+      "AWS Fargate",
+      "Amazon FSx"
+    ],
+    "c": 2,
+    "exp": "AWS Fargate is a serverless compute engine for containers. Fargate makes it easy for you to focus on building your applications. Fargate removes the need to provision and manage servers, lets you specify and pay for resources per application, and improves security through application isolation by design. T Fargate lets you define your application content, networking, storage, and Fargate lets you define your application content, networking, storage, and scaling requirements. There is no provisioning, patching, cluster capacity management, or any infrastructure management required. Hence, the c",
+    "d": "D3",
+    "id": 682
+  },
+  {
+    "q": "Which AWS service uses machine learning to continuously monitor and detect unusual cloud expenditures in terms of cost and usage, as recommended by the AWS Well-Architected Toolʼs Cost Optimization pillar?",
+    "opts": [
+      "AWS Billing Conductor",
+      "AWS Cost Explorer",
+      "AWS Trusted Advisor",
+      "AWS Cost Anomaly Detection"
+    ],
+    "c": 3,
+    "exp": "AWS Cost Anomaly Detection is an AWS cost management feature that uses machine learning to continually monitor your costs and usage to detect unusual spending. It can reduce cost surprises and enhance control without slowing innovation. The AWS Cost Anomaly Detection feature leverages advanced Machine Learning technologies to identify anomalous spend and root causes, so you T take action. With three simple steps, you can create your own contextualized monitor and receive alerts when any anomalous spend is detected. Using AWS Cost Anomaly Detection includes the following benefits: – You receive",
+    "d": "D4",
+    "id": 683
+  },
+  {
+    "q": "A customer has a popular website that has millions of viewers from all over the world and has read-heavy database workloads. Which of the following is the best option to use to increase the read throughput on their database?",
+    "opts": [
+      "Enable Amazon RDS Standby Replicas",
+      "Enable Multi-AZ deployments",
+      "Enable Amazon RDS Read Replicas",
+      "Use Amazon SQS to queue up the requests"
+    ],
+    "c": 2,
+    "exp": "Amazon RDS Read Replicas provide enhanced performance and durability for database (DB) instances. This feature makes it easy to elastically scale out beyond the capacity constraints of a single DB instance for read-heavy database workloads. T You can create one or more replicas of a given source DB Instance and serve high-volume application read traffic from multiple copies of your data, thereby increasing aggregate read throughput. Read replicas can also be promoted when needed to become standalone DB instances. Read replicas ajanvdie rP-omsotgnjreesSQL are available in Amazon RDS for MySQL, ",
+    "d": "D3",
+    "id": 684
+  },
+  {
+    "q": "Which of the following is not required when launching an EBS-backed EC2 instance?",
+    "opts": [
+      "Security group",
+      "EBS Root volume",
+      "Elastic IP address",
+      "VPC and subnet specification"
+    ],
+    "c": 2,
+    "exp": "Instances that use Amazon EBS for the root device automatically have an Amazon EBS volume attached. When you launch an Amazon EBS-backed we create an Amazon EBS volume for each Amazon EBS snapshot T referenced by the AMI you use. You can optionally use other Amazon EBS volumes or instance store volumes, depending on the instance type. An Amazon EBS-backed instance can be stopped and later restarted without affecting data stored in the attached volumes. There are various instance/ volume-related tasks you can do when an Amazon EBS-backed instance is in a stopped state. For example, you can modi",
+    "d": "D3",
+    "id": 685
+  },
+  {
+    "q": "An organization is mandated to secure its Amazon S3 bucket and ensure that it cannot have any public objects to satisfy the compliance requirements. The organization also stores infrequently accessed compliance data using S3 Standard-IA. What S3 feature should be used to easily accomplish this?",
+    "opts": [
+      "Network ACL",
+      "Security Groups",
+      "Block Public Access",
+      "VPC Endpoint"
+    ],
+    "c": 2,
+    "exp": "Amazon S3 provides Block Public Access settings for buckets and accounts to help you manage public access to Amazon S3 resources. By default, new buckets and objects donʼt allow public access, but users can modify bucket policies or object permissions to allow public access. Amazon S3 Block Public policies or object permissions to allow public access. Amazon S3 Block Public Access provides settings that override these policies and permissions so that you can limit public access to these resources. With Amazon S3 Block Public Access, account administrators and bucket owners can easily set up ce",
+    "d": "D3",
+    "id": 686
+  },
+  {
+    "q": "A logistics company operates a warehouse management system on-premises and wants to securely connect this system to its VPCs in the us-east-1. A and wants to securely connect this system to its VPCs in the us-east-1. A connection needs to be established within one week to ensure continuous operations. Which solution requires the least time to establish a secure connection?",
+    "opts": [
+      "AWS Global Accelerator",
+      "AWS Direct Connect",
+      "AWS PrivateLink",
+      "AWS Site-to-Site VPN"
+    ],
+    "c": 3,
+    "exp": "-TSite VPN is a managed service that enables establishing secure, encrypted connections between an on-premises network and AWS VPCs over irnternet. It utilizes IPsec (Internet Protocol Security) to provide strong encryption and data integrity for the data transmitted between the two networks, ensuring high security. The service is quick to set up and requires minimal configuration, making it an ideal solution for organizations that need to establish secure connections rapidly. This allows businesses to maintain seamless operations without the long wait times of provisioning physical connection",
+    "d": "D3",
+    "id": 687
+  },
+  {
+    "q": "Which of the following AWS services can be used to turn text into a lifelike speech, allowing you to create applications that talk and run speech-enabled products?",
+    "opts": [
+      "Amazon Lex",
+      "Amazon Polly",
+      "Amazon Alexa",
+      "Amazon Transcribe"
+    ],
+    "c": 1,
+    "exp": "Pizoedll yT is a cloud service that converts text into lifelike speech. You can use this service to develop applications that increase engagement and Amazon Polly supports multiple languages and includes a variety of lifelike voices, so you can build speech-enabled applications that work in multiple locations and use the ideal voice for your customers. With Amazon Polly, you only pay for the text you synthesize. You can also cache and replay Amazon Pollyʼs generated speech at no additional cost. Additionally, Amazon Polly includes a number of Neural Text-to-Speech (NTTS) voices, delivering gro",
+    "d": "D4",
+    "id": 688
+  },
+  {
+    "q": "Engineer hosted an e-commerce website on AWS in the US East T (Northern Virginia) region. Due to recent regulatory changes, the company decided to expand its operations and launch a new instance of the e- commerce website in the Europe (London) region. The DevOps Engineerʼs task is to replicate the entire infrastructure of the existing e-commerce website in the new region with the least possible downtime. Which of the following is best to replicate the entire infrastructure to another AWS Region with the least possible downtime?",
+    "opts": [
+      "Take an EBS snapshot on all your storage devices and copy them to the new region",
+      "Create a golden AMI which you can use to redeploy your instances to the new region",
+      "Create a CloudFormation template and deploy it in the new region",
+      "Enable RDS multi-AZ to have a similar database instance running in the new region"
+    ],
+    "c": 2,
+    "exp": "AWS CloudFormation provides a common language for you to describe and provision all the infrastructure resources in your cloud environment. CloudFormation allows you to use programming languages or a simple text file to model and provision, in an automated and secure manner, all the resources T for your applications across all regions and accounts. By turning your infra into code, you can deploy the code in your other regions. AWS CloudFormation allows you to model your entire infrastructure with either a text file or programming languages. This provides a single source of truth for your AWS r",
+    "d": "D3",
+    "id": 689
+  },
+  {
+    "q": "Which of the following services allows storing Docker images and orchestrating Docker containers in a simple and cost-effective manner?",
+    "opts": [
+      "(Select TWO.)",
+      "Elastic Container Registry (Amazon ECR)",
+      "AWS CodeBuild",
+      "Amazon Elastic Container Service (Amazon ECS)"
+    ],
+    "c": 1,
+    "exp": "Amazon Elastic Container Service (Amazon ECS) is a highly scalable, high- performance container orchestration service that supports Docker containers and allows you to easily run and scale containerized applicjaatvioienr-sm oonn AjeWs S. Amazon Elastic Container Registry (ECR) is a fully-managed Docker container registry that makes it easy for developers to store, manage, and deploy Docker container images. Amazon ECR is integrated with Amazon Elastic Container Service (ECS), simplifying your development to production T Hence, the correct answers are: – Amazon Elastic Container Registry (Amazo",
+    "d": "D3",
+    "id": 690
+  },
+  {
+    "q": "An e-commerce company is in the process of modernizing its infrastructure and migrating its operations to the cloud. The Chief Technology Officer (CTO) T Amazon Web Services (AWS) as the cloud service provider and plans to follow the AWS Cloud Adoption Framework (CAF) methodology to guide this transformation. Which perspective of the AWS CAF would be most beneficial for ensuring a successful migration and transformation in this scenario?",
+    "opts": [
+      "Platform",
+      "Governance",
+      "Business",
+      "People"
+    ],
+    "c": 0,
+    "exp": "The AWS CAFʼs Platform perspective focuses on the technical aspects of cloud adoption. This includes selecting the appropriate cloud services, designing the architecture, and managing the infrastructure. T In the scenario, the Platform perspective can give guidance to the company in understanding the technical aspects of AWS services, architecture patterns, security, and operational considerations. This knowledge enables them to make informed decisions about selecting and configuring the appropriate AWS services to support their workloads, such as compute, storage, databases, and networking. H",
+    "d": "D3",
+    "id": 691
+  },
+  {
+    "q": "Where is the best place to archive logs and other infrequently accessed files for a long period of time?",
+    "opts": [
+      "AWS Storage Gateway",
+      "Amazon S3 Standard-IA",
+      "S3 Express One Zone",
+      "Amazon S3 Glacier Flexible Retrieval"
+    ],
+    "c": 3,
+    "exp": "Amazon S3 Glacier is a secure, durable, and extremely low-cost Amazon S3 cloud storage class for data archiving and long-term backup. This makes it feasible to retain all the data you want for use cases like data lakes, analytics, IoT, machine learning, compliance, and media asset archiving. S3 Glacier provides the following storage classes: – S3 Glacier Instant Retrieval for archiving data that might be needed once per quarter and needs to be restored quickly (milliseconds) – S3 Glacier Flexible Retrieval for archiving data that might infrequently need to be restored, once or twice per year, ",
+    "d": "D3",
+    "id": 692
+  },
+  {
+    "q": "Which of the following is true regarding Elastic Load Balancing?",
+    "opts": [
+      "It automatically increases or decreases the number of instances as the demand of your application changes.",
+      "It distributes incoming application traffic across multiple targets, such as Amazon EC2 instances, in multiple Availability Zones.",
+      "It translates domain names (such as into numeric IP addresses (such as 192.0.2.1) that Amazon EC2 instances use to connect to each other.",
+      "It is a virtual server that allows you to run your applications in the"
+    ],
+    "c": 1,
+    "exp": "AWS Elastic Load Balancing automatically distributes incoming application traffic across multiple targets, such as Amazon EC2 instances, containers, IP addresses, and Lambda functions. It can handle the varying load of your application traffic in a single Availability Zone or across multiple Availability Zones. AWS Elastic Load Balancing offers multiple types of load balancers that all feature the high availability, automatic scaling, and robust security necessary to make your applications fault-tolerant. They are: Application Load Balancer – This is best suited for load balancing of HTTP and ",
+    "d": "D3",
+    "id": 693
+  }
+]

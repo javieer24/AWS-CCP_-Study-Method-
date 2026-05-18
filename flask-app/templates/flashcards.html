@@ -3,16 +3,17 @@
 
 {% block content %}
 <script>const _cards = {{ cards | tojson }};</script>
-<div x-data="flashApp(_cards)" x-init="init()" x-cloak class="space-y-4">
+
+<div id="flash-app" class="space-y-4">
 
   <!-- Header + filtros -->
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-xl font-bold text-white">Flashcards</h1>
-      <p class="text-gray-400 text-sm"><span x-text="current + 1">1</span> / <span x-text="cards.length" x-show="cards.length > 0"></span> cards</p>
+      <p class="text-gray-400 text-sm" id="fc-counter">Cargando...</p>
     </div>
     <div class="flex gap-2 flex-wrap">
-      {% for d, label, color in [('all','Todas','gray'),('D1','D1 Conceptos','yellow'),('D2','D2 Seguridad','red'),('D3','D3 Tecnología','blue'),('D4','D4 Facturación','green')] %}
+      {% for d, label, color in [('all','Todas','gray'),('D1','D1 Conceptos','yellow'),('D2','D2 Seguridad','red'),('D3','D3 Tecnologia','blue'),('D4','D4 Facturacion','green')] %}
       <a href="/flashcards?d={{ d }}"
          class="px-3 py-1 rounded-full text-xs font-medium border transition
          {% if domain == d %}bg-{{ color }}-600 border-{{ color }}-600 text-white{% else %}border-gray-700 text-gray-400 hover:border-{{ color }}-600 hover:text-{{ color }}-400{% endif %}">
@@ -22,111 +23,90 @@
     </div>
   </div>
 
-  <!-- Progress bar -->
+  <!-- Progreso -->
   <div class="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-    <div class="h-full bg-orange-500 rounded-full transition-all duration-300"
-         :style="`width: ${cards.length ? ((current+1)/cards.length*100) : 0}%`"></div>
+    <div id="fc-bar" class="h-full bg-orange-500 rounded-full transition-all duration-300" style="width:0%"></div>
   </div>
 
-  <!-- Stats row -->
+  <!-- Stats -->
   <div class="flex gap-4 text-xs text-gray-500">
-    <span class="text-green-400">✓ <span x-text="known.length">0</span> aprendidas</span>
-    <span class="text-red-400">✗ <span x-text="skipped.length">0</span> a repasar</span>
-    <span class="ml-auto" x-show="cards.length > 0">
-      <span x-text="Math.round((current+1)/cards.length*100)">0</span>% completado
-    </span>
+    <span class="text-green-400">✓ <span id="fc-known">0</span> aprendidas</span>
+    <span class="text-red-400">✗ <span id="fc-skipped">0</span> a repasar</span>
+    <span class="ml-auto" id="fc-pct">0% completado</span>
   </div>
 
-  <!-- Card -->
-  <template x-if="cards.length > 0">
-    <div class="card-flip cursor-pointer" style="height:300px" @click="flip()">
-      <div class="card-inner rounded-2xl" :class="flipped ? 'flipped' : ''">
+  <!-- CARD -->
+  <div id="fc-card-wrap" style="min-height:300px; cursor:pointer;" onclick="FC.flip()">
 
-        <!-- FRONT -->
-        <div class="card-front absolute inset-0 bg-gray-900 border border-gray-700 rounded-2xl p-6 flex flex-col">
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-xs font-semibold px-2 py-0.5 rounded-full"
-              :class="{
-                'bg-yellow-900/50 text-yellow-400': cards[current].d==='D1',
-                'bg-red-900/50 text-red-400':    cards[current].d==='D2',
-                'bg-blue-900/50 text-blue-400':  cards[current].d==='D3',
-                'bg-green-900/50 text-green-400':cards[current].d==='D4',
-              }" x-text="cards[current].d"></span>
-            <span class="text-gray-600 text-xs">Toca para ver respuesta</span>
-          </div>
-          <div class="flex-1 flex items-center justify-center">
-            <p class="text-white text-lg font-medium text-center leading-relaxed"
-               x-text="cards[current].q"></p>
-          </div>
-          <div class="flex justify-center mt-4">
-            <div class="w-8 h-8 rounded-full border-2 border-gray-700 flex items-center justify-center text-gray-600">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-              </svg>
-            </div>
-          </div>
-        </div>
+    <!-- Pregunta (frente) -->
+    <div id="fc-front" class="bg-gray-900 border border-gray-700 rounded-2xl p-6 flex flex-col" style="min-height:300px;">
+      <div class="flex items-center justify-between mb-4">
+        <span id="fc-domain" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-900/50 text-orange-400"></span>
+        <span class="text-gray-600 text-xs">Toca para ver respuesta</span>
+      </div>
+      <div class="flex-1 flex items-center justify-center">
+        <p id="fc-question" class="text-white text-lg font-medium text-center leading-relaxed"></p>
+      </div>
+      <div class="flex justify-center mt-4 text-gray-600 text-lg">▼</div>
+    </div>
 
-        <!-- BACK -->
-        <div class="card-back absolute inset-0 bg-gray-800 border border-orange-800/50 rounded-2xl p-6 flex flex-col overflow-y-auto">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-orange-400 text-xs font-semibold uppercase tracking-wide">Respuesta</span>
-            <span class="text-gray-500 text-xs" x-text="'#' + cards[current].id"></span>
-          </div>
-          <div class="flex-1">
-            <p class="text-gray-100 text-sm leading-relaxed whitespace-pre-line"
-               x-text="cards[current].a"></p>
-          </div>
-        </div>
-
+    <!-- Respuesta (reverso) -->
+    <div id="fc-back" class="bg-gray-800 border border-orange-800/50 rounded-2xl p-6 flex flex-col" style="min-height:300px; display:none;">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-orange-400 text-xs font-semibold uppercase tracking-wide">Respuesta</span>
+        <span id="fc-id" class="text-gray-500 text-xs"></span>
+      </div>
+      <div class="flex-1">
+        <p id="fc-answer" class="text-gray-100 text-sm leading-relaxed" style="white-space:pre-line;"></p>
       </div>
     </div>
-  </template>
 
-  <!-- Empty state -->
-  <template x-if="cards.length === 0">
-    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-12 text-center">
-      <p class="text-gray-400">No hay flashcards para este filtro.</p>
-    </div>
-  </template>
+  </div>
 
-  <!-- Botones de acción -->
-  <div class="flex gap-3 justify-center" x-show="cards.length > 0 && flipped">
-    <button @click="markSkip()"
-      class="flex-1 max-w-xs bg-red-900/30 hover:bg-red-900/60 border border-red-800 text-red-300 font-medium py-3 px-6 rounded-xl transition flex items-center justify-center gap-2">
+  <!-- Sin cards -->
+  <div id="fc-empty" class="bg-gray-900 border border-gray-800 rounded-2xl p-12 text-center" style="display:none;">
+    <p class="text-gray-400">No hay flashcards para este filtro.</p>
+  </div>
+
+  <!-- Botones conocida/repasar (solo cuando está volteada) -->
+  <div id="fc-verdict" class="flex gap-3 justify-center" style="display:none;">
+    <button onclick="FC.markSkip()"
+      class="flex-1 max-w-xs bg-red-900/30 hover:bg-red-900/60 border border-red-800 text-red-300 font-medium py-3 px-6 rounded-xl transition">
       ✗ A repasar
     </button>
-    <button @click="markKnown()"
-      class="flex-1 max-w-xs bg-green-900/30 hover:bg-green-900/60 border border-green-800 text-green-300 font-medium py-3 px-6 rounded-xl transition flex items-center justify-center gap-2">
+    <button onclick="FC.markKnown()"
+      class="flex-1 max-w-xs bg-green-900/30 hover:bg-green-900/60 border border-green-800 text-green-300 font-medium py-3 px-6 rounded-xl transition">
       ✓ Aprendida
     </button>
   </div>
 
   <!-- Navegación -->
-  <div class="flex gap-3 justify-center" x-show="cards.length > 0">
-    <button @click="prev()" :disabled="current === 0"
-      class="px-4 py-2 bg-gray-800 hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl text-sm transition">
+  <div id="fc-nav" class="flex gap-3 justify-center" style="display:none;">
+    <button id="fc-prev" onclick="FC.prev()"
+      class="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-sm transition disabled:opacity-30">
       ← Anterior
     </button>
-    <button @click="shuffle()"
+    <button onclick="FC.shuffle()"
       class="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-sm transition">
       🔀 Mezclar
     </button>
-    <button @click="next()" :disabled="current >= cards.length - 1"
-      class="px-4 py-2 bg-gray-800 hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl text-sm transition">
+    <button id="fc-next" onclick="FC.next()"
+      class="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-sm transition disabled:opacity-30">
       Siguiente →
     </button>
   </div>
 
   <!-- Completado -->
-  <div x-show="current >= cards.length - 1 && flipped && cards.length > 0"
-       class="bg-green-950/30 border border-green-800 rounded-2xl p-5 text-center animate-slide-up">
+  <div id="fc-done" class="bg-green-950/30 border border-green-800 rounded-2xl p-5 text-center" style="display:none;">
     <p class="text-2xl mb-2">🎉</p>
-    <p class="text-green-300 font-semibold">¡Completaste todas las cards!</p>
-    <p class="text-gray-400 text-sm mt-1">Aprendidas: <span x-text="known.length" class="text-green-400 font-bold"></span> · A repasar: <span x-text="skipped.length" class="text-red-400 font-bold"></span></p>
+    <p class="text-green-300 font-semibold">Completaste todas las cards!</p>
+    <p class="text-gray-400 text-sm mt-1">
+      Aprendidas: <span id="fc-done-known" class="text-green-400 font-bold">0</span> ·
+      A repasar: <span id="fc-done-skip" class="text-red-400 font-bold">0</span>
+    </p>
     <div class="flex gap-3 justify-center mt-4">
-      <button @click="restart()" class="bg-orange-600 hover:bg-orange-500 text-white px-5 py-2 rounded-xl text-sm font-medium transition">
-        🔄 Reiniciar
+      <button onclick="FC.restart()" class="bg-orange-600 hover:bg-orange-500 text-white px-5 py-2 rounded-xl text-sm font-medium transition">
+        🔁 Reiniciar
       </button>
       <a href="/simulacro" class="bg-blue-700 hover:bg-blue-600 text-white px-5 py-2 rounded-xl text-sm font-medium transition">
         📝 Hacer simulacro
@@ -137,65 +117,108 @@
 </div>
 
 <script>
-function flashApp(initialCards) {
-  return {
-    cards: initialCards,
-    current: 0,
-    flipped: false,
-    known: [],
-    skipped: [],
+const FC = (() => {
+  let cards   = _cards.slice();
+  let current = 0;
+  let flipped = false;
+  let known   = [];
+  let skipped = [];
 
-    init() {
-      try {
-        this.known = JSON.parse(localStorage.getItem('aws_known') || '[]');
-      } catch(e) { this.known = []; }
-    },
+  const $  = id => document.getElementById(id);
+  const show = (id, v) => { $(id).style.display = v === false ? 'none' : (v || 'block'); };
 
-    flip() { this.flipped = !this.flipped; },
-
-    next() {
-      if (this.current < this.cards.length - 1) {
-        this.current++;
-        this.flipped = false;
-      }
-    },
-
-    prev() {
-      if (this.current > 0) {
-        this.current--;
-        this.flipped = false;
-      }
-    },
-
-    markKnown() {
-      const id = this.cards[this.current].id;
-      if (!this.known.includes(id)) this.known.push(id);
-      try { localStorage.setItem('aws_known', JSON.stringify(this.known)); } catch(e) {}
-      this.next();
-    },
-
-    markSkip() {
-      const id = this.cards[this.current].id;
-      if (!this.skipped.includes(id)) this.skipped.push(id);
-      this.next();
-    },
-
-    shuffle() {
-      for (let i = this.cards.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
-      }
-      this.current = 0;
-      this.flipped = false;
-    },
-
-    restart() {
-      this.current = 0;
-      this.flipped = false;
-      this.skipped = [];
-      this.shuffle();
-    }
+  function domainClass(d) {
+    return { D1:'bg-yellow-900/50 text-yellow-400', D2:'bg-red-900/50 text-red-400',
+             D3:'bg-blue-900/50 text-blue-400',   D4:'bg-green-900/50 text-green-400' }[d] || 'bg-gray-800 text-gray-400';
   }
-}
+
+  function render() {
+    if (cards.length === 0) {
+      show('fc-card-wrap', false); show('fc-empty'); show('fc-nav', false);
+      show('fc-verdict', false);   show('fc-done', false);
+      $('fc-bar').style.width = '0%';
+      $('fc-counter').textContent = '0 / 0 cards';
+      $('fc-pct').textContent = '0% completado';
+      return;
+    }
+
+    const card = cards[current];
+    const isLast = current >= cards.length - 1;
+
+    // Contenido
+    $('fc-question').textContent = card.q;
+    $('fc-answer').textContent   = card.a.replace(/\\n/g, '\n');
+    $('fc-id').textContent       = '#' + card.id;
+
+    // Badge dominio
+    const badge = $('fc-domain');
+    badge.textContent = card.d;
+    badge.className   = 'text-xs font-semibold px-2 py-0.5 rounded-full ' + domainClass(card.d);
+
+    // Frente / reverso
+    show('fc-front', !flipped ? 'flex' : false);
+    show('fc-back',   flipped ? 'flex' : false);
+
+    // Progreso
+    const pct = Math.round((current + 1) / cards.length * 100);
+    $('fc-bar').style.width = pct + '%';
+    $('fc-counter').textContent = (current + 1) + ' / ' + cards.length + ' cards';
+    $('fc-pct').textContent = pct + '% completado';
+
+    // Botones
+    show('fc-card-wrap');
+    show('fc-empty', false);
+    show('fc-nav', 'flex');
+    show('fc-verdict', flipped ? 'flex' : false);
+    show('fc-done', (isLast && flipped) ? 'block' : false);
+
+    $('fc-prev').disabled = current === 0;
+    $('fc-next').disabled = isLast;
+
+    // Stats
+    $('fc-known').textContent   = known.length;
+    $('fc-skipped').textContent = skipped.length;
+    $('fc-done-known').textContent = known.length;
+    $('fc-done-skip').textContent  = skipped.length;
+  }
+
+  function saveKnown() {
+    try { localStorage.setItem('aws_known', JSON.stringify(known)); } catch(e) {}
+  }
+
+  // API pública
+  return {
+    flip()  { flipped = !flipped; render(); },
+    next()  { if (current < cards.length - 1) { current++; flipped = false; render(); } },
+    prev()  { if (current > 0) { current--; flipped = false; render(); } },
+    markKnown() {
+      if (!known.includes(cards[current].id)) known.push(cards[current].id);
+      saveKnown();
+      if (current < cards.length - 1) { current++; flipped = false; }
+      render();
+    },
+    markSkip() {
+      if (!skipped.includes(cards[current].id)) skipped.push(cards[current].id);
+      if (current < cards.length - 1) { current++; flipped = false; }
+      render();
+    },
+    shuffle() {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      current = 0; flipped = false; render();
+    },
+    restart() {
+      current = 0; flipped = false; skipped = []; FC.shuffle();
+    },
+    init() {
+      try { known = JSON.parse(localStorage.getItem('aws_known') || '[]'); } catch(e) {}
+      render();
+    }
+  };
+})();
+
+FC.init();
 </script>
 {% endblock %}

@@ -1,0 +1,45 @@
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 715-094-824
+127.0.0.1 - - [15/May/2026 14:38:37] "GET /simulacro?n=5 HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:38:39] "GET /conceptos?q=Secrets+Manager HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:39:01] "GET /simulacro?n=40 HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:39:01] "GET /static/js/tailwind.cdn.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:01] "GET /static/js/vue.global.prod.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:01] "GET /static/js/htmx.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:03] "GET /flashcards HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:39:03] "GET /static/js/tailwind.cdn.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:03] "GET /static/js/vue.global.prod.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:03] "GET /static/js/htmx.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:12] "GET /conceptos HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:39:12] "GET /static/js/tailwind.cdn.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:12] "GET /static/js/vue.global.prod.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:12] "GET /static/js/htmx.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:16] "GET /servicios HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:39:16] "GET /static/js/tailwind.cdn.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:17] "GET /static/js/vue.global.prod.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:17] "GET /static/js/htmx.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:39:17] "GET /api/floci/estado HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:41:29] "GET /conceptos HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:41:29] "GET /static/js/tailwind.cdn.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:29] "GET /static/js/vue.global.prod.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:29] "GET /static/js/htmx.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:31] "GET /repaso HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:41:31] "GET /static/js/tailwind.cdn.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:31] "GET /static/js/vue.global.prod.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:31] "GET /static/js/htmx.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:37] "GET /flashcards HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:41:37] "GET /static/js/tailwind.cdn.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:37] "GET /static/js/vue.global.prod.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:37] "GET /static/js/htmx.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:38] "GET /simulacro HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:41:38] "GET /static/js/tailwind.cdn.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:38] "GET /static/js/vue.global.prod.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:38] "GET /static/js/htmx.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:43] "GET /repaso HTTP/1.1" 200 -
+127.0.0.1 - - [15/May/2026 14:41:43] "GET /static/js/tailwind.cdn.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:43] "GET /static/js/vue.global.prod.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/May/2026 14:41:43] "GET /static/js/htmx.min.js HTTP/1.1" 304 -

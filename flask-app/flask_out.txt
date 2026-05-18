@@ -1,0 +1,6 @@
+
+  AWS CCP Study App -- Flask
+  Abre: http://localhost:5000
+
+ * Serving Flask app 'app'
+ * Debug mode: on

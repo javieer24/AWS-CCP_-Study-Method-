@@ -2,22 +2,19 @@
 {% block title %}Inicio — AWS CCP Study{% endblock %}
 
 {% block content %}
-<div x-data="dashboard()" x-init="init()" class="space-y-6">
+<div id="dash-app" v-cloak class="space-y-6">
 
-  <!-- Header -->
   <div class="text-center pt-4">
     <h1 class="text-3xl font-bold text-orange-400">AWS Cloud Practitioner</h1>
     <p class="text-gray-400 mt-1">CLF-C02 — Material de estudio completo</p>
   </div>
 
-  <!-- Score target -->
   <div class="bg-gradient-to-r from-orange-900/30 to-yellow-900/20 border border-orange-800 rounded-2xl p-5 text-center">
     <p class="text-orange-300 text-sm font-medium uppercase tracking-wide">Meta del examen</p>
     <p class="text-5xl font-bold text-white mt-1">700 <span class="text-2xl text-gray-400">/ 1000</span></p>
-    <p class="text-gray-400 text-sm mt-1">Aprobación mínima · Intentos anteriores: 639 · 657</p>
+    <p class="text-gray-400 text-sm mt-1">Aprobacion minima · Intentos anteriores: 639 · 657</p>
   </div>
 
-  <!-- Stats cards -->
   <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
     <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 text-center">
       <p class="text-3xl font-bold text-orange-400">{{ stats.total_cards }}</p>
@@ -28,24 +25,23 @@
       <p class="text-gray-400 text-xs mt-1">Preguntas simulacro</p>
     </div>
     <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 text-center">
-      <p class="text-3xl font-bold text-green-400" x-text="learned">0</p>
+      <p class="text-3xl font-bold text-green-400" v-text="learned">0</p>
       <p class="text-gray-400 text-xs mt-1">Cards aprendidas</p>
     </div>
     <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 text-center">
-      <p class="text-3xl font-bold text-purple-400" x-text="bestScore + '%'">—</p>
+      <p class="text-3xl font-bold text-purple-400" v-text="bestScore">--</p>
       <p class="text-gray-400 text-xs mt-1">Mejor simulacro</p>
     </div>
   </div>
 
-  <!-- Domain coverage -->
   <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5">
     <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wide mb-4">Cobertura por dominio</h2>
     <div class="space-y-3">
       {% set domains = [
         ('D1', 'Conceptos de la Nube', 'orange', '24%', stats.domains.D1),
         ('D2', 'Seguridad', 'red', '30%', stats.domains.D2),
-        ('D3', 'Tecnología y Servicios', 'blue', '34%', stats.domains.D3),
-        ('D4', 'Facturación y Soporte', 'green', '12%', stats.domains.D4),
+        ('D3', 'Tecnologia y Servicios', 'blue', '34%', stats.domains.D3),
+        ('D4', 'Facturacion y Soporte', 'green', '12%', stats.domains.D4),
       ] %}
       {% for code, name, color, pct, count in domains %}
       <div class="flex items-center gap-3">
@@ -53,7 +49,7 @@
         <div class="flex-1">
           <div class="flex justify-between text-xs mb-1">
             <span class="text-gray-300">{{ name }}</span>
-            <span class="text-gray-500">{{ count }} cards · {{ pct }} del examen</span>
+            <span class="text-gray-500">{{ count }} preguntas · {{ pct }} del examen</span>
           </div>
           <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
             <div class="h-full bg-{{ color }}-500 rounded-full" style="width: {{ pct }}"></div>
@@ -64,93 +60,89 @@
     </div>
   </div>
 
-  <!-- Quick actions -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-    <!-- Flashcards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
     <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 hover:border-orange-700 transition">
-      <div class="text-3xl mb-3">🃏</div>
+      <div class="text-3xl mb-3">&#127183;</div>
       <h3 class="font-bold text-white mb-1">Flashcards</h3>
-      <p class="text-gray-400 text-xs mb-4">Repasa conceptos con tarjetas de memoria. Filtra por dominio.</p>
+      <p class="text-gray-400 text-xs mb-4">Repasa conceptos con tarjetas de memoria.</p>
       <div class="flex flex-col gap-2">
-        <a href="/flashcards" class="bg-orange-600 hover:bg-orange-500 text-white text-sm font-medium px-4 py-2 rounded-lg text-center transition">
-          Todas las cards
-        </a>
+        <a href="/flashcards" class="bg-orange-600 hover:bg-orange-500 text-white text-sm font-medium px-4 py-2 rounded-lg text-center transition">Todas las cards</a>
         <div class="grid grid-cols-2 gap-2">
           {% for d, color in [('D1','yellow'),('D2','red'),('D3','blue'),('D4','green')] %}
-          <a href="/flashcards?d={{ d }}" class="bg-gray-800 hover:bg-gray-700 text-{{ color }}-400 text-xs font-medium px-2 py-1.5 rounded-lg text-center transition">
-            {{ d }}
-          </a>
+          <a href="/flashcards?d={{ d }}" class="bg-gray-800 hover:bg-gray-700 text-{{ color }}-400 text-xs font-medium px-2 py-1.5 rounded-lg text-center transition">{{ d }}</a>
           {% endfor %}
         </div>
       </div>
     </div>
 
-    <!-- Simulacro -->
     <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 hover:border-blue-700 transition">
-      <div class="text-3xl mb-3">📝</div>
+      <div class="text-3xl mb-3">&#128221;</div>
       <h3 class="font-bold text-white mb-1">Simulacro</h3>
-      <p class="text-gray-400 text-xs mb-4">Examen cronometrado estilo CLF-C02. 65 preguntas, 90 min.</p>
+      <p class="text-gray-400 text-xs mb-4">Examen cronometrado estilo CLF-C02. {{ stats.total_quiz }} preguntas disponibles.</p>
       <div class="flex flex-col gap-2">
-        <a href="/simulacro" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium px-4 py-2 rounded-lg text-center transition">
-          Examen completo (65q)
-        </a>
+        <a href="/simulacro" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium px-4 py-2 rounded-lg text-center transition">Examen completo (65q)</a>
         <div class="grid grid-cols-2 gap-2">
-          <a href="/simulacro?n=20" class="bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium px-2 py-1.5 rounded-lg text-center transition">
-            Rápido 20q
-          </a>
-          <a href="/simulacro?n=40" class="bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium px-2 py-1.5 rounded-lg text-center transition">
-            Medio 40q
-          </a>
+          <a href="/simulacro?n=20" class="bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium px-2 py-1.5 rounded-lg text-center transition">Rapido 20q</a>
+          <a href="/simulacro?n=40" class="bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium px-2 py-1.5 rounded-lg text-center transition">Medio 40q</a>
         </div>
       </div>
     </div>
 
-    <!-- Repaso -->
     <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 hover:border-green-700 transition">
-      <div class="text-3xl mb-3">📊</div>
-      <h3 class="font-bold text-white mb-1">Repaso Rápido</h3>
-      <p class="text-gray-400 text-xs mb-4">Tablas de referencia y reglas mnemónicas para el examen.</p>
-      <a href="/repaso" class="block bg-green-700 hover:bg-green-600 text-white text-sm font-medium px-4 py-2 rounded-lg text-center transition">
-        Ver tablas de repaso
-      </a>
+      <div class="text-3xl mb-3">&#128202;</div>
+      <h3 class="font-bold text-white mb-1">Repaso Rapido</h3>
+      <p class="text-gray-400 text-xs mb-4">Tablas de referencia y reglas mnemonicas para el examen.</p>
+      <a href="/repaso" class="block bg-green-700 hover:bg-green-600 text-white text-sm font-medium px-4 py-2 rounded-lg text-center transition">Ver tablas de repaso</a>
+    </div>
+
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 hover:border-purple-700 transition">
+      <div class="text-3xl mb-3">&#128218;</div>
+      <h3 class="font-bold text-white mb-1">Conceptos Clave</h3>
+      <p class="text-gray-400 text-xs mb-4">Qué es, cuándo usar y con qué no confundir — 31 servicios explicados.</p>
+      <div class="flex flex-col gap-2">
+        <a href="/conceptos" class="bg-purple-700 hover:bg-purple-600 text-white text-sm font-medium px-4 py-2 rounded-lg text-center transition">Ver todos los conceptos</a>
+        <div class="grid grid-cols-2 gap-2">
+          {% for d, color in [('D1','blue'),('D2','red'),('D3','green'),('D4','yellow')] %}
+          <a href="/conceptos?d={{ d }}" class="bg-gray-800 hover:bg-gray-700 text-{{ color }}-400 text-xs font-medium px-2 py-1.5 rounded-lg text-center transition">{{ d }}</a>
+          {% endfor %}
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Tips del examen -->
   <div class="bg-blue-950/30 border border-blue-900 rounded-2xl p-5">
     <h3 class="text-blue-300 font-semibold text-sm uppercase tracking-wide mb-3">Palabras clave del examen</h3>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-300">
       {% set tips = [
-        ('búsqueda full-text / logs', 'OpenSearch'),
+        ('busqueda full-text / logs', 'OpenSearch'),
         ('Hadoop / Spark / MapReduce', 'EMR'),
         ('migrar base de datos', 'DMS'),
         ('JMS / AMQP / ActiveMQ', 'Amazon MQ'),
-        ('email marketing / campaña SMS', 'Pinpoint'),
+        ('email marketing / campana SMS', 'Pinpoint'),
         ('certificado HTTPS gratis', 'ACM'),
         ('CloudFront + HTTPS', 'ACM en us-east-1'),
         ('gaming UDP / baja latencia global', 'Global Accelerator'),
-        ('tracking de migraciones', 'Migration Hub'),
         ('SOC / PCI reportes auditores', 'Artifact'),
         ('WordPress / precio fijo', 'Lightsail'),
         ('mi datacenter / residencia datos', 'Outposts'),
         ('call center', 'Amazon Connect'),
         ('escritorio completo remoto', 'WorkSpaces'),
-        ('5G / latencia mínima móvil', 'Wavelength'),
-        ('ciudad específica / <10ms', 'Local Zones'),
+        ('5G / latencia minima movil', 'Wavelength'),
+        ('ciudad especifica / menos 10ms', 'Local Zones'),
         ('flujo de trabajo / pipeline pasos', 'Step Functions'),
         ('exponer Lambda como API', 'API Gateway'),
         ('Kubernetes', 'EKS'),
-        ('repositorio imágenes Docker', 'ECR'),
-        ('SSO / múltiples cuentas login', 'IAM Identity Center'),
-        ('WAF centralizado organización', 'Firewall Manager'),
-        ('stream → S3 automático', 'Kinesis Firehose'),
-        ('config app sin rotación', 'Parameter Store'),
+        ('repositorio imagenes Docker', 'ECR'),
+        ('SSO / multiples cuentas login', 'IAM Identity Center'),
+        ('WAF centralizado organizacion', 'Firewall Manager'),
+        ('stream a S3 automatico', 'Kinesis Firehose'),
+        ('config app sin rotacion', 'Parameter Store'),
         ('acceso EC2 sin SSH', 'Session Manager'),
         ('estado servicios AWS', 'Health Dashboard'),
       ] %}
       {% for keyword, service in tips %}
       <div class="flex gap-2">
-        <span class="text-gray-500">→</span>
+        <span class="text-gray-500">-></span>
         <span>"<span class="text-yellow-300">{{ keyword }}</span>"</span>
         <span class="text-orange-400 font-medium ml-auto">{{ service }}</span>
       </div>
@@ -161,21 +153,19 @@
 </div>
 
 <script>
-function dashboard() {
-  return {
-    learned: 0,
-    bestScore: '—',
-    init() {
-      try {
-        const known = JSON.parse(localStorage.getItem('aws_known') || '[]');
-        this.learned = known.length;
-        const scores = JSON.parse(localStorage.getItem('aws_scores') || '[]');
-        if (scores.length) {
-          this.bestScore = Math.max(...scores);
-        }
-      } catch(e) {}
-    }
+const { createApp } = Vue;
+createApp({
+  data() {
+    return { learned: 0, bestScore: '--' };
+  },
+  mounted() {
+    try {
+      const known = JSON.parse(localStorage.getItem('aws_known') || '[]');
+      this.learned = known.length;
+      const scores = JSON.parse(localStorage.getItem('aws_scores') || '[]');
+      if (scores.length) this.bestScore = Math.max(...scores) + '%';
+    } catch(e) {}
   }
-}
+}).mount('#dash-app');
 </script>
 {% endblock %}

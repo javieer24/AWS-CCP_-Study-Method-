@@ -754,5 +754,599 @@
     "d": "D3",
     "q": "¿Qué es Amazon Kinesis Data Firehose y en qué se diferencia de Kinesis Data Streams?",
     "a": "Servicio de entrega de datos en streaming COMPLETAMENTE gestionado hacia destinos AWS.\\n\\nDestinos disponibles: S3, Redshift, Amazon OpenSearch, Splunk, HTTP endpoints\\n\\nCaracterísticas:\\n• Sin administración de infraestructura, sin consumidores que programar\\n• Puede transformar datos en vuelo con Lambda\\n• Comprime y cifra antes de entregar\\n• Buffer configurable (tamaño o tiempo)\\n\\nVs Kinesis Data Streams:\\n• Streams = tú programas los consumidores, retiene datos 1-7 días, tiempo real sub-segundo\\n• Firehose = entrega automática a destinos, latencia ~60s mínimo, sin código de consumidor\\n\\nREGLA: \"cargar datos en S3/Redshift/OpenSearch automáticamente desde stream\" → Firehose"
+  },
+  {
+    "id": 127,
+    "d": "D3",
+    "q": "Loose Coupling",
+    "a": "Un cambio o falla en un componente NO debe propagarse a otros componentes."
+  },
+  {
+    "id": 128,
+    "d": "D3",
+    "q": "Internet Gateway",
+    "a": "Gateway que permite a instancias EC2 en subred PÚBLICA conectarse a Internet."
+  },
+  {
+    "id": 129,
+    "d": "D3",
+    "q": "NAT Gateway",
+    "a": "Gateway que permite a instancias EC2 en subred PRIVADA conectarse a Internet."
+  },
+  {
+    "id": 130,
+    "d": "D3",
+    "q": "AWS Direct Connect",
+    "a": "Conexión de red dedicada (fibra óptica 1 o 10 Gbps) entre tu data center on-premises y AWS. Ofrece baja latencia, alto rendimiento, sin ISP intermediario."
+  },
+  {
+    "id": 131,
+    "d": "D3",
+    "q": "Amazon Route 53",
+    "a": "Servicio DNS en la nube altamente disponible y escalable. Soporta routing por latencia, peso, failover y geolocalización."
+  },
+  {
+    "id": 132,
+    "d": "D3",
+    "q": "AWS Global Accelerator",
+    "a": "Red global AWS que mejora disponibilidad de apps usando una dirección IP estática anycast. No usa caché, usa proxy de paquetes."
+  },
+  {
+    "id": 133,
+    "d": "D3",
+    "q": "Amazon CloudFront",
+    "a": "CDN (Content Delivery Network): acelera entrega de contenido web estático y dinámico a usuarios finales desde edge locations. Protección DDoS integrada."
+  },
+  {
+    "id": 134,
+    "d": "D3",
+    "q": "Elastic Load Balancer (ELB)",
+    "a": "Distribuye tráfico entrante entre múltiples targets. Escala automáticamente y enruta solo a targets saludables. Es multi-AZ."
+  },
+  {
+    "id": 135,
+    "d": "D3",
+    "q": "Active-Passive Failover",
+    "a": "Configuración donde un recurso primario está activo y uno secundario está en standby, listo si el primario falla."
+  },
+  {
+    "id": 136,
+    "d": "D3",
+    "q": "AWS Storage Gateway",
+    "a": "Servicio que conecta tu dispositivo on-premises con almacenamiento cloud AWS. Solución híbrida para ampliar almacenamiento local a S3."
+  },
+  {
+    "id": 137,
+    "d": "D2",
+    "q": "AWS Firewall Manager",
+    "a": "Herramienta de gestión de seguridad para configurar reglas de AWS WAF en múltiples cuentas de forma centralizada."
+  },
+  {
+    "id": 138,
+    "d": "D2",
+    "q": "AWS Artifact",
+    "a": "Repositorio de documentos de cumplimiento como reportes SOC (Service Organization Controls) y acuerdos de AWS."
+  },
+  {
+    "id": 139,
+    "d": "D2",
+    "q": "IAM User",
+    "a": "Identidad IAM que usa access keys para gestionar recursos vía AWS CLI. Representa una persona dentro de la organización."
+  },
+  {
+    "id": 140,
+    "d": "D2",
+    "q": "IAM Role",
+    "a": "Rol que otorga acceso TEMPORAL a recursos AWS. Se puede asignar a usuarios, servicios o aplicaciones."
+  },
+  {
+    "id": 141,
+    "d": "D2",
+    "q": "IAM Group",
+    "a": "Gestiona permisos comunes para un gran número de usuarios IAM. Los usuarios heredan las políticas del grupo."
+  },
+  {
+    "id": 142,
+    "d": "D2",
+    "q": "Bucket Policy",
+    "a": "Política basada en recurso para otorgar permisos de acceso a tu bucket S3 y sus objetos."
+  },
+  {
+    "id": 143,
+    "d": "D2",
+    "q": "Amazon Cognito Identity Pools",
+    "a": "Provee credenciales AWS para dar a tus usuarios acceso a otros servicios AWS. Identidad para apps web y móviles."
+  },
+  {
+    "id": 144,
+    "d": "D2",
+    "q": "Amazon Macie",
+    "a": "Servicio que descubre, clasifica y protege datos sensibles como PII (información personal) o propiedad intelectual usando ML."
+  },
+  {
+    "id": 145,
+    "d": "D2",
+    "q": "Amazon GuardDuty",
+    "a": "Servicio de detección de amenazas que monitorea continuamente actividad maliciosa en tu cuenta AWS usando ML y anomaly detection."
+  },
+  {
+    "id": 146,
+    "d": "D2",
+    "q": "Multi-Factor Authentication (MFA)",
+    "a": "Método de autenticación adicional que previene acceso no autorizado aunque la contraseña sea comprometida."
+  },
+  {
+    "id": 147,
+    "d": "D2",
+    "q": "Security Group",
+    "a": "Firewall virtual STATEFUL (con estado) que controla el tráfico a nivel de instancia EC2. Solo reglas ALLOW."
+  },
+  {
+    "id": 148,
+    "d": "D2",
+    "q": "Amazon Inspector",
+    "a": "Servicio de evaluación de seguridad automatizada para mejorar seguridad y cumplimiento. Evalúa EC2, imágenes de contenedor y Lambda."
+  },
+  {
+    "id": 149,
+    "d": "D2",
+    "q": "AWS Shield",
+    "a": "Protección gestionada contra ataques DDoS. Standard: gratuito para todos. Advanced: protección premium de pago."
+  },
+  {
+    "id": 150,
+    "d": "D2",
+    "q": "AWS WAF",
+    "a": "Filtra tráfico web mediante reglas basadas en IPs, headers HTTP, body o URLs. Protege contra SQLi y XSS."
+  },
+  {
+    "id": 151,
+    "d": "D2",
+    "q": "AWS Key Management Service (KMS)",
+    "a": "Gestiona, crea y controla claves criptográficas para servicios AWS y aplicaciones. Cifrado automático en CloudTrail, S3 Glacier, Storage Gateway."
+  },
+  {
+    "id": 152,
+    "d": "D2",
+    "q": "AWS CloudHSM",
+    "a": "Servicio criptográfico para crear y mantener módulos de seguridad hardware (HSM) en AWS. Gestión completa de claves propias."
+  },
+  {
+    "id": 153,
+    "d": "D2",
+    "q": "Amazon Detective",
+    "a": "Simplifica la investigación de hallazgos de seguridad e identificación de causa raíz usando ML y grafos."
+  },
+  {
+    "id": 154,
+    "d": "D2",
+    "q": "Least-Privilege Permissions",
+    "a": "Principio de seguridad: otorgar a usuarios SOLO el acceso mínimo necesario para sus tareas requeridas."
+  },
+  {
+    "id": 155,
+    "d": "D2",
+    "q": "Attribute-based Access Control (ABAC)",
+    "a": "Estrategia de autorización que define permisos basados en atributos (tags) en vez de roles."
+  },
+  {
+    "id": 156,
+    "d": "D2",
+    "q": "IAM Policy Simulator",
+    "a": "Servicio AWS que permite evaluar y probar políticas IAM antes de aplicarlas en producción."
+  },
+  {
+    "id": 157,
+    "d": "D3",
+    "q": "Amazon S3 (Simple Storage Service)",
+    "a": "Almacenamiento de objetos: guarda datos como objetos dentro de buckets. Escala infinita, alta durabilidad (99.999999999%)."
+  },
+  {
+    "id": 158,
+    "d": "D3",
+    "q": "S3 Lifecycle Policy",
+    "a": "Transfiere automáticamente datos poco accedidos en S3 a una clase de almacenamiento más económica según reglas configuradas."
+  },
+  {
+    "id": 159,
+    "d": "D3",
+    "q": "Amazon Glacier",
+    "a": "Almacenamiento de largo plazo (meses a décadas). 3 niveles de recuperación: expedited (minutos), standard (horas), bulk (varias horas)."
+  },
+  {
+    "id": 160,
+    "d": "D3",
+    "q": "Amazon EFS (Elastic File System)",
+    "a": "Almacenamiento de archivos serverless y totalmente elástico. Multi-AZ, compartido entre múltiples instancias EC2 Linux."
+  },
+  {
+    "id": 161,
+    "d": "D3",
+    "q": "Amazon EBS (Elastic Block Store)",
+    "a": "Volúmenes de almacenamiento a nivel de bloque para instancias EC2. Vinculado a una sola AZ. Persiste tras detener la instancia."
+  },
+  {
+    "id": 162,
+    "d": "D3",
+    "q": "AWS Snowball",
+    "a": "Dispositivo físico para mover TBs o PBs de datos hacia/desde AWS de forma segura y offline."
+  },
+  {
+    "id": 163,
+    "d": "D3",
+    "q": "AWS Snowmobile",
+    "a": "Camión de datos: transfiere cientos de petabytes o exabytes hacia/desde AWS. Mejor que Snowball para >10PB."
+  },
+  {
+    "id": 164,
+    "d": "D3",
+    "q": "Multipart Upload",
+    "a": "Feature de S3 que permite subir un objeto grande en partes independientes, mejorando throughput y recuperación de errores."
+  },
+  {
+    "id": 165,
+    "d": "D3",
+    "q": "AWS Auto Scaling",
+    "a": "Escala automáticamente la capacidad de recursos AWS según el tráfico entrante para mejorar disponibilidad y reducir costos."
+  },
+  {
+    "id": 166,
+    "d": "D3",
+    "q": "Predictive Scaling",
+    "a": "Capacidad de Auto Scaling que analiza patrones de tráfico pasados para predecir y programar ajustes futuros de EC2."
+  },
+  {
+    "id": 167,
+    "d": "D3",
+    "q": "Spot Instance",
+    "a": "Opción de compra que usa capacidad EC2 no utilizada con hasta 90% de descuento vs On-Demand. Puede ser interrumpida."
+  },
+  {
+    "id": 168,
+    "d": "D3",
+    "q": "Dedicated Host",
+    "a": "Servidor físico totalmente dedicado a tu uso. Permite usar licencias de software existentes ligadas a servidor físico."
+  },
+  {
+    "id": 169,
+    "d": "D3",
+    "q": "AWS Fargate",
+    "a": "Tecnología para correr contenedores ECS/EKS SIN gestionar servidores ni clusters EC2. Serverless para contenedores."
+  },
+  {
+    "id": 170,
+    "d": "D3",
+    "q": "Amazon ECS (Elastic Container Service)",
+    "a": "Servicio de gestión de contenedores: ejecuta, detiene y gestiona contenedores Docker en un cluster. Integra con ALB."
+  },
+  {
+    "id": 171,
+    "d": "D3",
+    "q": "Amazon EKS (Elastic Kubernetes Service)",
+    "a": "Servicio gestionado que simplifica deployment, gestión y escalado de clusters Kubernetes en AWS."
+  },
+  {
+    "id": 172,
+    "d": "D3",
+    "q": "Kubernetes",
+    "a": "Sistema open-source de orquestación de contenedores para desplegar y gestionar apps containerizadas a escala."
+  },
+  {
+    "id": 173,
+    "d": "D3",
+    "q": "AWS Elastic Beanstalk",
+    "a": "Servicio PaaS que simplifica el deployment y gestión de aplicaciones en AWS. Auto-gestiona EC2, ALB, ASG. Gratis, pagas la infra."
+  },
+  {
+    "id": 174,
+    "d": "D3",
+    "q": "AWS Batch",
+    "a": "Ejecuta grandes volúmenes de trabajos de batch computing en AWS de forma rápida y eficiente en EC2/Spot."
+  },
+  {
+    "id": 175,
+    "d": "D3",
+    "q": "Amazon Lightsail",
+    "a": "Servicio AWS simplificado para lanzar y gestionar VPS fácilmente. Ideal para principiantes. Sin auto-scaling avanzado."
+  },
+  {
+    "id": 176,
+    "d": "D3",
+    "q": "Batch Computing",
+    "a": "Serie de programas (jobs) que se ejecutan en computadoras sin intervención manual. AWS Batch lo gestiona automáticamente."
+  },
+  {
+    "id": 177,
+    "d": "D3",
+    "q": "Amazon DynamoDB",
+    "a": "Base de datos NoSQL serverless, fully managed, para datos clave-valor. Millones de peticiones/seg, latencia de milisegundos."
+  },
+  {
+    "id": 178,
+    "d": "D3",
+    "q": "DynamoDB Standard-IA",
+    "a": "Clase de tabla DynamoDB que reduce costos para tablas con datos poco accedidos (Infrequent Access)."
+  },
+  {
+    "id": 179,
+    "d": "D3",
+    "q": "Amazon RDS (Relational Database Service)",
+    "a": "BD relacional gestionada por AWS. Soporta MySQL, PostgreSQL, MariaDB, Oracle, SQL Server, Aurora. Auto-parches y backups."
+  },
+  {
+    "id": 180,
+    "d": "D3",
+    "q": "Amazon Aurora",
+    "a": "Motor de BD relacional fully managed, compatible con MySQL y PostgreSQL. 5x más rápido que MySQL estándar. Auto-escala."
+  },
+  {
+    "id": 181,
+    "d": "D3",
+    "q": "Aurora Replica",
+    "a": "Conectada al mismo volumen de almacenamiento que la instancia DB primaria. Solo soporta operaciones de lectura. Hasta 15 réplicas."
+  },
+  {
+    "id": 182,
+    "d": "D3",
+    "q": "Amazon Redshift",
+    "a": "Data warehouse serverless para OLAP (analítica). Almacenamiento en columnas, consultas en paralelo masivo. Escala a PBs."
+  },
+  {
+    "id": 183,
+    "d": "D3",
+    "q": "Amazon ElastiCache",
+    "a": "Caché en memoria distribuida: Redis o Memcached gestionado. Alta performance, baja latencia. Reduce carga en BD."
+  },
+  {
+    "id": 184,
+    "d": "D3",
+    "q": "AWS DMS (Database Migration Service)",
+    "a": "Migración y replicación de BD a AWS con mínimo downtime. Soporta migraciones homogéneas y heterogéneas."
+  },
+  {
+    "id": 185,
+    "d": "D3",
+    "q": "RDS Storage Auto Scaling",
+    "a": "Escala automáticamente la capacidad de almacenamiento de RDS en respuesta a workloads crecientes, sin downtime."
+  },
+  {
+    "id": 186,
+    "d": "D3",
+    "q": "Amazon CloudWatch",
+    "a": "Métricas, dashboards y alarmas para todos los servicios AWS. Puede enviar notificaciones SNS al superar umbrales."
+  },
+  {
+    "id": 187,
+    "d": "D3",
+    "q": "AWS CloudTrail",
+    "a": "Monitorea y registra continuamente actividades de la cuenta: acciones de usuario desde consola, SDK y CLI. Auditoría."
+  },
+  {
+    "id": 188,
+    "d": "D2",
+    "q": "AWS Config",
+    "a": "Audita y registra configuraciones y cambios de recursos AWS a lo largo del tiempo. Evalúa cumplimiento con políticas."
+  },
+  {
+    "id": 189,
+    "d": "D3",
+    "q": "Amazon EventBridge",
+    "a": "Bus de eventos que extiende CloudWatch Events conectando apps y SaaS de terceros. Permite workflows automatizados."
+  },
+  {
+    "id": 190,
+    "d": "D3",
+    "q": "AWS Health Dashboard",
+    "a": "Vista centralizada de disponibilidad y operaciones de recursos AWS. Estado general de servicios y alertas personalizadas."
+  },
+  {
+    "id": 191,
+    "d": "D3",
+    "q": "AWS X-Ray",
+    "a": "Rastreo distribuido: analiza comportamiento de microservicios, identifica cuellos de botella, errores y latencias."
+  },
+  {
+    "id": 192,
+    "d": "D3",
+    "q": "Instance Metadata",
+    "a": "Datos asociados con una instancia EC2 accesibles en http://169.254.169.254/latest/meta-data. Útil para configuración de apps."
+  },
+  {
+    "id": 193,
+    "d": "D4",
+    "q": "AWS Cost Explorer",
+    "a": "Visualiza y analiza costos y uso AWS. Pronostica gastos futuros basándose en consumo pasado (hasta 12 meses)."
+  },
+  {
+    "id": 194,
+    "d": "D4",
+    "q": "Cost Allocation Tags",
+    "a": "Categoriza y rastrea costos AWS a nivel detallado. Útil para asignar costos por proyecto, equipo o entorno."
+  },
+  {
+    "id": 195,
+    "d": "D4",
+    "q": "All Upfront Reserved Instance",
+    "a": "Opción más económica al comprar una Reserved Instance: pago total por adelantado por 1 o 3 años."
+  },
+  {
+    "id": 196,
+    "d": "D4",
+    "q": "Convertible Reserved Instance",
+    "a": "Tipo de RI que permite cambiar familia, tipo, plataforma, scope o tenancy. Más flexible pero menor descuento."
+  },
+  {
+    "id": 197,
+    "d": "D4",
+    "q": "AWS Budgets",
+    "a": "Establece presupuestos y recibe alertas cuando los costos superan el umbral definido. 2 presupuestos gratis."
+  },
+  {
+    "id": 198,
+    "d": "D4",
+    "q": "AWS Pricing Calculator",
+    "a": "Herramienta de estimación: calcula el costo de usar servicios AWS según tus parámetros de uso específicos."
+  },
+  {
+    "id": 199,
+    "d": "D4",
+    "q": "AWS TCO Calculator",
+    "a": "Herramienta que ayuda a estimar los gastos totales de propiedad (TCO) al operar aplicaciones en AWS vs on-premises."
+  },
+  {
+    "id": 200,
+    "d": "D4",
+    "q": "AWS Cost and Usage Reports (CUR)",
+    "a": "Provee información más detallada sobre uso de recursos AWS y cargos. Datos a S3 en CSV para análisis en Redshift/Athena."
+  },
+  {
+    "id": 201,
+    "d": "D4",
+    "q": "Consolidated Billing",
+    "a": "Feature de AWS Organizations: combina pago de múltiples cuentas en un solo método. Comparte descuentos por volumen."
+  },
+  {
+    "id": 202,
+    "d": "D4",
+    "q": "AWS Cost Anomaly Detection",
+    "a": "Monitorea costos continuamente con ML para detectar gastos inusuales y alertar automáticamente."
+  },
+  {
+    "id": 203,
+    "d": "D1",
+    "q": "AWS Regions",
+    "a": "Ubicación geográfica con mínimo 3 AZs. Para elegirla: cumplimiento legal, proximidad, servicios disponibles, precios."
+  },
+  {
+    "id": 204,
+    "d": "D1",
+    "q": "Availability Zones",
+    "a": "Uno o más data centers discretos con energía, red y conectividad redundantes en una misma región. Mínimo 3 por región."
+  },
+  {
+    "id": 205,
+    "d": "D1",
+    "q": "Go Global in Minutes",
+    "a": "Ventaja del cloud: desplegar aplicaciones en múltiples regiones mundiales con solo unos pocos clicks."
+  },
+  {
+    "id": 206,
+    "d": "D1",
+    "q": "AWS Organizations",
+    "a": "Gestión de múltiples cuentas AWS en una organización centralizada. Facturación unificada, SCPs, OUs."
+  },
+  {
+    "id": 207,
+    "d": "D4",
+    "q": "AWS Marketplace",
+    "a": "Plataforma digital con miles de listados de software de terceros: AMIs, SaaS, CloudFormation templates, contenedores."
+  },
+  {
+    "id": 208,
+    "d": "D3",
+    "q": "Amazon Machine Images (AMIs)",
+    "a": "Personalización de instancia EC2 con SO, software y configuración. Vinculada a una región. Copiable entre regiones."
+  },
+  {
+    "id": 209,
+    "d": "D3",
+    "q": "AWS Snowball (edge)",
+    "a": "Dispositivos físicos durables para usar cómputo y almacenamiento AWS en entornos edge y transferir datos offline."
+  },
+  {
+    "id": 210,
+    "d": "D3",
+    "q": "AWS CodeCommit",
+    "a": "Servicio de control de fuente para hospedar repositorios Git privados en AWS. Alternativa a GitHub."
+  },
+  {
+    "id": 211,
+    "d": "D4",
+    "q": "Technical Account Manager (TAM)",
+    "a": "Punto de contacto técnico designado para clientes Enterprise: mantiene un entorno AWS operacionalmente saludable."
+  },
+  {
+    "id": 212,
+    "d": "D4",
+    "q": "AWS Trusted Advisor",
+    "a": "Inspecciona tu entorno AWS y hace recomendaciones en 5 categorías: costos, rendimiento, seguridad, tolerancia a fallos, límites."
+  },
+  {
+    "id": 213,
+    "d": "D4",
+    "q": "Developer Support Plan",
+    "a": "Plan de soporte más bajo con casos técnicos ilimitados. Acceso por email en horario laboral. Para desarrollo/testing."
+  },
+  {
+    "id": 214,
+    "d": "D1",
+    "q": "Operational Excellence (WAF Pillar)",
+    "a": "Pilar WAF: ejecutar y supervisar sistemas, mejora continua de procesos. Usa CloudFormation, Config, CloudWatch, X-Ray."
+  },
+  {
+    "id": 215,
+    "d": "D1",
+    "q": "Decouple Your Components",
+    "a": "Mejor práctica cloud: usar SOA (Service-Oriented Architecture). Los componentes no deben depender directamente unos de otros."
+  },
+  {
+    "id": 216,
+    "d": "D1",
+    "q": "People Perspective (CAF)",
+    "a": "Perspectiva del AWS CAF: alinea tecnología y negocio para evolucionar hacia cultura de crecimiento continuo y aprendizaje."
+  },
+  {
+    "id": 217,
+    "d": "D3",
+    "q": "Amazon Rekognition",
+    "a": "Servicio de ML para análisis de imágenes y videos: detecta objetos, personas, texto y contenido explícito."
+  },
+  {
+    "id": 218,
+    "d": "D3",
+    "q": "Amazon Athena",
+    "a": "Servicio de consultas interactivo serverless para analizar datos directamente en S3 usando SQL estándar. $5/TB analizado."
+  },
+  {
+    "id": 219,
+    "d": "D3",
+    "q": "Amazon QuickSight",
+    "a": "Herramienta de business analytics cloud: crea visualizaciones, análisis ad-hoc e insights de negocio en cualquier dispositivo."
+  },
+  {
+    "id": 220,
+    "d": "D3",
+    "q": "AWS CodeBuild",
+    "a": "Compila código fuente, ejecuta pruebas y produce paquetes de software listos para desplegar. Serverless, sin servidor de build."
+  },
+  {
+    "id": 221,
+    "d": "D3",
+    "q": "Amazon SNS (Simple Notification Service)",
+    "a": "Servicio pub/sub: envía mensajes a múltiples suscriptores simultáneamente. Desacopla aplicaciones. Fan-out."
+  },
+  {
+    "id": 222,
+    "d": "D3",
+    "q": "Amazon SQS (Simple Queue Service)",
+    "a": "Cola de mensajes fully managed para desacoplar componentes. Retención de 4 días (máx 14). Elimina mensajes tras leerlos."
+  },
+  {
+    "id": 223,
+    "d": "D3",
+    "q": "Amazon CloudFormation",
+    "a": "Define y despliega recursos AWS usando infraestructura-como-código (IaC) en JSON o YAML. Crea stacks completos."
+  },
+  {
+    "id": 224,
+    "d": "D3",
+    "q": "Amazon WorkSpaces",
+    "a": "VDI gestionado: escritorios Windows/Linux virtuales en la nube. Elimina gestión de OS, patches e infraestructura VDI."
+  },
+  {
+    "id": 225,
+    "d": "D3",
+    "q": "Amazon Connect",
+    "a": "Contact center cloud que permite atención al cliente a menor costo. Integra con CRM y servicios AWS."
   }
 ]

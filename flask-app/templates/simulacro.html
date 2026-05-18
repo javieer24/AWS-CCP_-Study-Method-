@@ -3,34 +3,68 @@
 
 {% block content %}
 <script>const _quiz = {{ quiz | tojson }};</script>
-<div x-data="simApp(_quiz)" x-init="init()" x-cloak>
+<div id="sim-app" v-cloak>
 
-  <!-- MODO: CONFIGURACIÓN -->
-  <div x-show="mode === 'config'" class="space-y-5 animate-slide-up">
-    <h1 class="text-xl font-bold text-white">📝 Simulacro CLF-C02</h1>
-
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <!-- Preset rápido -->
-      {% for label, href, desc, color in [
-        ('Examen Real (65q · 90min)', '/simulacro?n=65', 'Condiciones reales del examen', 'blue'),
-        ('Práctica Media (40q · 50min)', '/simulacro?n=40', 'Para práctica diaria', 'purple'),
-        ('Repaso Rápido (20q · 25min)', '/simulacro?n=20', 'Para repasar temas puntuales', 'green'),
-      ] %}
-      <a href="{{ href }}"
-         class="bg-gray-900 border border-gray-800 hover:border-{{ color }}-700 rounded-2xl p-5 transition group">
-        <p class="font-semibold text-white group-hover:text-{{ color }}-300 transition">{{ label }}</p>
-        <p class="text-gray-500 text-xs mt-1">{{ desc }}</p>
-      </a>
-      {% endfor %}
+  <!-- CONFIG -->
+  <div v-show="mode === 'config'" class="space-y-5 animate-slide-up">
+    <div class="flex items-center justify-between">
+      <h1 class="text-xl font-bold text-white">Simulacro CLF-C02</h1>
+      <span class="text-xs text-gray-500 bg-gray-800 px-2 py-1 rounded-lg">{{ total_banco }} preguntas en banco</span>
     </div>
 
+    <!-- Modos por tamaño -->
+    <div>
+      <p class="text-gray-400 text-xs font-semibold uppercase tracking-wide mb-3">Elige tu modo</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <a href="/simulacro?n=20" class="bg-gray-900 border border-gray-800 hover:border-green-700 rounded-2xl p-4 transition group">
+          <p class="text-2xl mb-1">⚡</p>
+          <p class="font-semibold text-white text-sm group-hover:text-green-300 transition">Rapido</p>
+          <p class="text-gray-500 text-xs mt-0.5">20 preguntas · 25 min</p>
+        </a>
+        <a href="/simulacro?n=40" class="bg-gray-900 border border-gray-800 hover:border-purple-700 rounded-2xl p-4 transition group">
+          <p class="text-2xl mb-1">📝</p>
+          <p class="font-semibold text-white text-sm group-hover:text-purple-300 transition">Practica</p>
+          <p class="text-gray-500 text-xs mt-0.5">40 preguntas · 50 min</p>
+        </a>
+        <a href="/simulacro?n=65" class="bg-gray-900 border border-blue-900 hover:border-blue-600 rounded-2xl p-4 transition group">
+          <p class="text-2xl mb-1">🎯</p>
+          <p class="font-semibold text-white text-sm group-hover:text-blue-300 transition">Examen Real</p>
+          <p class="text-gray-500 text-xs mt-0.5">65 preguntas · 90 min</p>
+        </a>
+        <a href="/simulacro?n=80" class="bg-gray-900 border border-gray-800 hover:border-orange-700 rounded-2xl p-4 transition group">
+          <p class="text-2xl mb-1">🔥</p>
+          <p class="font-semibold text-white text-sm group-hover:text-orange-300 transition">Intensivo</p>
+          <p class="text-gray-500 text-xs mt-0.5">80 preguntas · 110 min</p>
+        </a>
+        <a href="/simulacro?n=100" class="bg-gray-900 border border-gray-800 hover:border-red-700 rounded-2xl p-4 transition group">
+          <p class="text-2xl mb-1">💪</p>
+          <p class="font-semibold text-white text-sm group-hover:text-red-300 transition">Maraton</p>
+          <p class="text-gray-500 text-xs mt-0.5">100 preguntas · 135 min</p>
+        </a>
+        <a href="/simulacro?n=0" class="bg-gray-900 border border-gray-700 hover:border-yellow-600 rounded-2xl p-4 transition group">
+          <p class="text-2xl mb-1">🏆</p>
+          <p class="font-semibold text-white text-sm group-hover:text-yellow-300 transition">Todo el banco</p>
+          <p class="text-gray-500 text-xs mt-0.5">{{ total_banco }}q · sin limite</p>
+        </a>
+      </div>
+    </div>
+
+    <!-- Por dominio -->
     <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5">
-      <p class="text-gray-300 text-sm font-medium mb-3">Por dominio específico</p>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {% for d, label, color in [('D1','D1 Conceptos','yellow'),('D2','D2 Seguridad','red'),('D3','D3 Tecnología','blue'),('D4','D4 Facturación','green')] %}
+      <p class="text-gray-300 text-sm font-medium mb-3">Por dominio especifico</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+        {% for d, label, color in [('D1','D1 Conceptos','yellow'),('D2','D2 Seguridad','red'),('D3','D3 Tecnologia','blue'),('D4','D4 Facturacion','green')] %}
         <a href="/simulacro?d={{ d }}&n=20"
            class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-{{ color }}-400 text-sm font-medium px-3 py-2 rounded-xl text-center transition">
-          {{ label }}
+          {{ label }} · 20q
+        </a>
+        {% endfor %}
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {% for d, label, color in [('D1','D1','yellow'),('D2','D2','red'),('D3','D3','blue'),('D4','D4','green')] %}
+        <a href="/simulacro?d={{ d }}&n=0"
+           class="bg-gray-800/50 hover:bg-gray-700 border border-gray-700/50 text-{{ color }}-500 text-xs px-3 py-2 rounded-xl text-center transition">
+          {{ label }} · todas
         </a>
         {% endfor %}
       </div>
@@ -38,33 +72,27 @@
 
     <button @click="start()"
       class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-xl transition">
-      Iniciar simulacro ({{ total }} preguntas)
+      Iniciar ({{ total }} preguntas seleccionadas)
     </button>
   </div>
 
-  <!-- MODO: EXAMEN -->
-  <div x-show="mode === 'exam'" class="space-y-4 animate-slide-up">
-
-    <!-- Header cronómetro -->
+  <!-- EXAMEN -->
+  <div v-show="mode === 'exam'" class="space-y-4 animate-slide-up">
     <div class="flex items-center justify-between bg-gray-900 border border-gray-800 rounded-xl px-4 py-2">
       <div class="text-sm text-gray-400">
-        Pregunta <span class="text-white font-bold" x-text="current + 1"></span>
-        de <span x-text="quiz.length"></span>
+        Pregunta <span class="text-white font-bold" v-text="current + 1"></span>
+        de <span v-text="quiz.length"></span>
       </div>
-      <div class="text-orange-400 font-mono font-bold text-lg" x-text="timeDisplay"></div>
-      <button @click="finish()" class="text-xs text-gray-500 hover:text-red-400 transition">
-        Terminar
-      </button>
+      <div class="text-orange-400 font-mono font-bold text-lg" v-text="timeDisplay"></div>
+      <button @click="finish()" class="text-xs text-gray-500 hover:text-red-400 transition">Terminar</button>
     </div>
 
-    <!-- Progress bar -->
     <div class="h-1.5 bg-gray-800 rounded-full overflow-hidden">
       <div class="h-full bg-blue-500 rounded-full transition-all duration-300"
-           :style="`width: ${(current/quiz.length)*100}%`"></div>
+           :style="{ width: (current/quiz.length*100) + '%' }"></div>
     </div>
 
-    <!-- Pregunta actual -->
-    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5" v-if="quiz.length > 0">
       <div class="flex items-center gap-2 mb-4">
         <span class="text-xs font-semibold px-2 py-0.5 rounded-full"
           :class="{
@@ -72,130 +100,165 @@
             'bg-red-900/50 text-red-400':    quiz[current].d==='D2',
             'bg-blue-900/50 text-blue-400':  quiz[current].d==='D3',
             'bg-green-900/50 text-green-400':quiz[current].d==='D4',
-          }" x-text="quiz[current].d"></span>
-        <span class="text-gray-500 text-xs" x-text="'#' + quiz[current].id"></span>
+          }" v-text="quiz[current].d"></span>
+        <span class="text-gray-500 text-xs" v-text="'#' + quiz[current].id"></span>
       </div>
 
-      <p class="text-white font-medium leading-relaxed mb-5" x-text="quiz[current].q"></p>
+      <!-- Pregunta + badge multi-select + botón traducir -->
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <p class="text-white font-medium leading-relaxed flex-1"
+           v-text="showEs && translatedQ ? translatedQ : quiz[current].q"></p>
+        <button @click="toggleTranslate()"
+          class="shrink-0 text-xs px-2 py-1 rounded-lg border transition"
+          :class="showEs ? 'border-orange-500 text-orange-400 bg-orange-900/20' : 'border-gray-700 text-gray-500 hover:text-gray-300'">
+          <span v-text="translating ? '...' : (showEs ? 'ES' : 'EN')"></span>
+        </button>
+      </div>
+
+      <!-- Indicador Select TWO -->
+      <div v-show="numToSelect > 1 && !answered"
+           class="mb-3 px-3 py-1.5 bg-yellow-900/30 border border-yellow-800/50 rounded-lg text-xs text-yellow-300">
+        Selecciona <strong v-text="numToSelect"></strong> respuestas
+        (<span v-text="selectedIdxs.length"></span>/<span v-text="numToSelect"></span> seleccionadas)
+      </div>
 
       <div class="space-y-2">
-        <template x-for="(opt, i) in quiz[current].opts_display" :key="i">
-          <button @click="selectAnswer(i)"
-            class="w-full text-left px-4 py-3 rounded-xl border text-sm transition"
-            :class="getOptClass(i)">
-            <span class="font-mono text-xs mr-2" x-text="['A','B','C','D'][i] + '.'"></span>
-            <span x-text="opt"></span>
-          </button>
-        </template>
+        <button v-for="(opt, i) in quiz[current].opts_display" :key="i"
+          @click="selectAnswer(i)"
+          class="w-full text-left px-4 py-3 rounded-xl border text-sm transition"
+          :class="getOptClass(i)">
+          <span class="font-mono text-xs mr-2" v-text="['A','B','C','D'][i] + '.'"></span>
+          <span v-text="showEs && translatedOpts[i] ? translatedOpts[i] : opt"></span>
+        </button>
       </div>
 
-      <!-- Explicación -->
-      <div x-show="answered" class="mt-4 bg-gray-800 rounded-xl p-4 animate-slide-up">
+      <div v-show="answered" class="mt-4 bg-gray-800 rounded-xl p-4 animate-slide-up">
         <p class="text-xs font-semibold mb-2"
            :class="isCorrect ? 'text-green-400' : 'text-red-400'"
-           x-text="isCorrect ? '✓ Correcto' : '✗ Incorrecto'"></p>
-        <p class="text-gray-300 text-xs leading-relaxed" x-text="quiz[current].exp"></p>
+           v-text="isCorrect ? '&#10003; Correcto' : '&#10007; Incorrecto'"></p>
+        <p class="text-gray-300 text-xs leading-relaxed" v-text="quiz[current].exp"></p>
       </div>
     </div>
 
-    <!-- Nav botones -->
     <div class="flex gap-3">
       <button @click="prev()" :disabled="current === 0"
         class="px-4 py-2 bg-gray-800 hover:bg-gray-700 disabled:opacity-30 rounded-xl text-sm transition">
-        ← Anterior
+        &#8592; Anterior
       </button>
-      <button x-show="!answered"
-        @click="skipQuestion()"
+      <button v-show="!answered" @click="skipQuestion()"
         class="flex-1 px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-sm transition text-gray-400">
-        Omitir →
+        Omitir &#8594;
       </button>
-      <button x-show="answered && current < quiz.length - 1"
-        @click="nextQuestion()"
+      <button v-show="answered && current < quiz.length - 1" @click="nextQuestion()"
         class="flex-1 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-medium transition">
-        Siguiente →
+        Siguiente &#8594;
       </button>
-      <button x-show="answered && current >= quiz.length - 1"
-        @click="finish()"
+      <button v-show="answered && current >= quiz.length - 1" @click="finish()"
         class="flex-1 bg-green-600 hover:bg-green-500 text-white rounded-xl text-sm font-medium transition">
         Ver resultado
       </button>
     </div>
   </div>
 
-  <!-- MODO: RESULTADO -->
-  <div x-show="mode === 'result'" class="space-y-5 animate-slide-up">
+  <!-- RESULTADO -->
+  <div v-show="mode === 'result'" class="space-y-5 animate-slide-up">
 
-    <!-- Score card -->
     <div class="bg-gray-900 border rounded-2xl p-6 text-center"
          :class="scaledScore >= 700 ? 'border-green-700' : 'border-red-800'">
       <p class="text-gray-400 text-sm mb-2">Puntaje escalado AWS (100-1000)</p>
       <p class="text-6xl font-bold mb-1"
          :class="scaledScore >= 700 ? 'text-green-400' : 'text-red-400'"
-         x-text="scaledScore"></p>
-      <p class="text-gray-400 text-sm">Mínimo para aprobar: <span class="text-white font-semibold">700</span></p>
+         v-text="scaledScore"></p>
+      <p class="text-gray-400 text-sm">Minimo para aprobar: <span class="text-white font-semibold">700</span></p>
       <div class="mt-3 inline-block px-4 py-1 rounded-full font-semibold text-sm"
            :class="scaledScore >= 700 ? 'bg-green-900/50 text-green-300' : 'bg-red-900/50 text-red-300'"
-           x-text="scaledScore >= 700 ? '✓ APROBADO' : '✗ A SEGUIR ESTUDIANDO'">
+           v-text="scaledScore >= 700 ? '&#10003; APROBADO' : '&#10007; A SEGUIR ESTUDIANDO'">
       </div>
     </div>
 
-    <!-- Stats -->
     <div class="grid grid-cols-3 gap-3 text-center">
       <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
-        <p class="text-2xl font-bold text-green-400" x-text="correctCount"></p>
+        <p class="text-2xl font-bold text-green-400" v-text="correctCount"></p>
         <p class="text-xs text-gray-400 mt-1">Correctas</p>
       </div>
       <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
-        <p class="text-2xl font-bold text-red-400" x-text="quiz.length - correctCount"></p>
+        <p class="text-2xl font-bold text-red-400" v-text="quiz.length - correctCount"></p>
         <p class="text-xs text-gray-400 mt-1">Incorrectas</p>
       </div>
       <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
-        <p class="text-2xl font-bold text-blue-400" x-text="pct + '%'"></p>
+        <p class="text-2xl font-bold text-blue-400" v-text="pct + '%'"></p>
         <p class="text-xs text-gray-400 mt-1">Porcentaje</p>
       </div>
     </div>
 
-    <!-- Desglose por dominio -->
     <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5">
       <h3 class="text-sm font-semibold text-gray-300 mb-3">Resultado por dominio</h3>
-      <template x-for="(stat, d) in domainStats" :key="d">
-        <div class="mb-3">
-          <div class="flex justify-between text-xs mb-1">
-            <span class="text-gray-300" x-text="d + ' — ' + stat.correct + '/' + stat.total + ' correctas'"></span>
-            <span :class="stat.pct >= 70 ? 'text-green-400' : 'text-red-400'" x-text="stat.pct + '%'"></span>
-          </div>
-          <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all"
-                 :class="stat.pct >= 70 ? 'bg-green-500' : 'bg-red-500'"
-                 :style="`width: ${stat.pct}%`"></div>
-          </div>
+      <div v-for="(stat, d) in domainStats" :key="d" class="mb-3">
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-gray-300" v-text="d + ' - ' + stat.correct + '/' + stat.total + ' correctas'"></span>
+          <span :class="stat.pct >= 70 ? 'text-green-400' : 'text-red-400'" v-text="stat.pct + '%'"></span>
         </div>
-      </template>
-    </div>
-
-    <!-- Revisión de respuestas -->
-    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5">
-      <h3 class="text-sm font-semibold text-gray-300 mb-3">Revisión de respuestas incorrectas</h3>
-      <div class="space-y-3">
-        <template x-for="r in reviewWrong" :key="r.id">
-          <div class="bg-gray-800 rounded-xl p-4">
-            <p class="text-gray-200 text-sm font-medium mb-2" x-text="r.q"></p>
-            <p class="text-red-400 text-xs mb-1">Tu respuesta: <span x-text="r.yourAnswer"></span></p>
-            <p class="text-green-400 text-xs mb-2">Correcta: <span x-text="r.correct_text"></span></p>
-            <p class="text-gray-400 text-xs leading-relaxed" x-text="r.exp"></p>
-          </div>
-        </template>
-        <p x-show="reviewWrong.length === 0" class="text-green-400 text-sm text-center">¡Sin errores! 🎉</p>
+        <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+          <div class="h-full rounded-full transition-all"
+               :class="stat.pct >= 70 ? 'bg-green-500' : 'bg-red-500'"
+               :style="{ width: stat.pct + '%' }"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Acciones -->
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+      <h3 class="text-sm font-semibold text-gray-300 mb-3">
+        Revision de respuestas incorrectas
+        <span class="text-gray-600 font-normal text-xs ml-1">(con links al material de estudio)</span>
+      </h3>
+      <div class="space-y-3">
+        <div v-for="r in reviewWrong" :key="r.id" class="bg-gray-800 rounded-xl p-4">
+          <!-- Dominio badge -->
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xs font-bold px-1.5 py-0.5 rounded"
+              :class="{
+                'bg-yellow-900/60 text-yellow-300': r.d==='D1',
+                'bg-red-900/60 text-red-300':    r.d==='D2',
+                'bg-blue-900/60 text-blue-300':  r.d==='D3',
+                'bg-green-900/60 text-green-300':r.d==='D4',
+              }" v-text="r.d"></span>
+            <span class="text-gray-500 text-xs" v-text="'#' + r.id"></span>
+          </div>
+
+          <p class="text-gray-200 text-sm font-medium mb-2" v-text="r.q"></p>
+          <p class="text-red-400 text-xs mb-1">Tu respuesta: <span v-text="r.yourAnswer"></span></p>
+          <p class="text-green-400 text-xs mb-2">Correcta: <span class="font-semibold" v-text="r.correct_text"></span></p>
+          <p class="text-gray-400 text-xs leading-relaxed mb-3" v-text="r.exp"></p>
+
+          <!-- Links al material de estudio -->
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-gray-700">
+            <a :href="'/conceptos?q=' + encodeKeyword(r.correct_text)"
+               target="_blank"
+               class="flex items-center gap-1 text-xs px-2.5 py-1.5 bg-purple-900/40 hover:bg-purple-800/60 text-purple-300 border border-purple-800/50 rounded-lg transition">
+              <span>📖</span><span>Ver en Conceptos</span>
+            </a>
+            <a :href="'/flashcards?d=' + r.d"
+               target="_blank"
+               class="flex items-center gap-1 text-xs px-2.5 py-1.5 bg-orange-900/40 hover:bg-orange-800/60 text-orange-300 border border-orange-800/50 rounded-lg transition">
+              <span>🃏</span><span v-text="'Flashcards ' + r.d"></span>
+            </a>
+            <a :href="'/conceptos?d=' + r.d"
+               target="_blank"
+               class="flex items-center gap-1 text-xs px-2.5 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 border border-gray-600 rounded-lg transition">
+              <span>🗂️</span><span v-text="'Conceptos ' + r.d"></span>
+            </a>
+          </div>
+        </div>
+        <p v-show="reviewWrong.length === 0" class="text-green-400 text-sm text-center">Sin errores!</p>
+      </div>
+    </div>
+
     <div class="flex gap-3">
       <a href="/simulacro" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-medium py-3 rounded-xl text-center transition">
-        🔄 Nuevo simulacro
+        Nuevo simulacro
       </a>
       <a href="/flashcards" class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-medium py-3 rounded-xl text-center transition">
-        🃏 Repasar cards
+        Repasar cards
       </a>
     </div>
 
@@ -203,133 +266,199 @@
 </div>
 
 <script>
-function simApp(initialQuiz) {
-  return {
-    quiz: initialQuiz,
-    mode: initialQuiz.length > 0 ? 'exam' : 'config',
-    current: 0,
-    answers: {},
-    answered: false,
-    isCorrect: false,
-    selectedIdx: null,
-    timer: null,
-    seconds: 0,
-    timeDisplay: '00:00',
-    correctCount: 0,
-    scaledScore: 0,
-    pct: 0,
-    domainStats: {},
-    reviewWrong: [],
-
-    init() {
-      if (this.quiz.length > 0) this.startTimer();
-    },
-
+const { createApp } = Vue;
+createApp({
+  data() {
+    return {
+      quiz: _quiz,
+      mode: _quiz.length > 0 ? 'exam' : 'config',
+      current: 0,
+      answers: {},
+      answered: false,
+      isCorrect: false,
+      selectedIdx: null,
+      selectedIdxs: [],
+      timer: null,
+      seconds: 0,
+      unlimited: false,
+      timeDisplay: '00:00',
+      correctCount: 0,
+      scaledScore: 0,
+      pct: 0,
+      domainStats: {},
+      reviewWrong: [],
+      showEs: false,
+      translatedQ: '',
+      translatedOpts: [],
+      translating: false,
+    };
+  },
+  computed: {
+    numToSelect() {
+      const q = this.quiz[this.current];
+      if (!q) return 1;
+      return /select\s+two|choose\s+two|select\s+2|choose\s+2/i.test(q.q) ? 2 : 1;
+    }
+  },
+  mounted() {
+    if (this.quiz.length > 0) this.startTimer();
+  },
+  methods: {
     start() { this.mode = 'exam'; this.startTimer(); },
-
     startTimer() {
-      const maxSecs = this.quiz.length <= 20 ? 25*60 : this.quiz.length <= 40 ? 50*60 : 90*60;
-      this.seconds = maxSecs;
+      const n = this.quiz.length;
+      const maxSecs = n <= 20 ? 25*60 : n <= 40 ? 50*60 : n <= 65 ? 90*60 : n <= 80 ? 110*60 : n <= 100 ? 135*60 : 0;
+      this.unlimited = maxSecs === 0;
+      this.seconds = this.unlimited ? 0 : maxSecs;
       this.updateDisplay();
       this.timer = setInterval(() => {
-        this.seconds--;
+        if (this.unlimited) { this.seconds++; } else { this.seconds--; }
         this.updateDisplay();
-        if (this.seconds <= 0) { clearInterval(this.timer); this.finish(); }
+        if (!this.unlimited && this.seconds <= 0) { clearInterval(this.timer); this.finish(); }
       }, 1000);
     },
-
     updateDisplay() {
-      const m = Math.floor(this.seconds / 60);
-      const s = this.seconds % 60;
-      this.timeDisplay = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      const abs = Math.abs(this.seconds);
+      const m = Math.floor(abs / 60);
+      const s = abs % 60;
+      this.timeDisplay = (this.unlimited ? '+' : '') + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
     },
-
     selectAnswer(i) {
       if (this.answered) return;
-      this.selectedIdx = i;
+      const n = this.numToSelect;
+      if (n === 1) {
+        this.selectedIdx = i;
+        this.selectedIdxs = [i];
+        this._commitAnswer();
+      } else {
+        const pos = this.selectedIdxs.indexOf(i);
+        if (pos === -1) {
+          if (this.selectedIdxs.length < n) this.selectedIdxs.push(i);
+        } else {
+          this.selectedIdxs.splice(pos, 1);
+        }
+        if (this.selectedIdxs.length === n) {
+          this.selectedIdx = this.selectedIdxs[0];
+          this._commitAnswer();
+        }
+      }
+    },
+    _commitAnswer() {
       this.answered = true;
       const q = this.quiz[this.current];
-      this.isCorrect = q.opts_display[i] === q.correct_text;
-      this.answers[this.current] = { idx: i, correct: this.isCorrect };
+      const selectedTexts = this.selectedIdxs.map(i => q.opts_display[i]);
+      this.isCorrect = selectedTexts.includes(q.correct_text);
+      this.answers[this.current] = { idxs: [...this.selectedIdxs], idx: this.selectedIdxs[0] ?? null, correct: this.isCorrect };
     },
-
     getOptClass(i) {
+      const selected = this.selectedIdxs.includes(i);
       if (!this.answered) {
-        return this.selectedIdx === i
+        return selected
           ? 'border-blue-500 bg-blue-900/30 text-white'
           : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-500 hover:bg-gray-700';
       }
       const q = this.quiz[this.current];
       const isCorrectOpt = q.opts_display[i] === q.correct_text;
+      // Multi-select correcto: todas las seleccionadas van en verde
+      if (this.numToSelect > 1 && this.isCorrect && selected) return 'border-green-600 bg-green-900/30 text-green-300';
       if (isCorrectOpt) return 'border-green-600 bg-green-900/30 text-green-300';
-      if (i === this.selectedIdx && !isCorrectOpt) return 'border-red-600 bg-red-900/30 text-red-300';
+      if (selected && !isCorrectOpt) return 'border-red-600 bg-red-900/30 text-red-300';
       return 'border-gray-700 bg-gray-800 text-gray-500';
     },
-
     skipQuestion() {
-      this.answers[this.current] = { idx: null, correct: false };
+      this.answers[this.current] = { idxs: [], idx: null, correct: false };
       this.nextQuestion();
     },
-
     nextQuestion() {
       if (this.current < this.quiz.length - 1) {
         this.current++;
-        this.answered = !!this.answers[this.current];
-        this.selectedIdx = this.answers[this.current]?.idx ?? null;
-        this.isCorrect = this.answers[this.current]?.correct ?? false;
+        const prev = this.answers[this.current];
+        this.answered = !!prev;
+        this.selectedIdxs = prev?.idxs ?? [];
+        this.selectedIdx = prev?.idx ?? null;
+        this.isCorrect = prev?.correct ?? false;
+        this.showEs = false;
+        this.translatedQ = '';
+        this.translatedOpts = [];
       } else {
         this.finish();
       }
     },
-
     prev() {
       if (this.current > 0) {
         this.current--;
-        this.answered = !!this.answers[this.current];
-        this.selectedIdx = this.answers[this.current]?.idx ?? null;
-        this.isCorrect = this.answers[this.current]?.correct ?? false;
+        const prev = this.answers[this.current];
+        this.answered = !!prev;
+        this.selectedIdxs = prev?.idxs ?? [];
+        this.selectedIdx = prev?.idx ?? null;
+        this.isCorrect = prev?.correct ?? false;
+        this.showEs = false;
+        this.translatedQ = '';
+        this.translatedOpts = [];
       }
     },
-
+    async _translate(text) {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|es`;
+      const r = await fetch(url);
+      const d = await r.json();
+      return d.responseData?.translatedText || text;
+    },
+    async toggleTranslate() {
+      if (this.showEs) { this.showEs = false; return; }
+      if (this.translatedQ) { this.showEs = true; return; }
+      this.translating = true;
+      const q = this.quiz[this.current];
+      try {
+        const [tq, ...topts] = await Promise.all([
+          this._translate(q.q),
+          ...q.opts_display.map(o => this._translate(o))
+        ]);
+        this.translatedQ = tq;
+        this.translatedOpts = topts;
+        this.showEs = true;
+      } catch(e) {
+        this.translatedQ = q.q;
+        this.translatedOpts = q.opts_display.slice();
+        this.showEs = true;
+      } finally {
+        this.translating = false;
+      }
+    },
+    encodeKeyword(text) {
+      // Extrae las primeras 3 palabras significativas como keyword de búsqueda
+      const words = (text || '').replace(/^(Amazon|AWS)\s+/i, '').split(/\s+/).slice(0, 3).join(' ');
+      return encodeURIComponent(words);
+    },
     finish() {
       clearInterval(this.timer);
       this.correctCount = Object.values(this.answers).filter(a => a.correct).length;
       this.pct = Math.round(this.correctCount / this.quiz.length * 100);
       this.scaledScore = Math.round(100 + (this.correctCount / this.quiz.length) * 900);
-
-      // Domain stats
       const ds = {};
       this.quiz.forEach((q, i) => {
         if (!ds[q.d]) ds[q.d] = { correct: 0, total: 0 };
         ds[q.d].total++;
         if (this.answers[i]?.correct) ds[q.d].correct++;
       });
-      Object.keys(ds).forEach(d => {
-        ds[d].pct = ds[d].total ? Math.round(ds[d].correct / ds[d].total * 100) : 0;
-      });
+      Object.keys(ds).forEach(d => { ds[d].pct = ds[d].total ? Math.round(ds[d].correct / ds[d].total * 100) : 0; });
       this.domainStats = ds;
-
-      // Wrong answers review
       this.reviewWrong = this.quiz
-        .map((q, i) => ({ ...q, answerIdx: this.answers[i]?.idx ?? null, answerCorrect: this.answers[i]?.correct ?? false }))
+        .map((q, i) => ({ ...q, answerIdxs: this.answers[i]?.idxs ?? [], answerCorrect: this.answers[i]?.correct ?? false }))
         .filter(q => !q.answerCorrect)
         .slice(0, 20)
         .map(q => ({
-          id: q.id, q: q.q, exp: q.exp,
-          yourAnswer: q.answerIdx !== null ? q.opts_display[q.answerIdx] : 'Omitida',
+          id: q.id, q: q.q, exp: q.exp, d: q.d,
+          yourAnswer: q.answerIdxs.length ? q.answerIdxs.map(i => q.opts_display[i]).join(' + ') : 'Omitida',
           correct_text: q.correct_text,
         }));
-
-      // Save score
       try {
         const scores = JSON.parse(localStorage.getItem('aws_scores') || '[]');
         scores.push(this.pct);
         localStorage.setItem('aws_scores', JSON.stringify(scores.slice(-10)));
       } catch(e) {}
-
       this.mode = 'result';
     }
   }
-}
+}).mount('#sim-app');
 </script>
 {% endblock %}

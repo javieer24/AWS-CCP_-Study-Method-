@@ -1,0 +1,325 @@
+[
+  {
+    "q": "Category: CCP – Cloud Technology and Services\nWhich AWS services should you use to store rapidly changing\ndata and has low read and write latencies?",
+    "opts": [
+      "(Select TWO.) Amazon EBS",
+      "Amazon RDS AWS Snowball",
+      "Amazon S3 Amazon AppStream 2.0"
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect AWS offers multiple cloud-based storage options that you can use for your infrastructure. Each has a unique combination of performance, durability, availability, cost, and interface, as well as other characteristics such as scalability and elasticity. These additional characteristics are critical for web-scale cloud-based solutions. As ",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Billing, Pricing and Support\nWhich of the following below are the benefits of using\nConsolidated billing in AWS?",
+    "opts": [
+      "(Select TWO.) Share the volume pricing and Reserved Instance discounts by combining the usage across all accounts in the organization",
+      "You get one bill for multiple accounts",
+      "Allows one member account to pay the charges of all the master accounts",
+      "Consolidated all the bills from multiple AWS accounts for only $1 every month"
+    ],
+    "c": 0,
+    "exp": "\u0000 Correct You can use the consolidated billing feature in AWS Organizations to consolidate billing and payment for multiple AWS accounts or multiple Amazon Internet Services Pvt. Ltd (AISPL) accounts. Every organization in AWS Organizations has a master account that pays the charges of all the member accounts. The master account is also called a pa",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\nWhich of the following can you use to resolve the connection\nbetween your on-premises VPN and your Amazon VPC\n(Amazon Virtual Private Cloud)?",
+    "opts": [
+      "(Select TWO.) Egress-Only Internet Gateway",
+      "VPC Peering Virtual Private Gateway",
+      "Amazon Route 53 NAT Gateway"
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect Enterprise environments are often a mix of cloud, on- premises data centers, and edge locations. Hybrid cloud architectures help organizations integrate their on-premises and cloud operations to support a broad spectrum of use cases using a common set of cloud services, tools, and APIs across on-premises and cloud environments. An Amazo",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\nA company is in the process of choosing the most suitable\nAWS Region to migrate its applications. Which of the following\nfactors should they consider?",
+    "opts": [
+      "(Select TWO.) Proximity to your end-users for on-site visits to your on-premises data center.",
+      "Potential volume discounts for the specific AWS",
+      "Region. Enhance customer experiences by reducing latency to users.",
+      "Consider Availability Zone security and utilize"
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect Companies around the world are moving to a cloud-based infrastructure to increase IT agility, gain unlimited scalability, improve reliability, and lower costs. They want the flexibility to expand their operations at a rapid pace without worrying about setting up new IT infrastructure. They want to enhance their end-user and customer exp",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Technology and Services\nA company has a hybrid cloud architecture where their on-\npremises data center interacts with their cloud resources in\nAWS. Which of the following services in AWS can you use to\ndeploy a web application to the servers running on-premises?",
+    "opts": [
+      "(Select TWO.) AWS CodeDeploy",
+      "AWS CloudFormation",
+      "AWS Batch AWS Systems Manager",
+      "AWS Elastic Beanstalk"
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect Enterprise environments are often a mix of cloud, on- premises data centers, and edge locations. Hybrid cloud architectures help organizations integrate their on-premises and cloud operations to support a broad spectrum of use cases using a common set of cloud services, tools, and APIs across on-premises and cloud environments. Customer",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Technology and Services\nIn AWS Trusted Advisor, which of the following options are\nincluded among the five categories being considered to\nanalyze your AWS environment and provide the best practice\nrecommendations?",
+    "opts": [
+      "(Select TWO.) Instance Usage",
+      "Storage Capacity",
+      "Fault Tolerance Infrastructure",
+      "Performance"
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect AWS Trusted Advisor is an online tool that provides you real-time guidance to help you provision your resources following AWS best practices. It inspects your AWS environment and makes recommendations for saving money, improving system performance and reliability, or closing security gaps. Whether establishing new workflows, developing ",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Technology and Services\nUsers from different parts of the globe are complaining about\nthe slow performance of the newly launched photo-sharing\nwebsite in loading their high-resolution images. Which\ncombination of AWS services should you use to serve the files\nwith lowest possib",
+    "opts": [
+      "(Select TWO.) Amazon S3",
+      "Amazon CloudFront",
+      "AWS Storage Gateway",
+      "Amazon Glacier"
+    ],
+    "c": 0,
+    "exp": "Amazon Elastic File System\u0000 Incorrect You can configure your application to deliver static content and decrease the end-user latency using Amazon S3 and Amazon CloudFront. High-resolution images, videos, and other static files can be stored in Amazon S3. CloudFront speeds up content delivery by leveraging its global network of data centers, known a",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\nWhich of the following are regarded as regional services in\nAWS?",
+    "opts": [
+      "(Select TWO.) Amazon EC2",
+      "Amazon EFS AWS Security Token Service"
+    ],
+    "c": 0,
+    "exp": "\u0000 Amazon Route 53 AWS Batch Incorrect AWS Batch is a regional service that simplifies running batch jobs across multiple Availability Zones within a region. You can create AWS Batch compute environments within a new or existing VPC. After a compute environment is up and associated with a job queue, you can define job definitions that specify which ",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Security and Compliance\nWhich two services are used for Amazon Virtual Private Cloud\n(Amazon VPC) security and can be found in the VPC\ndashboard in the AWS Console?",
+    "opts": [
+      "(Select TWO.) Security Groups",
+      "Amazon Route 53 Network ACLs",
+      "AWS Lambda Amazon CloudFront"
+    ],
+    "c": 0,
+    "exp": "\u0000 Correct Amazon Virtual Private Cloud (Amazon VPC) lets you provision a logically isolated section of the AWS Cloud where you can launch AWS resources in a virtual network that you define. You have complete control over your virtual networking environment, including a selection of your own IP address range, the creation of subnets, and the configu",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Security and Compliance\nWhat are the things that you can implement to improve the\nsecurity of your Identity and Access Management (IAM) users?",
+    "opts": [
+      "(Select TWO.) Enable AWS Mobile Push Notification.",
+      "Block incoming traffic via Security Groups.",
+      "Block incoming traffic via Network ACL.",
+      "Enable Multi-Factor Authentication (MFA)."
+    ],
+    "c": 0,
+    "exp": "\u0000 Correct AWS Identity and Access Management (IAM) is a web service that helps you securely control access to AWS resources. You use IAM to control who is authenticated (signed in) and authorized (has permissions) to use resources. You can improve the security of your Identity and Access Management (IAM) users by applying the following IAM best pra",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Technology and Services\nWhat are the benefits of using Edge locations in AWS?",
+    "opts": [
+      "(Select TWO.) Seamlessly extends AWS to edge devices so they can act locally on the data they generate, while still using the cloud for management, analytics, and durable storage",
+      "Provides caching which reduces the load on your origin servers",
+      "Provides highly scalable object storage for your static content",
+      "Improves application performance by delivering content closer to your users"
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect Amazon CloudFront is a web service that speeds up distribution of your static and dynamic web content, such as .html, .css, .js, and image files, to your users. CloudFront delivers your content through a worldwide network of data centers called edge locations. Basically, an Edge location is just a site that CloudFront uses to cache copi",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Technology and Services\nA customer is building a cloud architecture in AWS which\nshould scale horizontally or vertically in order to automatically\nadjust capacity and maintain steady, predictable performance\nat the lowest possible cost. Which of the following statements\nare tru",
+    "opts": [
+      "(Select TWO.) Upgrading to a higher EC2 instance type and adding more EC2 instances to your resource pool are both examples of Horizontal Scaling",
+      "Adding more EC2 instances to your resource pool is an example of Vertical Scaling",
+      "Upgrading to a higher EC2 instance type is an example of Horizontal Scaling",
+      "Adding more EC2 instances to your resource pool is an example of Horizontal Scaling"
+    ],
+    "c": 0,
+    "exp": "\u0000 Correct Systems that are expected to grow over time need to be built on top of a scalable architecture. Such an architecture can support growth in users, traffic, or data size with no drop-in performance. It should provide that scale in a linear manner where adding extra resources results in at least a proportional increase in ability to serve ad",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\nWhich of the following are defined as global services in AWS?",
+    "opts": [
+      "(Select TWO.) AWS Batch",
+      "AWS Identity and Access Management",
+      "Amazon DynamoDB Amazon CloudFront",
+      "Amazon RDS"
+    ],
+    "c": 0,
+    "exp": "\u0000 Correct Amazon CloudFront is a global service that delivers your content through a worldwide network of data centers called edge locations or points of presence (POPs). If your content is not already cached in an edge location, CloudFront retrieves it from an origin that youʼve identified as the source for the definitive version of the content. A",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\nWhich of the following are pillars of the AWS Well-Architected\nFramework?",
+    "opts": [
+      "(Select TWO.) Scalability",
+      "Performance Efficiency",
+      "High Availability",
+      "Sustainability Agility"
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect The Well-Architected Framework has been developed to help cloud architects build secure, high-performing, resilient, and efficient infrastructure for their applications. This is based on six pillars namely: 1. Operational Excellence 2. Security 3. Reliability 4. Performance Efficiency 5. Cost Optimization 6. Sustainability This framewor",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Security and Compliance\nYou are permitted to conduct security assessments and\npenetration testing without prior approval against which AWS\nresources?",
+    "opts": [
+      "(Select TWO.) AWS Identity and Access Management (IAM)",
+      "Amazon RDS Amazon S3",
+      "Amazon Aurora AWS Security Token Service (STS)"
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect Cloud security at AWS is the highest priority. As an AWS customer, you will benefit from a data center and network architecture built to meet the requirements of the most security-sensitive organizations. An advantage of the AWS cloud is that it allows customers to scale and innovate while maintaining a secure environment. Customers pay",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\nWhen a company uses AWS and decouple from their on-\npremises data center, they will be able to have which of the\nfollowing benefits?",
+    "opts": [
+      "(Select TWO.) Reduce time to market.",
+      "Replace low variable costs with upfront capital expenses (CAPEX).",
+      "Massive discounts for bare metal servers from",
+      "Amazon.com. Decrease your TCO."
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect As the technology has matured over the last decade, companies are moving to the cloud to lower costs, reduce complexity, and increase flexibility. The cloud provides scalable and powerful compute solutions, low-cost, reliable storage, and database technologies that meet the most demanding workload requirements. In addition, cloud techno",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Technology and Services\nWhat services will help create a highly available and scalable\nweb app in the cloud?",
+    "opts": [
+      "(Select TWO.) AWS AppConfig",
+      "Amazon EC2 Auto Scaling",
+      "Amazon AppStream 2.0",
+      "AWS ELB AWS App2Container (A2C)"
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect The purpose of automatic scaling is to automatically increase the size of your Auto Scaling group when demand goes up and decrease it when demand goes down. As capacity is increased or decreased, the Amazon EC2 instances being added or removed must be registered or deregistered with a load balancer. This enables your application to auto",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\n \nAn organization would like to boost productivity by improving\nbusiness communication channels and customer service\nexperience.\nWhich of the following AWS applications would be suggested?",
+    "opts": [
+      "(Select TWO.) Amazon Chime",
+      "AWS Transfer Family",
+      "Amazon Connect AWS Marketplace",
+      "Amazon Workspaces"
+    ],
+    "c": 0,
+    "exp": "\u0000 Correct Amazon Chime is a high-quality communications service that transforms online meetings with an easy-to-use app that works seamlessly across all your devices. With Amazon Chime, you can schedule and attend online meetings and video conferences and chat, call, and collaborate inside and outside your organization, all with a single app. Now, ",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\nWhich of the following practices demonstrate operational\nexcellence in AWS cloud?",
+    "opts": [
+      "(Select TWO.) Monitor Amazon EC2 metric consumption and adjust the instance type accordingly",
+      "Perform monthly game days on your AWS environment",
+      "Use serverless applications such as AWS Lambda",
+      "Launching your infrastructure manually via the"
+    ],
+    "c": 0,
+    "exp": "\u0000   Deploy small, incremental changes to your production servers using AWS CodeDeploy Incorrect The Well-Architected Framework has been developed to help cloud architects build secure, high-performing, resilient, and efficient infrastructure for their applications. This is based on six pillars namely: 1. Operational Excellence 2. Security 3. Reli",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\nWhich of the following capabilities of the AWS Cloud Adoption\nFramework (AWS CAF) are under the Governance perspective?",
+    "opts": [
+      "(Select TWO) Data Architecture",
+      "Data Governance"
+    ],
+    "c": 0,
+    "exp": "  Data Protection Data Curation Data Science \u0000 Incorrect Governance plays a pivotal role in the successful adoption and management of cloud solutions. The governance perspective focuses on orchestrating your cloud initiatives while maximizing organizational benefits and minimizing transformation-related risks. The AWS Cloud Adoption Framework (AW",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\nWhich of the following are advantages of Cloud Computing?",
+    "opts": [
+      "(Select TWO.) Increase speed and agility.",
+      "Trade capital expense for variable expense.",
+      "Trade variable expense for capital expense.",
+      "Achieve lower economies of scale."
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect Cloud computing is the on-demand delivery of compute power, database, storage, applications, and other IT resources via the internet with pay-as-you-go pricing. Whether you are using it to run applications that share photos to millions of mobile users or to support business critical operations, a cloud services platform provides rapid a",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Technology and Services\nWhich security services in AWS use intelligent systems and\nmachine learning to quickly identify potential security threats\nand issues in your AWS account?",
+    "opts": [
+      "(Select TWO.) Amazon Detective",
+      "AWS IAM Amazon GuardDuty",
+      "AWS Sumerian"
+    ],
+    "c": 0,
+    "exp": "\u0000   Amazon Cognito Correct Amazon Detective makes it easy to analyze, investigate, and quickly identify the root cause of potential security issues or suspicious activities. Amazon Detective automatically collects log data from your AWS resources and uses machine learning, statistical analysis, and graph theory to build a linked set of data that ",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Billing, Pricing and Support\nAmong the following payment options, which of the following\ncan be chosen when purchasing a Standard or Convertible\nReserved Instance?",
+    "opts": [
+      "(Select THREE.) Reserved payment",
+      "Deferred payment",
+      "Bill-Me-Later payment",
+      "No Upfront payment"
+    ],
+    "c": 0,
+    "exp": "\u0000 \u0000 Incorrect Reserved Instances provide you with a significant discount compared to On-Demand instance pricing. In addition, when Reserved Instances are assigned to a specific Availability Zone, they provide a capacity reservation, giving you additional confidence in your ability to launch instances when you need them. You can choose between three",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\n \nA manufacturing company is undergoing an organizational\ntransformation to focus more on its customers, aiming to\nmaximize the value delivered to them. This shift involves\npromoting team collaboration to ensure alignment with the\nfirmʼs strategic objectives.\nHow can",
+    "opts": [
+      "(Choose two.) Adopt agile methodologies for continuous improvement and rapid innovation.",
+      "Restructure teams to prioritize product-focused and value stream-oriented approaches.",
+      "Transition and upgrade legacy infrastructure through migration and modernization efforts.",
+      "Introduce new products and revenue models."
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect In todayʼs rapidly evolving business landscape, organizations constantly seek ways to stay ahead of the competition and unlock new growth opportunities. One powerful approach to achieve this is through the cloud-powered digital transformation of business processes, and a framework that facilitates this transformation is the AWS Cloud Ad",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Technology and Services\nIn which of the following occasions should you use the\nAmazon SQS in your application system?",
+    "opts": [
+      "(Select TWO.) If you require a durable storage for your application events or messages",
+      "When your application requires the use of industry-standard messaging protocols for message delivery",
+      "When you have to automate certain tasks in your workflow",
+      "If you need to decouple certain parts of your system for better fault tolerance"
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect Use Amazon SQS to transmit any volume of data, at any level of throughput, without losing messages or requiring other services to be available. SQS lets you decouple application components so that they run and fail independently, increasing the overall fault tolerance of the system. Multiple copies of every message are stored redundantl",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\nWhich of the following is the responsibility of the customer in\nthe AWS cloud?",
+    "opts": [
+      "(Select TWO.) Managing data stored in the AWS resources",
+      "Ensuring that AWS services comply with the standards required of them"
+    ],
+    "c": 0,
+    "exp": "  Upgrading chipsets to the latest commercially available product Disposal of disk drives Managing users in their AWS account \u0000 Incorrect Deploying workloads on Amazon Web Services (AWS) helps streamline time-to-market, increase business efficiency, and enhance user performance for many organizations. But as you capitalize on this strategy, it is",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Billing, Pricing and Support\nA startup plans to build a data lake using Amazon S3 as the\nprimary storage platform. Which of the following options would\nincur costs?",
+    "opts": [
+      "(Select TWO.)  ",
+      "Egress data to the internet.",
+      "Creating S3 bucket policies.",
+      "Ingress data from the internet."
+    ],
+    "c": 0,
+    "exp": "\u0000 Incorrect Amazon S3 provides an optimal foundation for a data lake because of its virtually unlimited scalability and high durability. You can seamlessly and non-disruptively increase storage from gigabytes to petabytes of content, paying only for what you use. Amazon S3 is designed to provide 99.999999999% durability. It has scalable performance",
+    "d": "D3"
+  },
+  {
+    "q": "Category: CCP – Cloud Concepts\nA company is planning to deploy a high-frequency trading\n(HFT) application that will store constantly changing financial\ndata in AWS and require low-latency access.\nWhich AWS services should be used?",
+    "opts": [
+      "(Select TWO.) Amazon S3",
+      "Amazon EFS"
+    ],
+    "c": 0,
+    "exp": "  Amazon S3 Glacier Instant Retrieval Amazon RDS AWS Snowball Edge \u0000 Correct Amazon Elastic File System (Amazon EFS) provides simple, scalable file storage for use with Amazon EC2. With Amazon EFS, storage capacity is elastic, growing and shrinking automatically as you add and remove files, so your applications have the storage when they need it.",
+    "d": "D3"
+  }
+]
