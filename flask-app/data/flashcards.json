@@ -1348,5 +1348,29 @@
     "d": "D3",
     "q": "Amazon Connect",
     "a": "Contact center cloud que permite atención al cliente a menor costo. Integra con CRM y servicios AWS."
+  },
+  {
+    "id": 226,
+    "d": "D3",
+    "q": "¿Qué son EC2 Capacity Reservations y cuándo usarlas?",
+    "a": "Reservan capacidad On-Demand en una AZ específica sin compromiso de tiempo.\n\nCaracterísticas clave:\n• NO dan descuento en precio (pagas tarifa On-Demand aunque no uses la capacidad)\n• Garantizan disponibilidad de capacidad cuando la necesites\n• Sin plazo mínimo (puedes cancelar cuando quieras)\n\nCuándo usar: cuando necesitas asegurar capacidad crítica sin querer atarte a 1-3 años.\n\nNo confundir:\n• Reserved Instances = descuento 72%, compromiso 1-3 años\n• Capacity Reservations = garantía de capacidad, precio On-Demand"
+  },
+  {
+    "id": 227,
+    "d": "D3",
+    "q": "¿Qué es AWS SAM (Serverless Application Model)?",
+    "a": "Framework open-source que simplifica el deploy de aplicaciones serverless extendiendo CloudFormation.\n\nPuntos clave:\n• Sintaxis simplificada para Lambda + API Gateway + DynamoDB\n• Se transforma en CloudFormation al hacer deploy\n• Pruebas locales con: sam local invoke\n• Deploy: sam build → sam deploy\n\nNo confundir:\n• SAM = extensión CloudFormation para serverless\n• CDK = IaC con código Python/JS/Java\n• Elastic Beanstalk = PaaS (no IaC, no serverless)"
+  },
+  {
+    "id": 228,
+    "d": "D2",
+    "q": "¿Qué es Amazon Cognito User Pools vs Identity Pools?",
+    "a": "Cognito tiene dos componentes:\n\nUser Pools:\n• Directorio de usuarios con autenticación\n• Login con usuario/contraseña O social login (Google, Facebook, Apple)\n• Hosted UI = página de login lista, sin código\n• Devuelve tokens JWT\n\nIdentity Pools:\n• Da credenciales AWS temporales a usuarios autenticados\n• Permite acceso directo a S3, DynamoDB, etc.\n\nEjemplo examen: app móvil con login de Google → Cognito User Pools with Hosted UI\n\nNo confundir: User Pools = quién eres (autenticación). Identity Pools = qué puedes hacer en AWS (autorización)."
+  },
+  {
+    "id": 229,
+    "d": "D3",
+    "q": "¿Qué es Terraform y en qué se diferencia de CloudFormation?",
+    "a": "Terraform = herramienta IaC open-source de HashiCorp (NO es servicio AWS).\n\nCaracterísticas:\n• Multi-cloud: AWS, Azure, GCP, on-premises\n• Lenguaje: HCL (HashiCorp Configuration Language)\n• State file para rastrear infraestructura\n• Módulos reutilizables\n\nDiferencias con CloudFormation:\n• CloudFormation = solo AWS, JSON/YAML, nativo AWS\n• Terraform = multi-cloud, HCL, tercero\n• CloudFormation = gratis. Terraform = gratis (OSS) o pago (Enterprise)\n\nPara el examen CCP: Terraform es la herramienta IaC popular de terceros (HashiCorp). CloudFormation es la de AWS."
   }
 ]

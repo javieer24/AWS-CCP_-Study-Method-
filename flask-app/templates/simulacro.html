@@ -425,8 +425,12 @@ createApp({
       }
     },
     encodeKeyword(text) {
-      // Extrae las primeras 3 palabras significativas como keyword de búsqueda
-      const words = (text || '').replace(/^(Amazon|AWS)\s+/i, '').split(/\s+/).slice(0, 3).join(' ');
+      // Strip "Amazon/AWS" prefix, remove parenthetical text, use first 2 words
+      const clean = (text || '')
+        .replace(/^(Amazon|AWS)\s+/i, '')
+        .replace(/\s*\([^)]*\)/g, '')
+        .trim();
+      const words = clean.split(/\s+/).slice(0, 2).join(' ');
       return encodeURIComponent(words);
     },
     finish() {

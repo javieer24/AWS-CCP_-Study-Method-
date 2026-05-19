@@ -30,10 +30,11 @@
     "ventajas": [
       "Alta disponibilidad multi-AZ",
       "Baja latencia global con edge locations",
-      "Recuperación de desastres"
+      "Recuperación de desastres",
+      "Soberanía de datos: los datos permanecen en la región elegida salvo que se muevan explícitamente (data sovereignty)"
     ],
     "tipos": [],
-    "no_confundir": "Edge Locations ≠ AZs. Edge locations son para CloudFront (CDN), no para EC2."
+    "no_confundir": "Edge Locations ≠ AZs. Edge locations son para CloudFront (CDN), no para EC2. Data stored in a Region stays in that Region unless explicitly moved."
   },
   {
     "id": 3,
@@ -247,9 +248,10 @@
       "Reserved (1-3 años): hasta 72% descuento, cargas estables",
       "Spot: hasta 90% descuento, puede interrumpirse",
       "Dedicated Host: licencias por servidor",
-      "Savings Plans: compromiso de $ por hora"
+      "Savings Plans: compromiso de $ por hora, más flexible que Reserved",
+      "Capacity Reservations: reserva capacidad On-Demand en una AZ sin compromiso de tiempo. Garantiza disponibilidad, pagas aunque no uses."
     ],
-    "no_confundir": "EC2 = IaaS (gestionas el SO). Beanstalk = PaaS (solo el código). Lambda = Serverless (solo la función)."
+    "no_confundir": "EC2 = IaaS (gestionas el SO). Beanstalk = PaaS (solo el código). Lambda = Serverless (solo la función). Capacity Reservations ≠ Reserved Instances: CR reserva capacidad, RI da descuento por compromiso de tiempo."
   },
   {
     "id": 21,
@@ -402,7 +404,7 @@
       "Beanstalk: gratis, pagas instancias subyacentes"
     ],
     "tipos": [],
-    "no_confundir": "CloudFormation ≠ Beanstalk. CloudFormation = infra genérica. Beanstalk = apps web específicamente. CDK genera CloudFormation."
+    "no_confundir": "CloudFormation ≠ Beanstalk. CloudFormation = infra genérica. Beanstalk = apps web específicamente. CDK genera CloudFormation. Terraform = herramienta IaC de HashiCorp (open-source, multi-cloud, usa HCL), NO es un servicio AWS. SAM (Serverless Application Model) = extensión de CloudFormation para Lambda + API Gateway + DynamoDB."
   },
   {
     "id": 30,
@@ -489,12 +491,12 @@
     "ventajas": [
       "Basic: gratis, 7 checks Trusted Advisor, Health Dashboard",
       "Developer: email horario laboral, 1 contacto, para dev/test",
-      "Business: 24/7 teléfono, full Trusted Advisor, <4h urgente/<1h crítico",
+      "Business: 24/7 teléfono, full Trusted Advisor, <4h urgente/<1h crítico, acceso a AWS Support API (programático)",
       "Enterprise On-Ramp: grupo de TAMs, <30min crítico",
       "Enterprise: TAM designado, <15min crítico, Concierge Support Team"
     ],
     "tipos": [],
-    "no_confundir": "Concierge Support Team = solo Enterprise. TAM = Enterprise On-Ramp (grupo) y Enterprise (designado). Business: primero con soporte telefónico 24/7."
+    "no_confundir": "Concierge Support Team = solo Enterprise. TAM = Enterprise On-Ramp (grupo) y Enterprise (designado). Business: primero con soporte telefónico 24/7. Business: plan mínimo con acceso a la AWS Support API para gestión programática de casos."
   },
   {
     "id": 43,
@@ -511,5 +513,83 @@
     ],
     "tipos": [],
     "no_confundir": "SCP ≠ IAM Policy. SCP establece límites máximos de permisos por cuenta/OU. IAM dentro de la cuenta gestiona usuarios específicos."
+  },
+  {
+    "id": 44,
+    "d": "D2",
+    "categoria": "Certificados Privados",
+    "servicio": "ACM Private CA (AWS Private Certificate Authority)",
+    "que_es": "Autoridad de certificación privada gestionada: crea y gestiona CAs privadas para emitir certificados SSL/TLS para recursos internos (intranets, microservicios, VPNs).",
+    "cuando_usar": "Cuando necesitas certificados para recursos internos que no deben ser de confianza pública. Diferente de ACM público (que es para sitios web públicos).",
+    "ventajas": [
+      "Crea CAs raíz y subordinadas propias",
+      "Emite certificados privados para hosts internos",
+      "Auditoría con CloudTrail",
+      "Integra con servicios AWS vía IAM"
+    ],
+    "tipos": [
+      "ACM (público): certificados SSL/TLS GRATUITOS para sitios web públicos (ALB, CloudFront)",
+      "ACM Private CA: certificados PRIVADOS de pago para recursos internos"
+    ],
+    "no_confundir": "ACM estándar = certificados públicos gratuitos para internet. ACM Private CA = CA privada de pago para uso interno. Private CA puede exportarse; los certificados públicos de ACM NO se pueden exportar."
+  },
+  {
+    "id": 45,
+    "d": "D2",
+    "categoria": "Identidad y Acceso",
+    "servicio": "Amazon Cognito",
+    "que_es": "Servicio de autenticación y autorización para apps web y móviles. Gestiona el registro, inicio de sesión y control de acceso de usuarios.",
+    "cuando_usar": "Apps que necesitan autenticación de usuarios con soporte para login social (Google, Facebook, Amazon) o proveedores corporativos (SAML/OIDC).",
+    "ventajas": [
+      "Millones de usuarios, alta disponibilidad",
+      "Integración con redes sociales (Google, Facebook, Apple)",
+      "Tokens JWT estándar",
+      "MFA y verificación de correo/teléfono incluidos"
+    ],
+    "tipos": [
+      "Cognito User Pools: directorio de usuarios con autenticación. Hosted UI = página de login lista con social logins (Google, Facebook, Apple)",
+      "Cognito Identity Pools: credenciales AWS temporales para acceder a servicios AWS directamente desde la app"
+    ],
+    "no_confundir": "User Pools = gestiona usuarios y autenticación (quién eres). Identity Pools = da acceso a recursos AWS (qué puedes hacer). Hosted UI = UI de login preconstruida con soporte social login incluido."
+  },
+  {
+    "id": 46,
+    "d": "D3",
+    "categoria": "Serverless / IaC",
+    "servicio": "AWS SAM (Serverless Application Model)",
+    "que_es": "Framework open-source que simplifica el despliegue de aplicaciones serverless. Extiende CloudFormation con recursos simplificados para Lambda, API Gateway y DynamoDB.",
+    "cuando_usar": "Construir y desplegar aplicaciones serverless (Lambda + API Gateway) con menos código IaC que CloudFormation puro.",
+    "ventajas": [
+      "Sintaxis simplificada: AWS::Serverless::Function en lugar de definiciones CloudFormation largas",
+      "CLI local: sam local invoke para probar Lambda sin desplegar",
+      "Genera CloudFormation internamente",
+      "Soporte nativo de CI/CD con CodePipeline"
+    ],
+    "tipos": [
+      "Transform: SAM::2016-10-31 en template → convierte a CloudFormation",
+      "sam build / sam deploy: construye y despliega la app",
+      "sam local: testing local de Lambda y API Gateway"
+    ],
+    "no_confundir": "SAM = extensión de CloudFormation para serverless. CDK = IaC con código de programación (Python/JS). Serverless Framework = alternativa open-source de terceros similar a SAM pero multi-cloud."
+  },
+  {
+    "id": 47,
+    "d": "D3",
+    "categoria": "Machine Learning",
+    "servicio": "Amazon Personalize",
+    "que_es": "Servicio ML gestionado para crear motores de recomendación personalizados en tiempo real usando tus propios datos (compras, clics, historial).",
+    "cuando_usar": "E-commerce (productos recomendados), plataformas de contenido (películas, música), apps con feeds personalizados.",
+    "ventajas": [
+      "No requiere expertise en ML",
+      "Algoritmos usados internamente por Amazon.com",
+      "Recomendaciones en tiempo real vía API",
+      "Se entrena con tus datos históricos"
+    ],
+    "tipos": [
+      "User Personalization: recomendaciones por usuario",
+      "Similar Items: ítems similares a uno dado",
+      "Personalized Ranking: reordena resultados para cada usuario"
+    ],
+    "no_confundir": "Personalize = recomendaciones con tus datos. Kendra = búsqueda inteligente de documentos. SageMaker = construcción de modelos ML personalizados. Rekognition = análisis de imágenes."
   }
 ]

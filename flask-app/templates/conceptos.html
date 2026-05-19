@@ -133,14 +133,17 @@ createApp({
       return this.conceptos.filter(c =>
         c.servicio.toLowerCase().includes(q) ||
         c.que_es.toLowerCase().includes(q) ||
+        c.cuando_usar.toLowerCase().includes(q) ||
         c.categoria.toLowerCase().includes(q) ||
-        (c.no_confundir && c.no_confundir.toLowerCase().includes(q))
+        (c.no_confundir && c.no_confundir.toLowerCase().includes(q)) ||
+        (c.tipos && c.tipos.some(t => t.toLowerCase().includes(q))) ||
+        (c.ventajas && c.ventajas.some(v => v.toLowerCase().includes(q)))
       );
     }
   },
   mounted() {
-    if (this.search && this.filtered.length === 1) {
-      this.open = [this.filtered[0].id];
+    if (this.search && this.filtered.length <= 3) {
+      this.open = this.filtered.map(c => c.id);
     }
   },
   methods: {

@@ -1,0 +1,415 @@
+====================================================
+PREGUNTAS — MODELO DE RESPONSABILIDAD COMPARTIDA
+AWS CCP CLF-C02 — Para repasar con tu jefe
+====================================================
+
+RESUMEN CLAVE
+--------------
+| Responsabilidad                                 | Quien      |
+| Hardware, red, hiper visor, DC fisico           | AWS        |
+| Guest OS en EC2, security groups, datos, IAM    | Cliente    |
+| Patch management, Awareness & Training          | Compartido |
+| Managed services (RDS, Lambda) — infraestructura| AWS        |
+| Managed services (RDS, Lambda) — datos y codigo | Cliente    |
+
+====================================================
+
+1. [D2] Lambda — Caracteristica del modelo
+-------------------------------------------
+Which of the following is a characteristic of the AWS Shared
+Responsibility Model for serverless services like Lambda?
+
+A) Both parties share code security equally
+B) AWS manages the underlying compute and runtime; customer manages
+   code and data  <-- CORRECTA
+C) Customer manages runtime patching
+D) Customer manages the container orchestration
+
+Explicacion: For Lambda, AWS manages all infrastructure, runtime
+patching, and underlying compute; customers are responsible only
+for their code and data.
+
+----------------------------------------------------
+
+2. [D2] Quien parchea el HIPERVISOR de EC2?
+--------------------------------------------
+Which AWS service is responsible for patching the underlying
+hypervisor of an EC2 instance?
+
+A) Both AWS and the customer
+B) The AMI provider
+C) AWS  <-- CORRECTA
+D) The customer
+
+Explicacion: Under the Shared Responsibility Model, AWS manages and
+patches the host OS (hypervisor). Customers patch the guest OS
+inside their instances.
+
+----------------------------------------------------
+
+3. [D2] Quien parchea el GUEST OS de EC2?
+------------------------------------------
+Under the Shared Responsibility Model, who is responsible for
+patching the guest operating system on an Amazon EC2 instance?
+
+A) The customer  <-- CORRECTA
+B) AWS
+C) Amazon EC2 service team
+D) The data center provider
+
+Explicacion: For EC2, the customer is responsible for patching
+the guest OS running inside the instance; AWS only patches the
+hypervisor.
+
+----------------------------------------------------
+
+4. [D3] Host OS de EC2 — de quien es?
+--------------------------------------
+In the AWS Shared Responsibility Model, whose responsibility is it
+to patch the host operating system of an Amazon EC2 instance?
+
+A) Customer
+B) AWS  <-- CORRECTA
+C) Neither AWS nor the customer
+D) Both AWS and the customer
+
+Explicacion: AWS operates, manages, and controls the components
+from the host operating system and virtualization layer down to
+the physical security of the facilities.
+
+----------------------------------------------------
+
+5. [D2] Servicio donde AWS es TOTALMENTE responsable del parcheo
+-----------------------------------------------------------------
+Which of the following services is AWS FULLY responsible for
+patching under the Shared Responsibility Model?
+
+A) Customer applications on AWS
+B) Amazon EC2 guest OS
+C) Amazon RDS database engine  <-- CORRECTA
+D) Amazon ECS container OS
+
+Explicacion: For RDS (a managed service), AWS is responsible for
+patching the database engine. Customers manage their data and
+configurations.
+
+----------------------------------------------------
+
+6. [D2] RDS managed service — responsabilidad de AWS
+-----------------------------------------------------
+Under the Shared Responsibility Model, which item is AWS
+responsible for in a managed service like Amazon RDS?
+
+A) Encrypting application data
+B) Patching the database engine  <-- CORRECTA
+C) Database schema design
+D) Database user permissions
+
+Explicacion: For managed services like RDS, AWS takes
+responsibility for patching and maintaining the database engine
+software.
+
+----------------------------------------------------
+
+7. [D2] Seguridad fisica de los data centers
+---------------------------------------------
+What does the AWS Shared Responsibility Model state about physical
+security of AWS data centers?
+
+A) Customers share responsibility for physical security
+B) Customers must audit physical security annually
+C) Third-party auditors manage physical security
+D) AWS is solely responsible for physical security  <-- CORRECTA
+
+Explicacion: Physical security of AWS data centers (including
+facilities, hardware, and networking) is entirely AWS's
+responsibility.
+
+----------------------------------------------------
+
+8. [D2] Responsabilidad SIEMPRE del cliente
+--------------------------------------------
+Under the Shared Responsibility Model, which of the following is
+always the CUSTOMER's responsibility?
+
+A) Physical security of data centers
+B) Patching the hypervisor
+C) Network infrastructure maintenance
+D) Customer data and access controls  <-- CORRECTA
+
+Explicacion: Customer data, access management, and what you put
+INTO AWS services are always the customer's responsibility
+regardless of service type.
+
+----------------------------------------------------
+
+9. [D2] "Security OF the cloud"
+--------------------------------
+Which of the following BEST describes the 'security of the cloud'
+in the Shared Responsibility Model?
+
+A) Shared responsibility between AWS and the customer
+B) AWS responsibility for infrastructure, hardware, and global
+   network  <-- CORRECTA
+C) Customer-managed security controls
+D) Customer responsibility for data encryption
+
+Explicacion: 'Security of the cloud' is AWS's responsibility —
+including the physical infrastructure, hardware, software,
+networking, and global facilities.
+
+----------------------------------------------------
+
+10. [D2] Responsabilidad COMPARTIDA por AMBOS
+----------------------------------------------
+Which of the following is a responsibility shared by BOTH AWS and
+the customer under the Shared Responsibility Model?
+
+A) Configuration of security groups
+B) Patch management  <-- CORRECTA
+C) Patching guest OS on EC2
+D) Physical data center security
+
+Explicacion: Patch management is shared: AWS patches infrastructure
+and managed services; customers patch guest OS and applications on
+IaaS like EC2.
+
+----------------------------------------------------
+
+11. [D2] Lambda — responsabilidad del cliente
+----------------------------------------------
+Which of the following represents the CUSTOMER's responsibility
+under the Shared Responsibility Model for AWS Lambda?
+
+A) Patching the underlying servers
+B) Managing the container runtime
+C) Writing and securing the function code and its data  <-- CORRECTA
+D) Maintaining the network infrastructure
+
+Explicacion: With Lambda, AWS handles all infrastructure;
+customers are responsible for their function code and the data
+it processes.
+
+----------------------------------------------------
+
+12. [D2] Red e infraestructura de virtualizacion
+-------------------------------------------------
+Under the Shared Responsibility Model, network infrastructure and
+virtualization are managed by which party?
+
+A) The customer
+B) Third-party vendors
+C) Both equally
+D) AWS  <-- CORRECTA
+
+Explicacion: AWS manages the underlying network infrastructure and
+virtualization layer as part of the 'security of the cloud'
+responsibility.
+
+----------------------------------------------------
+
+13. [D2] S3 — responsabilidad del cliente
+------------------------------------------
+Under the Shared Responsibility Model, which of the following is
+the customer's responsibility in Amazon S3?
+
+A) Physical storage media
+B) S3 infrastructure maintenance
+C) Patching the S3 service
+D) Bucket policies and access controls  <-- CORRECTA
+
+Explicacion: In S3, AWS manages the infrastructure; customers are
+responsible for bucket policies, ACLs, and controlling who can
+access their data.
+
+----------------------------------------------------
+
+14. [D2] Security groups en EC2
+--------------------------------
+Under the Shared Responsibility Model, who is responsible for
+configuring security groups in Amazon EC2?
+
+A) Both AWS and the customer equally
+B) The customer  <-- CORRECTA
+C) AWS
+D) The data center provider
+
+Explicacion: Security groups are customer-configured firewall
+rules — the customer decides what traffic to allow or deny into
+their EC2 instances.
+
+----------------------------------------------------
+
+15. [D2] Control COMPARTIDO — Awareness & Training  (en espanol)
+-----------------------------------------------------------------
+En el Modelo de Responsabilidad Compartida, cual de los siguientes
+es un control COMPARTIDO entre AWS y el cliente?
+
+A) Controles fisicos y ambientales del datacenter
+B) Concienciacion y formacion (Awareness & Training)  <-- CORRECTA
+C) Cifrado del lado del cliente
+D) Mantenimiento del hipervisor
+
+Explicacion: Awareness & Training es un control compartido: AWS
+forma a sus empleados en seguridad, y el cliente debe formar a los
+suyos en buenas practicas de seguridad cloud.
+
+====================================================
+TOTAL: 15 preguntas — principalmente D2 (Seguridad), 1 en D3
+====================================================
+
+
+
+
+====================================================
+ANALISIS DE ERRORES — SIMULACRO D1 (20 preguntas)
+====================================================
+
+ERRORES COMETIDOS
+------------------
+
+ERROR 1 — Tagging policies en multiples cuentas
+  Tu respuesta:  Service Control Policies (SCPs)
+  Correcta:      AWS Config rules
+  Por que falle: Los SCPs controlan QUE ACCIONES pueden hacerse en
+                 una cuenta, no verifican si los recursos tienen tags.
+                 AWS Config es el servicio de CUMPLIMIENTO: detecta
+                 recursos que no cumplen una regla (como falta de tags)
+                 y lanza alertas.
+  Truco:         SCP = control de permisos de cuenta
+                 Config = auditoria y cumplimiento de configuracion
+
+ERROR 2 — Estrategia DR con entorno minimal siempre encendido
+  Tu respuesta:  Backup and restore
+  Correcta:      Warm standby
+  Por que falle: Confundiste los 4 niveles de DR. Ver tabla abajo.
+
+ERROR 3 — Estrategia DR con menor RTO y mayor costo
+  Tu respuesta:  Backup and restore (el de MAYOR RTO y MENOR costo)
+  Correcta:      Multi-site active/active
+  Por que falle: Confundiste los extremos de la escala DR.
+                 Backup & Restore es el mas BARATO y el mas LENTO
+                 en recuperarse (mayor RTO). Multi-site es lo opuesto.
+
+  TABLA DE ESTRATEGIAS DR (de mas lenta a mas rapida):
+  -------------------------------------------------------
+  | Estrategia          | RTO    | Costo  | Como funciona        |
+  | Backup & Restore    | Horas  | Minimo | Solo backups, sin    |
+  |                     |        |        | infra activa         |
+  | Pilot Light         | Minutos| Bajo   | Solo BD y core       |
+  |                     |        |        | encendido, minimo    |
+  | Warm Standby        | Minutos| Medio  | Version reducida     |
+  |                     |        |        | SIEMPRE corriendo    |
+  | Multi-site          | Segundos| Maximo| Produccion completa  |
+  | Active/Active       |        |        | en 2+ sitios a la vez|
+  -------------------------------------------------------
+
+ERROR 4 — High durability en S3
+  Tu respuesta:  Data is always accessible with low latency
+  Correcta:      Data stored is not lost (99.999999999% durability)
+  Por que falle: Confundiste DURABILIDAD con DISPONIBILIDAD/LATENCIA.
+  Truco:
+    Durabilidad  = los datos NO SE PIERDEN (11 nueves = 99.999999999%)
+    Disponibilidad = los datos son ACCESIBLES cuando los necesitas
+    Latencia     = que tan RAPIDO llegan los datos
+
+ERROR 5 — Crear y gestionar usuarios, grupos y permisos
+  Tu respuesta:  AWS Organizations
+  Correcta:      AWS IAM
+  Por que falle: Confundiste el nivel de gestion.
+  Truco:
+    Organizations = gestiona CUENTAS AWS (billing, SCPs entre cuentas)
+    IAM           = gestiona USUARIOS, GRUPOS y PERMISOS dentro
+                    de una cuenta
+
+ERROR 6 — Cumplimiento automatico contra PCI DSS o HIPAA
+  Tu respuesta:  AWS Artifact
+  Correcta:      AWS Security Hub
+  Por que falle: Confundiste documentacion con verificacion activa.
+  Truco:
+    Artifact     = DOCUMENTOS de cumplimiento (reportes, certificados,
+                   acuerdos como BAA para HIPAA) — solo descarga PDFs
+    Security Hub = CHECKS AUTOMATICOS que verifican si tu entorno
+                   cumple con PCI DSS, HIPAA, CIS Benchmark, etc.
+
+ERROR 7 — Agregar logs de multiples cuentas para analisis
+  Tu respuesta:  Amazon CloudWatch
+  Correcta:      AWS CloudTrail con CloudTrail Lake o S3
+  Por que falle: Confundiste los servicios de observabilidad.
+  Truco:
+    CloudWatch   = METRICAS y MONITOREO (CPU, memoria, alarmas)
+    CloudTrail   = AUDITORIA de llamadas API (quien hizo que y cuando)
+                   Puede centralizar logs de multiples cuentas en S3
+
+ERROR 8 — Detectar amenazas con ML analizando CloudTrail/VPC/DNS
+  Tu respuesta:  AWS WAF
+  Correcta:      Amazon GuardDuty
+  Por que falle: Confundiste proteccion reactiva con deteccion activa.
+  Truco:
+    WAF          = BLOQUEA trafico web malicioso (capa 7, HTTP)
+                   Lo configuras tu con reglas
+    GuardDuty    = DETECTA amenazas automaticamente usando ML
+                   Analiza CloudTrail + VPC Flow Logs + DNS logs
+                   Se integra con Network Firewall para bloquear
+
+ERROR 9 — Quien parchea el hipervisor de EC2
+  Tu respuesta:  Both AWS and the customer
+  Correcta:      AWS
+  Por que falle: Ver preguntas de Responsabilidad Compartida arriba.
+
+====================================================
+PATRON DE ERRORES — DONDE ENFOCARTE
+====================================================
+
+PRIORIDAD ALTA (3+ errores relacionados):
+
+  [1] SERVICIOS DE SEGURIDAD — D2 (4 errores)
+      Debes distinguir claramente:
+      - GuardDuty  vs  WAF
+      - Security Hub  vs  Artifact
+      - CloudTrail  vs  CloudWatch
+      - Config  vs  SCPs
+      Estudiar: flashcards D2, seccion de servicios de seguridad
+
+  [2] DISASTER RECOVERY — D3 (2 errores consecutivos)
+      Memorizar la tabla de 4 estrategias con su RTO y costo.
+      Este tema suele aparecer 2-3 veces en el examen real.
+      Estudiar: flashcards D3, buscar "DR strategies AWS"
+
+PRIORIDAD MEDIA (conceptos puntuales):
+
+  [3] CONCEPTOS FUNDAMENTALES S3 — D3
+      Durabilidad vs Disponibilidad vs Latencia
+      S3 = 11 nueves de durabilidad, no de disponibilidad
+
+  [4] IAM vs Organizations — D1/D2
+      Organizations = nivel de cuenta
+      IAM = nivel de usuario/permiso dentro de la cuenta
+
+  [5] MODELO DE RESPONSABILIDAD COMPARTIDA — D2
+      Ver las 15 preguntas de la seccion anterior.
+      Especialmente: hipervisor = AWS, guest OS = cliente
+
+====================================================
+PLAN DE ACCION RECOMENDADO
+====================================================
+
+Sesion con tu jefe:
+  1. Repasar tabla DR (RTO, RPO, costo de cada estrategia)
+  2. Hacer drill de servicios de seguridad: GuardDuty/WAF/Config/
+     Security Hub/Artifact/CloudTrail/CloudWatch
+  3. Repasar las 15 preguntas de Responsabilidad Compartida
+     que estan en la parte superior de este archivo
+
+Por tu cuenta:
+  - Flashcards D2 hasta memorizar todos los servicios de seguridad
+  - Flashcards D3 seccion DR
+  - Simulacro D2 de 20 preguntas para medir mejora
+
+====================================================
+PUNTAJE DE REFERENCIA
+====================================================
+  Simulacro actual (D1, 20q): ~55% estimado
+  Minimo para aprobar el examen real: 700/1000 (aprox 70%)
+  Objetivo recomendado antes del examen: 80%+ en cada dominio
+====================================================
