@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Study Portal</title>
+<style>
+  :root{
+    --bg:#0D1117;
+    --panel:#161b22;
+    --panel-2:#1c2128;
+    --border:#30363d;
+    --orange:#FF9900;
+    --orange-dim:#b86f00;
+    --text:#e6edf3;
+    --text-dim:#8b949e;
+    --green:#3fb950;
+    --red:#8b949e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  header{
+    padding:32px 24px 16px;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+    background:#0D1117dd;
+  }
+  header h1{
+    margin:0 0 6px;
+    font-size:28px;
+    color:var(--orange);
+    letter-spacing:0.5px;
+  }
+  header p{
+    margin:0;
+    color:var(--text-dim);
+    font-size:14px;
+  }
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:32px 24px 64px;
+  }
+  h2.section-title{
+    font-size:18px;
+    color:var(--orange);
+    border-bottom:1px solid var(--border);
+    padding-bottom:8px;
+    margin:36px 0 18px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:18px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    transition:border-color .15s ease;
+  }
+  .card.active{border-color:var(--border);}
+  .card.active:hover{border-color:var(--orange-dim);}
+  .card.pending{
+    opacity:0.55;
+    filter:grayscale(0.4);
+  }
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:8px;
+  }
+  .card-name{
+    font-size:16px;
+    font-weight:600;
+    color:var(--text);
+  }
+  .card-id{
+    font-size:11px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+  }
+  .badge{
+    font-size:11px;
+    font-weight:600;
+    padding:3px 8px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .badge.active{background:rgba(255,153,0,0.15);color:var(--orange);border:1px solid var(--orange-dim);}
+  .badge.pending{background:rgba(139,148,158,0.15);color:var(--text-dim);border:1px solid var(--border);}
+  .status-line{
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-height:18px;
+  }
+  .dot-running{color:var(--green);}
+  .dot-checking{color:var(--text-dim);}
+  .dot-down{color:var(--text-dim);}
+  .hint{
+    font-size:11px;
+    color:var(--text-dim);
+    margin:0;
+  }
+  .links{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:auto;
+  }
+  .links a{
+    font-size:13px;
+    text-decoration:none;
+    padding:6px 10px;
+    border-radius:6px;
+    border:1px solid var(--border);
+    color:var(--text);
+  }
+  .links a.primary{
+    background:var(--orange);
+    color:#0D1117;
+    border-color:var(--orange);
+    font-weight:600;
+  }
+  .links a.secondary{
+    color:var(--text-dim);
+  }
+  .links a:hover{border-color:var(--orange-dim);}
+  .pending-label{
+    font-size:13px;
+    color:var(--text-dim);
+    margin:0;
+  }
+  .roadmap{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .roadmap li{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px 14px;
+    font-size:14px;
+  }
+  .roadmap .num{
+    color:var(--orange);
+    font-weight:700;
+    width:22px;
+  }
+  .roadmap .status-tag{
+    margin-left:auto;
+    font-size:11px;
+    color:var(--text-dim);
+  }
+  .error-box{
+    background:var(--panel);
+    border:1px solid var(--orange-dim);
+    border-radius:10px;
+    padding:24px;
+    text-align:center;
+    color:var(--text-dim);
+  }
+  .error-box strong{color:var(--orange);}
+  code{
+    background:var(--panel-2);
+    padding:2px 6px;
+    border-radius:4px;
+    color:var(--orange);
+  }
+  footer{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:12px;
+    padding:24px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AWS Certification Study Portal</h1>
+  <p>Punto de entrada unico a todos los metodos de estudio</p>
+</header>
+
+<main>
+  <h2 class="section-title">Certificaciones</h2>
+  <div id="cards" class="grid">
+    <div class="error-box">Cargando certificaciones...</div>
+  </div>
+
+  <h2 class="section-title">Roadmap</h2>
+  <ul id="roadmap" class="roadmap"></ul>
+</main>
+
+<footer>
+  AWS-CCP Study Method &mdash; portal estatico, sin build step
+</footer>
+
+<script>
+(function () {
+  const cardsEl = document.getElementById('cards');
+  const roadmapEl = document.getElementById('roadmap');
+  const CONFIG_PATH = '../certs.config.json';
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  async function fetchConfig(retries, delayMs) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const res = await fetch(CONFIG_PATH, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } catch (err) {
+        if (attempt === retries) throw err;
+        await new Promise(function (r) { setTimeout(r, delayMs); });
+      }
+    }
+  }
+
+  function renderError() {
+    cardsEl.innerHTML =
+      '<div class="error-box" style="grid-column:1/-1;">' +
+      '<strong>No se pudo cargar certs.config.json</strong><br><br>' +
+      'Este archivo deberia estar en la raiz del repositorio, junto a la carpeta <code>portal/</code>. ' +
+      'Puede que todavia se este creando o que falte. Reintenta recargando la pagina en unos segundos, ' +
+      'o verifica que <code>certs.config.json</code> exista en la raiz del proyecto.' +
+      '</div>';
+    roadmapEl.innerHTML = '<li>Roadmap no disponible sin certs.config.json</li>';
+  }
+
+  function buildCard(cert) {
+    const card = document.createElement('div');
+    const isActive = cert.status === 'active';
+    card.className = 'card ' + (isActive ? 'active' : 'pending');
+
+    const top = document.createElement('div');
+    top.className = 'card-top';
+    top.innerHTML =
+      '<div>' +
+        '<div class="card-name">' + escapeHtml(cert.name || cert.id) + '</div>' +
+        '<div class="card-id">' + escapeHtml(cert.id) + '</div>' +
+      '</div>' +
+      '<span class="badge ' + (isActive ? 'active' : 'pending') + '">' + (isActive ? 'ACTIVE' : 'PENDING') + '</span>';
+    card.appendChild(top);
+
+    if (!isActive) {
+      const p = document.createElement('p');
+      p.className = 'pending-label';
+      p.textContent = 'Proximamente';
+      card.appendChild(p);
+      return card;
+    }
+
+    const statusLine = document.createElement('div');
+    statusLine.className = 'status-line';
+    statusLine.id = 'status-' + cert.id;
+    statusLine.innerHTML = '<span class="dot-checking">&#9675; Comprobando...</span>';
+    card.appendChild(statusLine);
+
+    const hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = 'Si no esta corriendo: scripts/start-all.ps1';
+    card.appendChild(hint);
+
+    const links = document.createElement('div');
+    links.className = 'links';
+
+    const frontendPort = cert.frontendPort;
+    const standaloneHtml = cert.standaloneHtml;
+
+    if (frontendPort) {
+      const a = document.createElement('a');
+      a.className = 'primary';
+      a.href = 'http://localhost:' + frontendPort;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = 'Abrir app (puerto ' + frontendPort + ')';
+      links.appendChild(a);
+    }
+
+    if (standaloneHtml) {
+      const a2 = document.createElement('a');
+      a2.className = 'secondary';
+      a2.href = '../' + standaloneHtml;
+      a2.target = '_blank';
+      a2.rel = 'noopener noreferrer';
+      a2.textContent = 'Version standalone';
+      links.appendChild(a2);
+    }
+
+    card.appendChild(links);
+
+    if (frontendPort) {
+      checkRunning(cert.id, frontendPort);
+    } else {
+      statusLine.innerHTML = '<span class="dot-down">&#9675; Puerto no configurado</span>';
+    }
+
+    return card;
+  }
+
+  async function checkRunning(id, port) {
+    const el = document.getElementById('status-' + id);
+    if (!el) return;
+    try {
+      await fetch('http://localhost:' + port, {
+        signal: AbortSignal.timeout(1500),
+        mode: 'no-cors'
+      });
+      // Any settled promise (even an opaque no-cors response) means the
+      // port answered -> server is up.
+      el.innerHTML = '<span class="dot-running">&#9679; Corriendo</span>';
+    } catch (err) {
+      el.innerHTML = '<span class="dot-down">&#9675; No iniciado &mdash; corre scripts/start-all.ps1</span>';
+    }
+  }
+
+  function renderRoadmap(certs) {
+    roadmapEl.innerHTML = '';
+    certs.forEach(function (cert, idx) {
+      const li = document.createElement('li');
+      li.innerHTML =
+        '<span class="num">' + (idx + 1) + '</span>' +
+        '<span>' + escapeHtml(cert.name || cert.id) + '</span>' +
+        '<span class="status-tag">' + (cert.status === 'active' ? 'en progreso' : 'pendiente') + '</span>';
+      roadmapEl.appendChild(li);
+    });
+  }
+
+  async function init() {
+    let data;
+    try {
+      // Registry may be mid-creation by another process; retry briefly.
+      data = await fetchConfig(4, 800);
+    } catch (err) {
+      renderError();
+      return;
+    }
+
+    const certs = (data && Array.isArray(data.certifications)) ? data.certifications : null;
+    if (!certs) {
+      renderError();
+      return;
+    }
+
+    cardsEl.innerHTML = '';
+    certs.forEach(function (cert) {
+      cardsEl.appendChild(buildCard(cert));
+    });
+    renderRoadmap(certs);
+  }
+
+  init();
+})();
+</script>
+
+</body>
+</html>

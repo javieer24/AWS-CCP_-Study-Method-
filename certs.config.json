@@ -1,0 +1,63 @@
+{
+  "_comment": "Port reservation sequence: backend 8000+n, frontend 5173+n, assigned in folder-creation order. ccp=8000/5173, saa-c03=8001/5174, developer=8002/5175, cloudops=8003/5176, devops-pro=8004/5177, security-specialty=8005/5178, sap-c03=8006/5179. Flip status to 'active' and fill in ports/folder/standaloneHtml when a pending cert's app is built.",
+  "certifications": [
+    {
+      "id": "ccp",
+      "name": "Cloud Practitioner (CCP)",
+      "status": "active",
+      "backendPort": 8000,
+      "frontendPort": 5173,
+      "folder": "certifications/CCP",
+      "standaloneHtml": "certifications/CCP/aws-ccp-study.html"
+    },
+    {
+      "id": "saa-c03",
+      "name": "Solutions Architect Associate (SAA-C03)",
+      "status": "active",
+      "backendPort": 8001,
+      "frontendPort": 5174,
+      "folder": "certifications/SAA-C03",
+      "standaloneHtml": "certifications/SAA-C03/aws-saa-study.html"
+    },
+    {
+      "id": "developer",
+      "name": "Developer Associate",
+      "status": "pending",
+      "backendPort": 8002,
+      "frontendPort": 5175,
+      "folder": "certifications/Developer"
+    },
+    {
+      "id": "cloudops",
+      "name": "CloudOps Associate",
+      "status": "pending",
+      "backendPort": 8003,
+      "frontendPort": 5176,
+      "folder": "certifications/CloudOps-Associate"
+    },
+    {
+      "id": "devops-pro",
+      "name": "DevOps Professional",
+      "status": "pending",
+      "backendPort": 8004,
+      "frontendPort": 5177,
+      "folder": "certifications/DevOps-Professional"
+    },
+    {
+      "id": "security-specialty",
+      "name": "Security Specialty",
+      "status": "pending",
+      "backendPort": 8005,
+      "frontendPort": 5178,
+      "folder": "certifications/Security-Specialty"
+    },
+    {
+      "id": "sap-c03",
+      "name": "Solutions Architect Professional",
+      "status": "pending",
+      "backendPort": 8006,
+      "frontendPort": 5179,
+      "folder": "certifications/SAP-C03-Professional"
+    }
+  ]
+}
