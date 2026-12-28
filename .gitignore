@@ -17,6 +17,10 @@
 certifications/SAA-C03/SAAC03.pdf
 certifications/*/questions_incoming/*.pdf
 
+# Copia generada en cada arranque por scripts/start-all.ps1 (no es fuente)
+portal/certs.config.json
+scripts/.running-pids.json
+
 # Documentos internos sensibles
 docs/internal/
 dato_cifrado.txt
