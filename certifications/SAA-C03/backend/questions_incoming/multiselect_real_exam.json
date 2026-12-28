@@ -1,0 +1,446 @@
+[
+  {
+    "question": "The DevOps team at an e-commerce company has deployed a fleet of Amazon EC2 instances under an Auto Scaling group (ASG). The instances span two Availability Zones (AZs) within the us-east-1 region, behind an Application Load Balancer (ALB). As part of a test run, two instances in AZ A were manually terminated, causing the AZs to have unbalanced resources. Later that day, another instance in AZ B was detected as unhealthy by the ALB's health check. Can you identify the correct outcomes for these events? (Select two)",
+    "options": [
+      "Amazon EC2 Auto Scaling creates a new scaling activity to terminate the unhealthy instance and launch the new instance simultaneously",
+      "As the resources are unbalanced in the Availability Zones, Amazon EC2 Auto Scaling will compensate by rebalancing. When rebalancing, Auto Scaling terminates old instances before launching new instances, so that rebalancing does not cause extra instances to be launched",
+      "Amazon EC2 Auto Scaling creates a new scaling activity for terminating the unhealthy instance and then terminates it. Later, another scaling activity launches a new instance to replace the terminated instance",
+      "As the resources are unbalanced in the Availability Zones, Amazon EC2 Auto Scaling will compensate by rebalancing. When rebalancing, Auto Scaling launches new instances before terminating the old ones, so that rebalancing does not compromise the performance or availability of your application",
+      "Amazon EC2 Auto Scaling creates a new scaling activity for launching a new instance to replace the unhealthy instance. Later, it creates a new scaling activity for terminating the unhealthy instance and then terminates it"
+    ],
+    "correct_indices": [
+      2,
+      3
+    ],
+    "explanation_en": "When an Auto Scaling group becomes unbalanced across Availability Zones, Amazon EC2 Auto Scaling rebalances by launching new instances before terminating old ones, so performance/availability is not compromised. Separately, for an unhealthy instance, Auto Scaling creates a scaling activity to terminate the unhealthy instance first, and then a later, separate scaling activity launches a replacement instance.",
+    "explanation_es": "Cuando un grupo de Auto Scaling queda desequilibrado entre Zonas de Disponibilidad, Amazon EC2 Auto Scaling se reequilibra lanzando nuevas instancias antes de terminar las antiguas, para no comprometer el rendimiento ni la disponibilidad. Por separado, para una instancia no saludable, Auto Scaling crea una actividad de escalado para terminarla primero y, luego, una actividad de escalado distinta y posterior lanza una instancia de reemplazo.",
+    "domain": "RES",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Wrong — termination and launch do not happen simultaneously; the unhealthy instance is terminated first via one scaling activity, then a later activity launches the replacement.\n- **B:** Wrong — rebalancing launches new instances BEFORE terminating old ones, not the other way around.\n- **E:** Wrong — this reverses the correct sequence; Auto Scaling terminates the unhealthy instance first, then launches a replacement, not the reverse.",
+    "refs": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "An IT consultant is helping the owner of a medium-sized business set up an AWS account. What are the security recommendations he must follow while creating the AWS account root user? (Select two)",
+    "options": [
+      "Create AWS account root user access keys and share those keys only with the business owner",
+      "Encrypt the access keys and save them on Amazon S3",
+      "Enable Multi Factor Authentication (MFA) for the AWS account root user account",
+      "Send an email to the business owner with details of the login username and password for the AWS root user, to help troubleshoot login issues in future",
+      "Create a strong password for the AWS account root user"
+    ],
+    "correct_indices": [
+      2,
+      4
+    ],
+    "explanation_en": "AWS root account best practices: use a strong password to protect account-level access, and enable AWS multi-factor authentication (MFA) on the root user account. Root access keys should not be created unless absolutely necessary, should never be shared, and should never be stored (even encrypted) in S3.",
+    "explanation_es": "Mejores prácticas para la cuenta raíz de AWS: usar una contraseña segura para proteger el acceso a nivel de cuenta y habilitar la autenticación multifactor (MFA) en la cuenta raíz. No se deben crear claves de acceso para el usuario raíz a menos que sea absolutamente necesario, nunca deben compartirse, y nunca deben guardarse (ni siquiera cifradas) en S3.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Wrong — root access keys should not be created unless absolutely needed, and must never be shared with anyone, even the business owner.\n- **B:** Wrong — even encrypted root access keys stored on S3 pose a significant security risk; you shouldn't create/store them this way.\n- **D:** Wrong — never share root credentials via email; this creates a major security exposure.",
+    "refs": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "Can you help identify those storage volume types that CANNOT be used as boot volumes while creating Amazon EC2 instances? (Select two)",
+    "options": [
+      "Throughput Optimized Hard disk drive (st1)",
+      "Provisioned IOPS Solid state drive (io1)",
+      "Instance Store",
+      "General Purpose Solid State Drive (gp2)",
+      "Cold Hard disk drive (sc1)"
+    ],
+    "correct_indices": [
+      0,
+      4
+    ],
+    "explanation_en": "Amazon EBS volume types split into SSD-backed (transactional, IOPS-optimized) and HDD-backed (throughput-optimized, large streaming workloads). Throughput Optimized HDD (st1) and Cold HDD (sc1) volumes CANNOT be used as boot volumes. General Purpose SSD (gp2), Provisioned IOPS SSD (io1), and Instance Store CAN be used as boot volumes.",
+    "explanation_es": "Los tipos de volumen de Amazon EBS se dividen en volúmenes basados en SSD (transaccionales, optimizados para IOPS) y basados en HDD (optimizados para rendimiento, cargas de streaming grandes). Los volúmenes HDD de rendimiento optimizado (st1) y HDD fríos (sc1) NO pueden usarse como volúmenes de arranque. SSD de propósito general (gp2), SSD de IOPS aprovisionadas (io1) e Instance Store SÍ pueden usarse como volúmenes de arranque.",
+    "domain": "PERF",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **B (io1):** Can be used as a boot volume — it's an SSD-backed type.\n- **C (Instance Store):** Can be used as a boot volume for instance-store-backed AMIs.\n- **D (gp2):** Can be used as a boot volume — the default general-purpose SSD type.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-volume-types.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "A news network uses Amazon S3 to aggregate raw video footage from reporting teams across the US, and has recently expanded into Europe and Asia. Technical teams at overseas branch offices report huge delays uploading large video files to the destination S3 bucket. Which of the following are the MOST cost-effective options to improve the file upload speed into Amazon S3? (Select two)",
+    "options": [
+      "Use AWS Global Accelerator for faster file uploads into the destination Amazon S3 bucket",
+      "Create multiple AWS Site-to-Site VPN connections between the AWS Cloud and branch offices in Europe and Asia for faster file uploads into Amazon S3",
+      "Use multipart uploads for faster file uploads into the destination Amazon S3 bucket",
+      "Use Amazon S3 Transfer Acceleration (S3TA) to enable faster file uploads into the destination S3 bucket",
+      "Create multiple AWS Direct Connect connections between the AWS Cloud and branch offices in Europe and Asia for faster file uploads into Amazon S3"
+    ],
+    "correct_indices": [
+      2,
+      3
+    ],
+    "explanation_en": "Amazon S3 Transfer Acceleration uses CloudFront's globally distributed edge locations to route data to S3 over an optimized network path, speeding up long-distance uploads. Multipart uploads let large objects be uploaded as independent parts in parallel, improving throughput for files over 100MB. Direct Connect and Site-to-Site VPN are not cost-effective or quick solutions for this use case, and Global Accelerator does not accelerate S3 uploads.",
+    "explanation_es": "Amazon S3 Transfer Acceleration utiliza las ubicaciones de borde distribuidas globalmente de CloudFront para enrutar los datos a S3 por una ruta de red optimizada, acelerando las subidas a larga distancia. Las cargas multiparte permiten subir objetos grandes como partes independientes en paralelo, mejorando el throughput para archivos de más de 100MB. Direct Connect y Site-to-Site VPN no son soluciones rápidas ni rentables para este caso, y Global Accelerator no acelera las subidas a S3.",
+    "domain": "COST",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** AWS Global Accelerator improves availability/performance for applications with endpoints like ALBs/NLBs/EC2; it does not accelerate S3 uploads.\n- **B:** Site-to-Site VPN is for secure low/modest bandwidth connectivity, not for accelerating file transfer speeds into S3.\n- **E:** Direct Connect takes months to provision and is overkill/not cost-effective for this use case.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/dev/transfer-acceleration.html; https://docs.aws.amazon.com/AmazonS3/latest/dev/uploadobjusingmpu.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "A company has moved its business critical data to Amazon Elastic File System (Amazon EFS), accessed by multiple Amazon EC2 instances. Which of the following would you recommend to exercise access control such that only permitted EC2 instances can read from the EFS file system? (Select two)",
+    "options": [
+      "Use network access control list (network ACL) to control the network traffic to and from your Amazon EC2 instance",
+      "Use VPC security groups to control the network traffic to and from your file system",
+      "Use Amazon GuardDuty to curb unwanted access to Amazon EFS file system",
+      "Use an IAM policy to control access for clients who can mount your file system with the required permissions",
+      "Setup the IAM policy root credentials to control and configure the clients accessing the Amazon EFS file system"
+    ],
+    "correct_indices": [
+      1,
+      3
+    ],
+    "explanation_en": "Access to an Amazon EFS file system is controlled through VPC security group rules (network-level access control) and IAM policies attached to the file system (controlling which clients can mount it and with what permissions). Network ACLs operate at the subnet level, not the instance level, and are not the recommended mechanism here. There is no such thing as 'IAM policy root credentials'. GuardDuty is a threat-detection service and cannot be used for EFS access control.",
+    "explanation_es": "El acceso a un sistema de archivos Amazon EFS se controla mediante reglas de grupos de seguridad de VPC (control de acceso a nivel de red) y políticas de IAM adjuntas al sistema de archivos (que controlan qué clientes pueden montarlo y con qué permisos). Las ACL de red operan a nivel de subred, no de instancia, y no es el mecanismo recomendado aquí. No existe tal cosa como 'credenciales raíz de política de IAM'. GuardDuty es un servicio de detección de amenazas y no puede usarse para control de acceso a EFS.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Network ACLs operate at the subnet level, not at the instance level, so they aren't the right tool for per-instance EFS access control.\n- **C:** GuardDuty is a threat detection service for malicious activity; it cannot be used for EFS access control.\n- **E:** 'IAM policy root credentials' is not a real AWS construct — distractor.",
+    "refs": "https://docs.aws.amazon.com/efs/latest/ug/iam-access-control-nfs-efs.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "The IT department at a consulting firm asked new developers to identify the invalid storage class lifecycle transitions for objects stored on Amazon S3. Can you spot the INVALID lifecycle transitions from the options below? (Select two)",
+    "options": [
+      "Amazon S3 Intelligent-Tiering => Amazon S3 Standard",
+      "Amazon S3 Standard-IA => Amazon S3 Intelligent-Tiering",
+      "Amazon S3 Standard => Amazon S3 Intelligent-Tiering",
+      "Amazon S3 One Zone-IA => Amazon S3 Standard-IA",
+      "Amazon S3 Standard-IA => Amazon S3 One Zone-IA"
+    ],
+    "correct_indices": [
+      0,
+      3
+    ],
+    "explanation_en": "Unsupported S3 lifecycle transitions include: any storage class to S3 Standard, any storage class to Reduced Redundancy, Intelligent-Tiering to Standard-IA, and One Zone-IA to Standard-IA or Intelligent-Tiering. Therefore 'Intelligent-Tiering => Standard' and 'One Zone-IA => Standard-IA' are both invalid transitions. Valid transitions include Standard to any class, Standard-IA to Intelligent-Tiering or One Zone-IA, and any class to Glacier/Deep Archive.",
+    "explanation_es": "Las transiciones de ciclo de vida de S3 no admitidas incluyen: cualquier clase de almacenamiento hacia S3 Standard, cualquier clase hacia Reduced Redundancy, de Intelligent-Tiering a Standard-IA, y de One Zone-IA a Standard-IA o Intelligent-Tiering. Por lo tanto, 'Intelligent-Tiering => Standard' y 'One Zone-IA => Standard-IA' son ambas transiciones inválidas. Las transiciones válidas incluyen Standard hacia cualquier clase, Standard-IA hacia Intelligent-Tiering o One Zone-IA, y cualquier clase hacia Glacier/Deep Archive.",
+    "domain": "COST",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **B (Standard-IA => Intelligent-Tiering):** This IS a supported transition, so it's not one of the invalid ones being asked for.\n- **C (Standard => Intelligent-Tiering):** S3 Standard can transition to any other storage class, so this is valid.\n- **E (Standard-IA => One Zone-IA):** This is a supported transition per the S3 waterfall model.",
+    "refs": "https://aws.amazon.com/s3/storage-classes/",
+    "source": "real-exam"
+  },
+  {
+    "question": "A new DevOps engineer has joined a large financial services company. As part of onboarding, the IT department is reviewing the checklist for tasks related to AWS Identity and Access Management (IAM). As an AWS Certified Solutions Architect - Associate, which best practices would you recommend? (Select two)",
+    "options": [
+      "Grant maximum privileges to avoid assigning privileges again",
+      "Create a minimum number of accounts and share these account credentials among employees",
+      "Enable AWS Multi-Factor Authentication (AWS MFA) for privileged users",
+      "Use user credentials to provide access specific permissions for Amazon EC2 instances",
+      "Configure AWS CloudTrail to log all AWS Identity and Access Management (AWS IAM) actions"
+    ],
+    "correct_indices": [
+      2,
+      4
+    ],
+    "explanation_en": "AWS IAM best practices recommend enabling MFA for privileged users (via an MFA-enabled device or hardware token) and configuring AWS CloudTrail to log all IAM actions for monitoring and audit purposes. Sharing account credentials, granting maximum (rather than least) privileges, and using long-term user credentials instead of roles for EC2 instances are all against AWS best practices.",
+    "explanation_es": "Las mejores prácticas de IAM de AWS recomiendan habilitar MFA para usuarios privilegiados (mediante un dispositivo habilitado para MFA o un token de hardware) y configurar AWS CloudTrail para registrar todas las acciones de IAM con fines de monitoreo y auditoría. Compartir credenciales de cuenta, otorgar privilegios máximos (en lugar de mínimos) y usar credenciales de usuario de larga duración en lugar de roles para instancias EC2 van en contra de las mejores prácticas de AWS.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Wrong — AWS recommends least privilege, not maximum privilege, to avoid misuse.\n- **B:** Wrong — account credentials should never be shared between users.\n- **D:** Wrong — roles, not long-lived user credentials, should be used to grant EC2 instances access permissions.",
+    "refs": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "A retail company runs a customer management system backed by a Microsoft SQL Server database, tightly integrated with applications that rely on T-SQL queries. The company wants to modernize by migrating to Amazon Aurora PostgreSQL, avoiding major modifications to existing application logic. Which combination of actions should the company take to achieve this goal with minimal application refactoring? (Select two)",
+    "options": [
+      "Use Amazon Aurora Global Database to replicate data across regions for compatibility",
+      "Use AWS Glue to convert T-SQL queries to PostgreSQL-compatible SQL during the migration",
+      "Use AWS Schema Conversion Tool (AWS SCT) along with AWS Database Migration Service (AWS DMS) to migrate the schema and data",
+      "Configure Amazon Aurora PostgreSQL with a custom endpoint that emulates Microsoft SQL Server behavior",
+      "Deploy Babelfish for Aurora PostgreSQL to enable support for T-SQL commands"
+    ],
+    "correct_indices": [
+      2,
+      4
+    ],
+    "explanation_en": "Babelfish for Aurora PostgreSQL allows Aurora to understand T-SQL and the SQL Server wire protocol, enabling applications built for SQL Server to work with Aurora with minimal code changes. AWS SCT converts the SQL Server schema to PostgreSQL-compatible syntax, while AWS DMS migrates the actual data with minimal downtime — together these handle the schema/data migration piece.",
+    "explanation_es": "Babelfish para Aurora PostgreSQL permite que Aurora entienda T-SQL y el protocolo de cable de SQL Server, permitiendo que aplicaciones creadas para SQL Server funcionen con Aurora con cambios mínimos de código. AWS SCT convierte el esquema de SQL Server a sintaxis compatible con PostgreSQL, mientras que AWS DMS migra los datos reales con mínimo tiempo de inactividad; juntos gestionan la migración de esquema y datos.",
+    "domain": "RES",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Aurora Global Database helps with cross-region DR/read scaling, not SQL Server compatibility or reducing code changes.\n- **B:** AWS Glue is for ETL/data transformation, not for translating T-SQL application queries into PostgreSQL syntax.\n- **D:** There is no Aurora feature providing native SQL Server protocol emulation without Babelfish; a 'custom endpoint' for this purpose doesn't exist.",
+    "refs": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/babelfish.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "The engineering team at an in-home fitness company is evaluating multiple in-memory data stores to power its on-demand, live leaderboard requiring high availability, low latency, and real-time processing. As a solutions architect, which of the following solutions would you recommend? (Select two)",
+    "options": [
+      "Power the leaderboard using Amazon Neptune as it meets the in-memory, high availability, low latency requirements",
+      "Power the leaderboard using Amazon RDS for Aurora as it meets the in-memory, high availability, low latency requirements",
+      "Power the leaderboard using Amazon DynamoDB as it meets the in-memory, high availability, low latency requirements",
+      "Power the leaderboard using Amazon ElastiCache for Redis as it meets the in-memory, high availability, low latency requirements",
+      "Power the leaderboard using Amazon DynamoDB with DynamoDB Accelerator (DAX) as it meets the in-memory, high availability, low latency requirements"
+    ],
+    "correct_indices": [
+      3,
+      4
+    ],
+    "explanation_en": "Amazon ElastiCache for Redis is a fast in-memory data store with sub-millisecond latency, a great fit for use cases like gaming leaderboards. Amazon DynamoDB with DynamoDB Accelerator (DAX) adds in-memory caching on top of DynamoDB's single-digit millisecond performance, also meeting the in-memory, HA, low-latency requirements. Neptune (graph database) and plain Aurora/DynamoDB without DAX are not in-memory solutions.",
+    "explanation_es": "Amazon ElastiCache for Redis es un almacén de datos en memoria rápido con latencia de sub-milisegundo, ideal para casos de uso como tablas de clasificación de juegos. Amazon DynamoDB con DynamoDB Accelerator (DAX) añade caché en memoria sobre el rendimiento de milisegundos de un solo dígito de DynamoDB, cumpliendo también los requisitos de memoria, alta disponibilidad y baja latencia. Neptune (base de datos de grafos) y Aurora/DynamoDB simples sin DAX no son soluciones en memoria.",
+    "domain": "PERF",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Amazon Neptune is a graph database, not an in-memory data store, so it doesn't meet the requirements.\n- **B:** Amazon RDS for Aurora is a relational database, not in-memory, so it does not meet the stated requirement.\n- **C:** Plain DynamoDB (without DAX) does not provide the in-memory caching needed for sub-millisecond performance.",
+    "refs": "https://aws.amazon.com/elasticache/redis/",
+    "source": "real-exam"
+  },
+  {
+    "question": "A healthcare startup needs to enforce compliance and regulatory guidelines for objects stored in Amazon S3, with a key requirement to provide adequate protection against accidental deletion of objects. As a solutions architect, what are your recommendations to address these guidelines? (Select two)",
+    "options": [
+      "Create an event trigger on deleting any Amazon S3 object. The event invokes an Amazon SNS notification via email to the IT manager",
+      "Enable versioning on the Amazon S3 bucket",
+      "Change the configuration on Amazon S3 console so that the user needs to provide additional confirmation while deleting any Amazon S3 object",
+      "Enable multi-factor authentication (MFA) delete on the Amazon S3 bucket",
+      "Establish a process to get managerial approval for deleting Amazon S3 objects"
+    ],
+    "correct_indices": [
+      1,
+      3
+    ],
+    "explanation_en": "Versioning lets you preserve, retrieve, and restore every version of every object, enabling recovery from accidental deletion or overwrite (a delete marker is inserted instead of permanently removing the object). MFA Delete adds a requirement for secondary authentication before an object version can be permanently deleted, providing additional protection.",
+    "explanation_es": "El versionado permite preservar, recuperar y restaurar cada versión de cada objeto, permitiendo la recuperación ante una eliminación o sobrescritura accidental (se inserta un marcador de eliminación en lugar de eliminar el objeto permanentemente). MFA Delete añade el requisito de una autenticación secundaria antes de poder eliminar permanentemente una versión de objeto, brindando protección adicional.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** An SNS event trigger fires AFTER the object is already deleted, so it does not prevent accidental deletion.\n- **C:** There is no S3 console configuration to require additional delete confirmation; this is a distractor.\n- **E:** A managerial approval process is an operational/organizational distractor, not a technical S3 protection mechanism.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/dev/Versioning.html; https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingMFADelete.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "The DevOps team at an e-commerce company wants to perform maintenance work on a specific Amazon EC2 instance that is part of an Auto Scaling group using a step scaling policy. Every time they deploy a maintenance patch, the instance health check status shows out of service for a few minutes, causing the ASG to provision a replacement instance immediately. As a solutions architect, which are the MOST time/resource efficient steps you would recommend so maintenance can be completed at the earliest? (Select two)",
+    "options": [
+      "Suspend the ScheduledActions process type for the Auto Scaling group and apply the maintenance patch, then manually set the instance's health status back to healthy and reactivate ScheduledActions",
+      "Delete the Auto Scaling group, apply the maintenance fix, then create a new Auto Scaling group and add all the instances again using manual scaling policy",
+      "Suspend the ReplaceUnhealthy process type for the Auto Scaling group and apply the maintenance patch to the instance. Once ready, manually set the instance's health status back to healthy and reactivate ReplaceUnhealthy",
+      "Take a snapshot, create a new AMI, launch a new instance using that AMI, apply the patch, add it back using manual scaling policy, and terminate the earlier instance",
+      "Put the instance into the Standby state and then update the instance by applying the maintenance patch. Once ready, exit Standby and return the instance to service"
+    ],
+    "correct_indices": [
+      2,
+      4
+    ],
+    "explanation_en": "Putting an instance into Standby state temporarily removes it from active traffic handling (while it remains part of the ASG) so it can be patched, then returned to service — this is the fastest, most resource-efficient approach. Suspending the ReplaceUnhealthy process type also works: it stops the ASG from replacing the instance marked unhealthy during the patch window, after which you resume the process.",
+    "explanation_es": "Poner una instancia en estado Standby la retira temporalmente del manejo activo de tráfico (mientras permanece como parte del ASG) para poder aplicarle el parche y luego devolverla al servicio; este es el enfoque más rápido y eficiente en recursos. Suspender el tipo de proceso ReplaceUnhealthy también funciona: evita que el ASG reemplace la instancia marcada como no saludable durante la ventana de mantenimiento, tras lo cual se reanuda el proceso.",
+    "domain": "RES",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Suspending ScheduledActions is irrelevant — it only affects scheduled scaling actions, not health-check-triggered replacement of this instance.\n- **B:** Deleting and recreating the entire ASG just to patch one instance is not time/resource efficient.\n- **D:** Creating a new AMI/instance just to apply a patch is unnecessarily heavy and not resource-efficient.",
+    "refs": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-enter-exit-standby.html; https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-suspend-resume-processes.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "A digital event-ticketing platform hosts its core transaction-processing service on AWS. The service runs on Amazon EC2 instances and stores finalized transactions in an Amazon Aurora PostgreSQL database. During periods of high user activity the application begins timing out, causing failed or delayed purchases. A solutions architect must redesign the backend for scalability and cost-efficiency, without reengineering the database layer. Which combination of actions will meet these goals in the most cost-effective and scalable manner? (Select two)",
+    "options": [
+      "Modify the application to publish purchase events to an Amazon SQS queue. Launch an Auto Scaling group of EC2 workers that poll the queue and process purchases asynchronously",
+      "Use an Amazon ElastiCache cluster to cache database queries. Configure the application to store purchase transactions in the cache before writing to the database",
+      "Implement Amazon RDS Proxy between the application and the Aurora PostgreSQL cluster. Deploy EC2 instances in an Auto Scaling group to retry transactions as needed",
+      "Deploy read replicas for the Aurora database in another Region and configure EC2 instances to read and write from the nearest replica based on latency",
+      "Deploy an Amazon API Gateway with throttling and usage plans to slow down incoming purchase requests during peak times"
+    ],
+    "correct_indices": [
+      0,
+      2
+    ],
+    "explanation_en": "Amazon RDS Proxy manages connection pooling and reduces connection overhead that causes Aurora timeouts under high load, pairing well with an Auto Scaling group for dynamic compute scaling. Publishing purchase events to an SQS queue decouples the web tier from processing, letting Auto Scaling EC2 workers consume the queue elastically and absorb bursts without overwhelming the database — both durable, scalable, and cost-effective without changing the database layer.",
+    "explanation_es": "Amazon RDS Proxy gestiona el pool de conexiones y reduce la sobrecarga de conexión que causa los timeouts de Aurora bajo alta carga, combinándose bien con un Auto Scaling group para escalado dinámico de cómputo. Publicar eventos de compra en una cola SQS desacopla la capa web del procesamiento, permitiendo que workers EC2 en Auto Scaling consuman la cola de forma elástica y absorban picos sin saturar la base de datos; ambas opciones son duraderas, escalables y rentables sin cambiar la capa de base de datos.",
+    "domain": "PERF",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **B:** ElastiCache is not designed for durable transactional writes; caching transactions before persisting risks data loss and doesn't prevent connection saturation under write-heavy load.\n- **D:** Read replicas are read-only and cannot handle the write traffic causing the timeouts; this is a distractor.\n- **E:** API Gateway throttling suppresses/delays demand rather than improving backend scalability or throughput — it worsens customer experience during peak demand.",
+    "refs": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html; https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "A financial services company runs a Kubernetes-based microservices application in its on-premises data center. The application uses AMQP to interact with a message queue. The company wants to migrate the application to AWS with minimal code changes and reduce infrastructure management overhead, while the messaging component must continue using AMQP with high scalability and low operational effort. Which combination of options will together meet these requirements? (Select two)",
+    "options": [
+      "Run the application on Amazon EC2 Auto Scaling groups and use a self-hosted RabbitMQ instance on EC2 to preserve AMQP compatibility",
+      "Deploy the containerized application to Amazon Elastic Kubernetes Service (Amazon EKS) using AWS Fargate to avoid managing EC2 nodes",
+      "Deploy the application to Amazon ECS on EC2, and integrate the messaging workflow using Amazon SNS for asynchronous pub/sub delivery",
+      "Use Amazon Simple Queue Service (Amazon SQS) as the replacement for the AMQP message broker. Refactor the application to use SQS SDKs and polling logic",
+      "Replace the current messaging system with Amazon MQ, a fully managed broker that supports AMQP natively. Integrate the application with the Amazon MQ endpoint without modifying the existing message format"
+    ],
+    "correct_indices": [
+      1,
+      4
+    ],
+    "explanation_en": "Amazon EKS with AWS Fargate lets the company reuse its existing Kubernetes manifests and configurations while avoiding EC2 node management, meeting the low-overhead and minimal-change requirements. Amazon MQ is a fully managed broker that natively supports AMQP, allowing the company to keep its existing messaging code and configuration largely unchanged while AWS handles availability, durability, and patching.",
+    "explanation_es": "Amazon EKS con AWS Fargate permite a la empresa reutilizar sus manifiestos y configuraciones de Kubernetes existentes mientras evita la gestión de nodos EC2, cumpliendo con los requisitos de bajo esfuerzo operativo y cambios mínimos. Amazon MQ es un broker totalmente administrado que admite AMQP de forma nativa, permitiendo a la empresa mantener su código y configuración de mensajería existentes prácticamente sin cambios mientras AWS gestiona la disponibilidad, durabilidad y parches.",
+    "domain": "RES",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Self-hosting RabbitMQ on EC2 preserves AMQP but still requires managing patching, scaling, monitoring, and failover — conflicting with the low-overhead requirement.\n- **C:** ECS on EC2 still requires infrastructure management, and SNS does not support AMQP (it's pub/sub, not point-to-point messaging).\n- **D:** SQS does not support AMQP; switching to it would require significant application rework, violating the minimal-code-change requirement.",
+    "refs": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html; https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "A silicon valley based startup has a content management application with the web tier on Amazon EC2 and the database tier on Amazon Aurora, all in us-east-1. The startup has 90% of its customers in the US and Europe, and is getting reports of deteriorated application performance from customers in Europe with high application load time. As a solutions architect, which of the following would you recommend to address these performance issues? (Select two)",
+    "options": [
+      "Setup another fleet of EC2 instances for the web tier in eu-west-1. Enable failover routing policy in Amazon Route 53",
+      "Create Amazon Aurora read replicas in the eu-west-1 region",
+      "Setup another fleet of EC2 instances for the web tier in eu-west-1. Enable latency routing policy in Amazon Route 53",
+      "Create Amazon Aurora Multi-AZ standby instance in the eu-west-1 region",
+      "Setup another fleet of EC2 instances for the web tier in eu-west-1. Enable geolocation routing policy in Amazon Route 53"
+    ],
+    "correct_indices": [
+      1,
+      2
+    ],
+    "explanation_en": "Latency-based routing in Route 53 routes traffic to the AWS Region that provides the lowest latency to the user, directly reducing load time for European customers once a web tier fleet exists in eu-west-1. Amazon Aurora read replicas in eu-west-1 scale out reads closer to European users, further improving performance. Geolocation and failover routing policies don't address latency, and a Multi-AZ standby only improves availability/durability, not read scaling.",
+    "explanation_es": "El enrutamiento basado en latencia de Route 53 dirige el tráfico a la región de AWS que ofrece la menor latencia al usuario, reduciendo directamente el tiempo de carga para los clientes europeos una vez que exista una flota del nivel web en eu-west-1. Las réplicas de lectura de Amazon Aurora en eu-west-1 escalan las lecturas más cerca de los usuarios europeos, mejorando aún más el rendimiento. Las políticas de enrutamiento por geolocalización y failover no abordan la latencia, y una instancia en espera Multi-AZ solo mejora la disponibilidad/durabilidad, no el escalado de lecturas.",
+    "domain": "PERF",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Failover routing is for active-passive failover, not for reducing latency.\n- **D:** Multi-AZ standby improves availability and durability, but does not help with read scaling or latency.\n- **E:** Geolocation routing routes based on user location/distribution rights, not to minimize latency.",
+    "refs": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html; https://aws.amazon.com/blogs/aws/new-cross-region-read-replicas-for-amazon-aurora/",
+    "source": "real-exam"
+  },
+  {
+    "question": "A silicon valley based startup has a two-tier architecture using Amazon EC2 instances. Web servers (listening on port 443, security group A) are in public subnets across two AZs, and MSSQL-based database instances (listening on port 1433, security group B) are in two private subnets across two AZs. As a solutions architect, which of the following options would you select as the MOST secure configuration? (Select two)",
+    "options": [
+      "For security group A: Add an inbound rule allowing traffic from all sources on port 443; add an outbound rule with destination security group B on port 1433",
+      "For security group B: Add an inbound rule that allows traffic only from all sources on port 1433",
+      "For security group B: Add an inbound rule that allows traffic only from security group A on port 1433",
+      "For security group A: Add an inbound rule allowing traffic from all sources on port 443; add an outbound rule with destination security group B on port 443",
+      "For security group B: Add an inbound rule that allows traffic only from security group A on port 443"
+    ],
+    "correct_indices": [
+      0,
+      2
+    ],
+    "explanation_en": "Security group A should allow inbound HTTPS (port 443) from all sources, with an outbound rule to security group B on the MSSQL port 1433 (the actual database port). Security group B should only allow inbound traffic from security group A on port 1433 — not from all sources, and not on port 443, since the database listens on 1433.",
+    "explanation_es": "El grupo de seguridad A debe permitir tráfico entrante HTTPS (puerto 443) desde todas las fuentes, con una regla de salida hacia el grupo de seguridad B en el puerto 1433 de MSSQL (el puerto real de la base de datos). El grupo de seguridad B solo debe permitir tráfico entrante desde el grupo de seguridad A en el puerto 1433, no desde todas las fuentes, y no en el puerto 443, ya que la base de datos escucha en el 1433.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **B:** Allowing all sources on port 1433 for the database security group compromises security; it should be restricted to security group A only.\n- **D:** The database listens on port 1433, not 443, so the outbound rule for security group A should target port 1433, not 443.\n- **E:** The inbound rule for security group B should be on port 1433 (the MSSQL port), not port 443.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "An HTTP application is deployed on an Auto Scaling Group, accessible from an Application Load Balancer (ALB) that provides HTTPS termination, and accesses a PostgreSQL database managed by Amazon RDS. How should you configure the security groups? (Select three)",
+    "options": [
+      "The security group of the Amazon EC2 instances should have an inbound rule from the security group of the Application Load Balancer on port 80",
+      "The security group of the Amazon EC2 instances should have an inbound rule from the security group of the Amazon RDS database on port 5432",
+      "The security group of Amazon RDS should have an inbound rule from the security group of the Amazon EC2 instances in the Auto Scaling group on port 5432",
+      "The security group of Amazon RDS should have an inbound rule from the security group of the Amazon EC2 instances in the Auto Scaling group on port 80",
+      "The security group of the Application Load Balancer should have an inbound rule from anywhere on port 443",
+      "The security group of the Application Load Balancer should have an inbound rule from anywhere on port 80"
+    ],
+    "correct_indices": [
+      0,
+      2,
+      4
+    ],
+    "explanation_en": "The traffic flow is: client sends HTTPS request to the ALB on port 443 (so the ALB's security group needs an inbound rule from anywhere on 443); the ALB forwards the request to the EC2 instances on port 80 (so the EC2 security group needs an inbound rule from the ALB's security group on port 80); the EC2 instance then accesses the RDS PostgreSQL database on port 5432 (so the RDS security group needs an inbound rule from the EC2 security group on port 5432).",
+    "explanation_es": "El flujo de tráfico es: el cliente envía una solicitud HTTPS al ALB en el puerto 443 (por lo que el grupo de seguridad del ALB necesita una regla de entrada desde cualquier lugar en el 443); el ALB reenvía la solicitud a las instancias EC2 en el puerto 80 (por lo que el grupo de seguridad de EC2 necesita una regla de entrada desde el grupo de seguridad del ALB en el puerto 80); la instancia EC2 luego accede a la base de datos RDS PostgreSQL en el puerto 5432 (por lo que el grupo de seguridad de RDS necesita una regla de entrada desde el grupo de seguridad de EC2 en el puerto 5432).",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **B:** The EC2 security group should allow inbound from the ALB's security group, not from the RDS database's security group — this reverses the correct traffic direction.\n- **D:** The RDS security group inbound rule should be on port 5432 (PostgreSQL), not port 80.\n- **F:** The client connects to the ALB over HTTPS (443), not plain HTTP (80), since the ALB performs HTTPS termination.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "A big data consulting firm needs to set up a data lake on Amazon S3 for a Health-Care client, split into raw and refined zones. For compliance reasons, source data must be kept for a minimum of 5 years. Raw data arrives and is processed via an AWS Glue ETL job into the refined zone, which is queried ad-hoc via Amazon Athena. The team is concerned about storage cost as data grows 1TB daily in each zone. As a solutions architect, which of the following would you recommend as the MOST cost-optimal solution? (Select two)",
+    "options": [
+      "Create an AWS Lambda function based job to delete the raw zone data after 1 day",
+      "Setup a lifecycle policy to transition the refined zone data into Amazon S3 Glacier Deep Archive after 1 day of object creation",
+      "Setup a lifecycle policy to transition the raw zone data into Amazon S3 Glacier Deep Archive after 1 day of object creation",
+      "Use AWS Glue ETL job to write the transformed data in the refined zone using a compressed file format",
+      "Use AWS Glue ETL job to write the transformed data in the refined zone using CSV format"
+    ],
+    "correct_indices": [
+      2,
+      3
+    ],
+    "explanation_en": "Since raw zone data must be retained for 5 years for compliance and is not actively queried, it should be transitioned to S3 Glacier Deep Archive after 1 day to minimize storage cost. Since the refined zone is actively queried by Athena and cannot be archived, the most cost-optimal approach is to have the Glue ETL job write the data in a compressed format, reducing storage costs while keeping it queryable.",
+    "explanation_es": "Dado que los datos de la zona raw deben conservarse durante 5 años por cumplimiento normativo y no se consultan activamente, deben transicionarse a S3 Glacier Deep Archive después de 1 día para minimizar el costo de almacenamiento. Dado que la zona refinada es consultada activamente por Athena y no puede archivarse, el enfoque más óptimo en costo es que el trabajo ETL de Glue escriba los datos en un formato comprimido, reduciendo los costos de almacenamiento mientras se mantiene consultable.",
+    "domain": "COST",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Raw zone data cannot be deleted after 1 day since compliance requires a minimum 5-year retention.\n- **B:** Refined zone data cannot be archived to Glacier Deep Archive since it's actively queried by business analysts via Athena.\n- **E:** CSV is not as cost-optimal as a compressed format for storage in the refined zone.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/dev/object-lifecycle-mgmt.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "The engineering team at a logistics company has noticed that the Auto Scaling group (ASG) is not terminating an unhealthy Amazon EC2 instance. As a Solutions Architect, which of the following options would you suggest to troubleshoot the issue? (Select three)",
+    "options": [
+      "The instance maybe in Impaired status",
+      "The health check grace period for the instance has not expired",
+      "The Amazon EC2 instance could be a spot instance type, which cannot be terminated by the Auto Scaling group (ASG)",
+      "A custom health check might have failed. The Auto Scaling group (ASG) does not terminate instances that are set unhealthy by custom checks",
+      "The instance has failed the Elastic Load Balancing (ELB) health check status",
+      "A user might have updated the configuration of the Auto Scaling group (ASG) and increased the minimum number of instances forcing ASG to keep all instances alive"
+    ],
+    "correct_indices": [
+      0,
+      1,
+      4
+    ],
+    "explanation_en": "Amazon EC2 Auto Scaling does not act on health check results until the health check grace period expires. It also waits before terminating instances in Impaired status, allowing them time to recover. Additionally, when a group's health check type is set to EC2 (not ELB), Auto Scaling does not use ELB health check results to determine health, so instances failing the ELB health check are not terminated in that configuration.",
+    "explanation_es": "Amazon EC2 Auto Scaling no actúa sobre los resultados de las verificaciones de estado hasta que expira el período de gracia de health check. También espera antes de terminar instancias en estado Impaired, dándoles tiempo para recuperarse. Además, cuando el tipo de verificación de salud del grupo está configurado en EC2 (no en ELB), Auto Scaling no usa los resultados de las verificaciones de ELB para determinar el estado, por lo que las instancias que fallan la verificación de ELB no se terminan en esa configuración.",
+    "domain": "RES",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **C:** Incorrect — Auto Scaling DOES terminate Spot instances when capacity is unavailable or the Spot price exceeds the maximum price.\n- **D:** Incorrect — a failed custom health check DOES trigger termination; ASG terminates instances once SetInstanceHealth marks them unhealthy via a custom check.\n- **F:** Incorrect — increasing the minimum instance count causes ASG to launch new healthy instances, not keep existing unhealthy ones alive.",
+    "refs": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/healthcheck.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "An engineering team wants to examine the feasibility of the user data feature of Amazon EC2 for an upcoming project. Which of the following are true about the Amazon EC2 user data configuration? (Select two)",
+    "options": [
+      "By default, user data is executed every time an Amazon EC2 instance is re-started",
+      "By default, scripts entered as user data are executed with root user privileges",
+      "By default, scripts entered as user data do not have root user privileges for executing",
+      "When an instance is running, you can update user data by using root user credentials",
+      "By default, user data runs only during the boot cycle when you first launch an instance"
+    ],
+    "correct_indices": [
+      1,
+      4
+    ],
+    "explanation_en": "Scripts entered as EC2 user data are executed as the root user by default (no need for sudo), and by default user data and cloud-init directives run only during the boot cycle when the instance is first launched (this can be changed to run on every restart, but that's not the default).",
+    "explanation_es": "Los scripts ingresados como datos de usuario de EC2 se ejecutan como el usuario root por defecto (no se necesita sudo), y por defecto los datos de usuario y las directivas de cloud-init se ejecutan solo durante el ciclo de arranque cuando la instancia se lanza por primera vez (esto se puede cambiar para que se ejecute en cada reinicio, pero no es el comportamiento predeterminado).",
+    "domain": "PERF",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Incorrect as a default behavior — user data runs only at first launch by default; running on every restart requires explicit configuration.\n- **C:** Incorrect — scripts DO have root privileges by default when executed as user data.\n- **D:** Incorrect — you cannot change user data while an instance is running, even with root credentials; you can only view it.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html",
+    "source": "real-exam"
+  },
+  {
+    "question": "A startup has a video backup service hosted on a fleet of Amazon EC2 instances behind an Application Load Balancer, using Amazon EBS volumes for storage. Authenticated users upload videos saved on the EBS volume attached to a given instance. Users complain they can see only some of their uploaded videos, and see a different subset each time they log in. Which of the following is the MOST optimal solution to ensure users can view all uploaded videos? (Select two)",
+    "options": [
+      "Write a one time job to copy the videos from all Amazon EBS volumes to Amazon RDS and modify the application to use Amazon RDS for storing the videos",
+      "Write a one time job to copy the videos from all Amazon EBS volumes to Amazon S3 Glacier Deep Archive and modify the application to use it for storing the videos",
+      "Write a one time job to copy the videos from all Amazon EBS volumes to Amazon S3 and modify the application to use Amazon S3 standard for storing the videos",
+      "Write a one time job to copy the videos from all Amazon EBS volumes to Amazon DynamoDB and modify the application to use Amazon DynamoDB for storing the videos",
+      "Mount Amazon Elastic File System (Amazon EFS) on all Amazon EC2 instances. Write a one time job to copy the videos from all Amazon EBS volumes to Amazon EFS. Modify the application to use Amazon EFS for storing the videos"
+    ],
+    "correct_indices": [
+      2,
+      4
+    ],
+    "explanation_en": "The root cause is that EBS volumes are attached locally to specific EC2 instances, so uploaded videos get dispersed across multiple volumes as users are routed to different instances behind the load balancer. The fix is to use shared storage accessible from all instances: either Amazon S3 (object storage, ideal for serving static content like videos) or Amazon EFS (a shared, scalable NFS file system mountable from all EC2 instances).",
+    "explanation_es": "La causa raíz es que los volúmenes EBS están conectados localmente a instancias EC2 específicas, por lo que los videos subidos quedan dispersos entre varios volúmenes a medida que los usuarios son dirigidos a diferentes instancias detrás del balanceador de carga. La solución es usar almacenamiento compartido accesible desde todas las instancias: ya sea Amazon S3 (almacenamiento de objetos, ideal para servir contenido estático como videos) o Amazon EFS (un sistema de archivos NFS compartido y escalable que se puede montar desde todas las instancias EC2).",
+    "domain": "RES",
+    "module": "real-exam-review",
+    "multiple": true,
+    "why": "- **A:** Amazon RDS is a relational database and not a suitable candidate for storing video files.\n- **B:** S3 Glacier Deep Archive is for long-term archival and cannot serve static content like videos to a live web application.\n- **D:** Amazon DynamoDB is a NoSQL database and not designed for storing large binary video files.",
+    "refs": "https://aws.amazon.com/ebs/",
+    "source": "real-exam"
+  }
+]

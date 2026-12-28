@@ -1,0 +1,291 @@
+[
+  {
+    "question": "An e-commerce application uses an Amazon Aurora Multi-AZ deployment for its database. While analyzing the performance metrics, the engineering team has found that the database reads are causing high input/output (I/O) and adding latency to the write requests against the database. As an AWS Certified Solutions Architect Associate, what would you recommend to separate the read requests from the write requests?",
+    "options": [
+      "Provision another Amazon Aurora database and link it to the primary database as a read replica",
+      "Configure the application to read from the Multi-AZ standby instance",
+      "Activate read-through caching on the Amazon Aurora database",
+      "Set up an Aurora Replica and modify the application to use the reader endpoint"
+    ],
+    "correct_index": 3,
+    "explanation_en": "An Amazon Aurora DB cluster has a primary instance that handles reads and writes, plus up to 15 Aurora Replicas that only serve read traffic from the same shared storage volume. By creating an Aurora Replica and pointing the application at the cluster's reader endpoint, read traffic is offloaded from the primary instance, which reduces I/O contention and the latency it was causing on writes.",
+    "explanation_es": "Un clúster de Amazon Aurora tiene una instancia principal que maneja lecturas y escrituras, y hasta 15 réplicas de Aurora que solo atienden tráfico de lectura desde el mismo volumen de almacenamiento compartido. Al crear una réplica de Aurora y apuntar la aplicación al endpoint de lectura (\"reader endpoint\") del clúster, el tráfico de lectura se descarga de la instancia principal, reduciendo la contención de I/O y la latencia que esto causaba en las escrituras.",
+    "domain": "RES",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Provision another Amazon Aurora database and link it as a read replica:** You cannot provision a separate, independent Aurora database and then link it as a read replica of the primary; replicas must be created within the same Aurora cluster.\n- **Configure the application to read from the Multi-AZ standby instance:** Aurora does not have a \"standby instance\" concept — that applies to RDS Multi-AZ, not Aurora, which uses Aurora Replicas instead.\n- **Activate read-through caching on the Amazon Aurora database:** Aurora has no built-in read-through caching; achieving that would require integrating Amazon ElastiCache and changing application code.",
+    "refs": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.html"
+  },
+  {
+    "question": "A mobile app allows users to submit photos, which are stored in an Amazon S3 bucket. Currently, a batch of Amazon EC2 Spot Instances is launched nightly to process all the day's uploads. Each photo requires approximately 3 minutes and 512 MB of memory to process. To improve responsiveness and minimize costs, the company wants to shift to near real-time image processing that begins as soon as an image is uploaded. Which solution will provide the MOST cost-effective and scalable architecture to meet these new requirements?",
+    "options": [
+      "Set up Amazon S3 to push events to an Amazon SQS queue. Launch a single EC2 Reserved Instance that continuously polls the queue and processes each image upon receipt",
+      "Enable S3 event notifications to invoke an Amazon EventBridge rule. Configure an AWS Step Functions workflow to initiate a Fargate task in Amazon ECS to process the image",
+      "Configure S3 to trigger an AWS App Runner service directly. Deploy a containerized image-processing application to App Runner to automatically process each upload",
+      "Configure Amazon S3 to send event notifications to an Amazon SQS queue each time a photo is uploaded. Set up an AWS Lambda function to poll the queue and process images asynchronously"
+    ],
+    "correct_index": 3,
+    "explanation_en": "This is the most cost-effective serverless approach for near real-time processing. S3 event notifications send metadata about each uploaded object to Amazon SQS, which acts as a durable buffer, and AWS Lambda is triggered by new messages in the queue, giving a pay-per-use model that fits sporadic workloads. Since each image needs only 512 MB and a few minutes of processing, it fits comfortably within Lambda's limits, and the whole design removes the need to manage any EC2 instances.",
+    "explanation_es": "Esta es la solución serverless más económica para procesamiento casi en tiempo real. Las notificaciones de eventos de S3 envían metadatos de cada objeto subido a Amazon SQS, que actúa como un buffer duradero, y AWS Lambda se activa con los nuevos mensajes en la cola, ofreciendo un modelo de pago por uso que encaja con cargas de trabajo esporádicas. Como cada imagen solo necesita 512 MB y pocos minutos de procesamiento, cabe perfectamente dentro de los límites de Lambda, y todo el diseño elimina la necesidad de administrar instancias EC2.",
+    "domain": "COST",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **EC2 Reserved Instance polling SQS:** Supports real-time processing but keeps a long-running instance with ongoing compute cost even when idle, and it isn't elastic to upload spikes.\n- **EventBridge + Step Functions + Fargate on ECS:** Technically workable but adds orchestration complexity and cost that isn't needed for a simple, short-lived per-image task.\n- **S3 triggering AWS App Runner directly:** App Runner isn't designed for direct event-driven invocation from S3, and it keeps container instances warm, which is wasteful for infrequent workloads.",
+    "refs": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+  },
+  {
+    "question": "An Electronic Design Automation (EDA) application produces massive volumes of data that can be divided into two categories. The 'hot data' needs to be both processed and stored quickly in a parallel and distributed fashion. The 'cold data' needs to be kept for reference with quick access for reads and updates at a low cost. Which of the following AWS services is BEST suited to accelerate the aforementioned chip design process?",
+    "options": [
+      "Amazon FSx for Windows File Server",
+      "Amazon EMR",
+      "AWS Glue",
+      "Amazon FSx for Lustre"
+    ],
+    "correct_index": 3,
+    "explanation_en": "Amazon FSx for Lustre is a cost-effective, high-performance file system built for workloads such as machine learning, HPC, video processing, and financial modeling, where storage needs to keep up with compute. It integrates directly with Amazon S3: when linked to an S3 bucket, it transparently presents S3 objects as files and can write changed data back to S3. That lets it process the 'hot data' in a parallel, distributed way while the 'cold data' stays cheaply stored in Amazon S3.",
+    "explanation_es": "Amazon FSx for Lustre es un sistema de archivos de alto rendimiento y costo-efectivo, pensado para cargas de trabajo como machine learning, HPC, procesamiento de video y modelado financiero, donde el almacenamiento necesita mantener el ritmo del cómputo. Se integra directamente con Amazon S3: cuando se vincula a un bucket S3, presenta de forma transparente los objetos de S3 como archivos y puede escribir los cambios de vuelta a S3. Esto permite procesar los 'datos calientes' de forma paralela y distribuida mientras los 'datos fríos' se mantienen almacenados a bajo costo en Amazon S3.",
+    "domain": "PERF",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Amazon FSx for Windows File Server:** Provides managed SMB file storage for Windows workloads, but cannot present S3 objects as files or write data back to S3, so it can't satisfy the low-cost 'cold data' reference requirement.\n- **Amazon EMR:** A big-data processing platform (Spark, Hive, etc.) but it does not offer the same storage/processing speed or S3-backed file-system integration as FSx for Lustre.\n- **AWS Glue:** A managed batch ETL service, not a high-performance parallel file system, so it doesn't fit this HPC-style use case.",
+    "refs": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html"
+  },
+  {
+    "question": "An enterprise is building a secure business intelligence API using Amazon API Gateway to serve internal users with confidential analytics data. The API must be accessible only from a set of trusted IP addresses that are part of the organization's internal network ranges. No external IP traffic should be able to invoke the API. A solutions architect must design this access control mechanism with the least operational complexity. What should the architect do to meet these requirements?",
+    "options": [
+      "Deploy the API Gateway as a regional API in a public subnet and associate the subnet with a security group that permits inbound traffic only from trusted IP ranges",
+      "Deploy the API Gateway resource to an on-premises server using AWS Outposts. Apply host-based firewall rules to filter allowed IPs",
+      "Modify the security group that is attached to API Gateway to allow only traffic from specific IP addresses",
+      "Create a resource policy for the API Gateway API that explicitly denies access to all IP addresses except those listed in an allow list"
+    ],
+    "correct_index": 3,
+    "explanation_en": "API Gateway resource policies are IAM-style JSON policies attached directly to a REST or HTTP API, and they support IpAddress / NotIpAddress conditions for fine-grained network controls. Configuring a policy that denies all IPs except the trusted internal ranges gives centralized, declarative access control without any extra infrastructure, which aligns with AWS best practice for restricting access to sensitive APIs.",
+    "explanation_es": "Las políticas de recursos de API Gateway son políticas JSON de estilo IAM que se adjuntan directamente a una API REST o HTTP, y admiten condiciones IpAddress / NotIpAddress para controles de red detallados. Configurar una política que deniegue todas las IPs excepto los rangos internos de confianza brinda un control de acceso centralizado y declarativo sin infraestructura adicional, lo cual se alinea con las mejores prácticas de AWS para restringir el acceso a APIs sensibles.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Security group on a public subnet:** API Gateway is a fully managed service that doesn't run inside a customer VPC/subnet by default, so it cannot be associated with a subnet or security group.\n- **AWS Outposts on-premises:** Unnecessary and costly; it misapplies an on-premises extension to what is meant to be a fully managed, cloud-native API.\n- **Security group attached to API Gateway:** API Gateway does not use security groups, since it is not deployed into a VPC by default; those apply to VPC resources like EC2, RDS, or Lambda.",
+    "refs": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-resource-policies.html"
+  },
+  {
+    "question": "An enterprise organization is expanding its cloud footprint and needs to centralize its security event data from various AWS accounts and services. The goal is to evaluate security posture across all environments and improve threat detection and response — without requiring significant custom code or manual integration. Which solution will fulfill these needs with the least development effort?",
+    "options": [
+      "Deploy a custom Lambda function to aggregate security logs from multiple AWS accounts. Format the data into CSV files and upload them to a central S3 bucket for analysis",
+      "Use Amazon Athena with predefined SQL queries to scan security logs stored in multiple S3 buckets. Visualize the findings by exporting results to an Amazon QuickSight dashboard",
+      "Set up a data lake using AWS Lake Formation to collect and organize security event logs. Use AWS Glue to perform ETL operations and standardize the log formats for centralized analysis",
+      "Use Amazon Security Lake to create a centralized data lake that automatically collects security-related logs and events from AWS services and third-party sources. Store the data in an Amazon S3 bucket managed by Security Lake"
+    ],
+    "correct_index": 3,
+    "explanation_en": "Amazon Security Lake is a purpose-built, fully managed service that automatically collects, normalizes, and centralizes security-related data from multiple AWS accounts, Regions, services, and third-party sources, storing it in S3 and formatting it with the Open Cybersecurity Schema Framework (OCSF). It removes the need to build custom ETL pipelines or manual cross-account log ingestion, integrating natively with CloudTrail, VPC Flow Logs, GuardDuty, and AWS Config for a single authoritative view with minimal development effort.",
+    "explanation_es": "Amazon Security Lake es un servicio diseñado específicamente y totalmente administrado que recopila, normaliza y centraliza automáticamente los datos de seguridad de múltiples cuentas, regiones, servicios de AWS y fuentes de terceros, almacenándolos en S3 con el formato Open Cybersecurity Schema Framework (OCSF). Elimina la necesidad de construir pipelines ETL personalizados o ingesta manual entre cuentas, integrándose de forma nativa con CloudTrail, VPC Flow Logs, GuardDuty y AWS Config para ofrecer una vista única y autoritativa con un esfuerzo de desarrollo mínimo.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Custom Lambda aggregation to CSV in S3:** Requires significant custom development (cross-account access, parsing, error handling) and CSV offers no schema standardization for analytics.\n- **Athena + QuickSight over multiple buckets:** Useful for analysis but does nothing to centralize or normalize the logs first; ingestion and schema management would still be manual.\n- **Lake Formation + Glue ETL:** Lake Formation is built for general structured/semi-structured business data, not purpose-built security log ingestion, so custom pipelines and ETL jobs would still be required.",
+    "refs": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html"
+  },
+  {
+    "question": "You are establishing a monitoring solution for desktop systems that will be sending telemetry data into AWS every 1 minute. Data for each system must be processed in order, independently, and you would like to scale the number of consumers to be possibly equal to the number of desktop systems that are being monitored. What do you recommend?",
+    "options": [
+      "Use an Amazon Simple Queue Service (Amazon SQS) FIFO queue, and send the telemetry data as is",
+      "Use an Amazon Simple Queue Service (Amazon SQS) standard queue, and send the telemetry data as is",
+      "Use an Amazon Kinesis Data Stream, and send the telemetry data with a Partition ID that uses the value of the Desktop ID",
+      "Use an Amazon Simple Queue Service (Amazon SQS) FIFO queue, and make sure the telemetry data is sent with a Group ID attribute representing the value of the Desktop ID"
+    ],
+    "correct_index": 3,
+    "explanation_en": "SQS FIFO queues guarantee messages are processed exactly once, in order. Without a Group ID, all messages in the queue share one absolute order and can only be read by a single consumer. Using the \"Group ID\" attribute (set to the Desktop ID) lets SQS maintain strict ordering within each group while allowing many groups to be consumed in parallel, scaling the number of consumers close to the number of desktop systems.",
+    "explanation_es": "Las colas SQS FIFO garantizan que los mensajes se procesen exactamente una vez y en orden. Sin un Group ID, todos los mensajes de la cola comparten un único orden absoluto y solo pueden ser leídos por un consumidor. Usar el atributo \"Group ID\" (con el valor del Desktop ID) permite que SQS mantenga un orden estricto dentro de cada grupo, a la vez que permite consumir muchos grupos en paralelo, escalando el número de consumidores hasta acercarse al número de sistemas de escritorio.",
+    "domain": "PERF",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **SQS FIFO without a Group ID:** All messages stay in one absolute order, limiting you to essentially one consumer at a time — it cannot scale consumers to match the number of desktops.\n- **SQS standard queue:** Standard queues offer best-effort ordering only, not the strict per-device ordering required here.\n- **Kinesis Data Stream with Partition ID:** Works and groups data per desktop within shards, but the number of consumers is capped by the number of shards, which in practice is far fewer than the number of desktop producers.",
+    "refs": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html"
+  },
+  {
+    "question": "A financial services company wants to store confidential data in Amazon S3 and it needs to meet the following data security and compliance norms: 1. Encryption key usage must be logged for auditing purposes 2. Encryption keys must be rotated every year 3. The data must be encrypted at rest. Which is the MOST operationally efficient solution?",
+    "options": [
+      "Server-side encryption with AWS Key Management Service keys (SSE-KMS) with manual key rotation",
+      "Server-side encryption (SSE-S3) with automatic key rotation",
+      "Server-side encryption with customer-provided keys (SSE-C) with automatic key rotation",
+      "Server-side encryption with AWS Key Management Service keys (SSE-KMS) with automatic key rotation"
+    ],
+    "correct_index": 3,
+    "explanation_en": "SSE-KMS logs key usage through an audit trail of when and by whom a KMS key was used, satisfying the auditing requirement, and when automatic key rotation is enabled, AWS KMS generates new cryptographic material for the key every year with zero operational effort — meeting all three requirements with the least operational work.",
+    "explanation_es": "SSE-KMS registra el uso de la clave mediante un rastro de auditoría de cuándo y por quién se usó una clave de KMS, cumpliendo con el requisito de auditoría, y al habilitar la rotación automática de claves, AWS KMS genera material criptográfico nuevo para la clave cada año sin ningún esfuerzo operativo, cumpliendo así los tres requisitos con el mínimo trabajo operativo.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **SSE-KMS with manual key rotation:** Possible, but manual rotation requires ongoing operational effort, so it's not the most efficient option.\n- **SSE-S3 with automatic key rotation:** SSE-S3 manages keys internally and does not provide a per-use audit trail, so it fails the auditing requirement.\n- **SSE-C with automatic key rotation:** With customer-provided keys you would need to build and maintain your own automated rotation solution, which adds operational burden.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html"
+  },
+  {
+    "question": "A company has recently launched a new mobile gaming application that the users are adopting rapidly. The company uses Amazon RDS MySQL as the database. The engineering team wants an urgent solution to the issue where the rapidly increasing workload might exceed the available database storage. As a solutions architect, which of the following solutions would you recommend so that it requires minimum development and systems administration effort to address this requirement?",
+    "options": [
+      "Migrate RDS MySQL database to Amazon Aurora, which offers storage auto-scaling",
+      "Migrate Amazon RDS MySQL database to Amazon DynamoDB, which automatically allocates storage space when required",
+      "Create a read replica for Amazon RDS MySQL",
+      "Enable storage auto-scaling for Amazon RDS MySQL"
+    ],
+    "correct_index": 3,
+    "explanation_en": "Amazon RDS supports storage autoscaling directly: when RDS detects that free storage is below 10% of allocated storage for at least five minutes (and at least six hours have passed since the last modification), it automatically increases storage, up to a maximum threshold you define. This requires no migration or application changes, making it the lowest-effort fix.",
+    "explanation_es": "Amazon RDS admite el autoescalado de almacenamiento directamente: cuando RDS detecta que el espacio libre está por debajo del 10% del almacenamiento asignado durante al menos cinco minutos (y han pasado al menos seis horas desde la última modificación), aumenta el almacenamiento automáticamente hasta un umbral máximo que tú defines. Esto no requiere ninguna migración ni cambios en la aplicación, por lo que es la solución de menor esfuerzo.",
+    "domain": "RES",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Migrate to Amazon Aurora:** Aurora does offer auto-scaling storage, but migrating database engines entails significant systems administration effort compared to simply enabling autoscaling on the existing RDS instance.\n- **Migrate to Amazon DynamoDB:** DynamoDB is a NoSQL database, so this requires significant application/development effort to rewrite data access logic.\n- **Create a read replica:** Read replicas scale read throughput, not storage capacity, so they don't address the underlying storage problem.",
+    "refs": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.StorageTypes.html"
+  },
+  {
+    "question": "A security consultant is designing a solution for a company that wants to provide developers with individual AWS accounts through AWS Organizations, while also maintaining standard security controls. Since the individual developers will have AWS account root user-level access to their own accounts, the consultant wants to ensure that the mandatory AWS CloudTrail configuration applied to new developer accounts is not modified. Which of the following actions meets the given requirements?",
+    "options": [
+      "Configure a new trail in AWS CloudTrail from within the developer accounts with the organization trails option enabled",
+      "Set up an IAM policy that prohibits changes to AWS CloudTrail and attach it to the root user",
+      "Set up a service-linked role for AWS CloudTrail with a policy condition that allows changes only from an Amazon Resource Name (ARN) in the master account",
+      "Set up a service control policy (SCP) that prohibits changes to AWS CloudTrail, and attach it to the developer accounts"
+    ],
+    "correct_index": 3,
+    "explanation_en": "A service control policy (SCP) sets the maximum available permissions for all principals in a member account, including that account's root user, and it cannot be overridden from within the member account itself. Attaching an SCP that denies changes to AWS CloudTrail to the developer accounts guarantees that even root users in those accounts cannot modify the mandated CloudTrail configuration.",
+    "explanation_es": "Una política de control de servicios (SCP) establece los permisos máximos disponibles para todos los principales de una cuenta miembro, incluido el usuario root de esa cuenta, y no puede ser anulada desde dentro de la propia cuenta miembro. Adjuntar una SCP que deniegue cambios a AWS CloudTrail en las cuentas de los desarrolladores garantiza que ni siquiera los usuarios root de esas cuentas puedan modificar la configuración obligatoria de CloudTrail.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Configure a trail from within each developer account:** Configuring trails individually per account doesn't prevent the root user from later undoing that configuration.\n- **IAM policy attached to the root user:** The root user can modify or remove this very IAM policy, so it offers no real protection.\n- **Service-linked role restricted to the management account ARN:** A service-linked role's permissions policy is defined by the linked service and cannot simply be reassigned to another ARN to enforce this control.",
+    "refs": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+  },
+  {
+    "question": "An IT company has an Access Control Management (ACM) application that uses Amazon RDS for MySQL but is running into performance issues despite using Read Replicas. The company has hired you as a solutions architect to address these performance-related challenges without moving away from the underlying relational database schema. The company has branch offices across the world, and it needs the solution to work on a global scale. Which of the following will you recommend as the MOST cost-effective and high-performance solution?",
+    "options": [
+      "Use Amazon DynamoDB Global Tables to provide fast, local, read and write performance in each region",
+      "Spin up an Amazon Redshift cluster in each AWS region. Migrate the existing data into Redshift clusters",
+      "Spin up Amazon EC2 instances in each AWS region, install MySQL databases, and migrate the existing data into these new databases",
+      "Use Amazon Aurora Global Database to enable fast local reads with low latency in each region"
+    ],
+    "correct_index": 3,
+    "explanation_en": "Amazon Aurora Global Database is designed for globally distributed applications, letting a single Aurora database span multiple AWS Regions. It replicates data with minimal impact on performance, provides fast local reads with low latency in each Region, and supports disaster recovery across region-wide outages — all while keeping the existing MySQL-compatible relational schema.",
+    "explanation_es": "Amazon Aurora Global Database está diseñada para aplicaciones distribuidas globalmente, permitiendo que una única base de datos Aurora abarque múltiples regiones de AWS. Replica los datos con un impacto mínimo en el rendimiento, ofrece lecturas locales rápidas con baja latencia en cada región, y soporta recuperación ante desastres frente a interrupciones a nivel de región completa, todo mientras se conserva el esquema relacional compatible con MySQL existente.",
+    "domain": "PERF",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **DynamoDB Global Tables:** DynamoDB is a NoSQL database, so adopting it would require abandoning the existing relational schema, which the requirement rules out.\n- **Amazon Redshift per region:** Redshift is a data warehouse meant for analytics, not a transactional relational database replacement.\n- **Self-managed MySQL on EC2 per region:** Manually operating and replicating MySQL across regions on EC2 is an operational burden and not cost-effective compared to a managed global database.",
+    "refs": "https://aws.amazon.com/rds/aurora/global-database/"
+  },
+  {
+    "question": "A retail company wants to share sensitive accounting data that is stored in an Amazon RDS database instance with an external auditor. The auditor has its own AWS account and needs its own copy of the database. Which of the following would you recommend to securely share the database with the auditor?",
+    "options": [
+      "Create a snapshot of the database in Amazon S3 and assign an IAM role to the auditor to grant access to the object in that bucket",
+      "Export the database contents to text files, store the files in Amazon S3, and create a new IAM user for the auditor with access to that bucket",
+      "Set up a read replica of the database and configure IAM standard database authentication to grant the auditor access",
+      "Create an encrypted snapshot of the database, share the snapshot, and allow access to the AWS Key Management Service (AWS KMS) encryption key"
+    ],
+    "correct_index": 3,
+    "explanation_en": "You can share an RDS snapshot encrypted with a KMS key across AWS accounts by adding the target account to the KMS key policy and sharing the snapshot. This gives the auditor their own independent copy of the database in their own account, which is exactly what the requirement calls for.",
+    "explanation_es": "Puedes compartir un snapshot de RDS cifrado con una clave de KMS entre cuentas de AWS agregando la cuenta destino a la política de la clave de KMS y compartiendo el snapshot. Esto le da al auditor su propia copia independiente de la base de datos en su propia cuenta, que es exactamente lo que pide el requisito.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Snapshot in S3 with an IAM role:** RDS stores snapshots internally in an AWS-managed S3 bucket that customers cannot directly access or grant object-level permissions to.\n- **Export to text files with a new IAM user:** Technically feasible but requires a lot of unnecessary manual work and is hard to audit at scale compared to sharing an encrypted snapshot.\n- **Read replica with IAM authentication:** A read replica only replicates data for read access and does not give the auditor their own independent copy of the database.",
+    "refs": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ShareSnapshot.html"
+  },
+  {
+    "question": "Your company has an on-premises Distributed File System Replication (DFSR) service to keep files synchronized on multiple Windows servers, and would like to migrate to the AWS cloud. What do you recommend as a replacement for the DFSR?",
+    "options": [
+      "Amazon FSx for Lustre",
+      "Amazon Elastic File System (Amazon EFS)",
+      "Amazon Simple Storage Service (Amazon S3)",
+      "Amazon FSx for Windows File Server"
+    ],
+    "correct_index": 3,
+    "explanation_en": "Amazon FSx for Windows File Server provides fully managed, highly reliable SMB file storage built on Windows Server, with administrative features like user quotas, end-user file restore, and Active Directory integration. It supports Microsoft's Distributed File System (DFS) to organize shares into a single namespace with replication capability, making it a direct replacement for an on-premises DFSR setup.",
+    "explanation_es": "Amazon FSx for Windows File Server ofrece almacenamiento de archivos SMB totalmente administrado y altamente confiable, construido sobre Windows Server, con funciones administrativas como cuotas de usuario, restauración de archivos por el usuario final e integración con Active Directory. Admite el Distributed File System (DFS) de Microsoft para organizar recursos compartidos en un único espacio de nombres con capacidad de replicación, lo que lo convierte en un reemplazo directo de una configuración DFSR local.",
+    "domain": "PERF",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Amazon FSx for Lustre:** A high-performance Linux-only file system meant for HPC/ML workloads, not a Windows DFS replacement.\n- **Amazon EFS:** A scalable NFS file system but for Linux only, so it can't serve as a direct Windows DFSR replacement.\n- **Amazon S3:** Object storage that cannot be mounted as a Windows file system at all.",
+    "refs": "https://aws.amazon.com/fsx/windows/"
+  },
+  {
+    "question": "A financial institution is transitioning its critical back-office systems to AWS. These systems currently rely on Microsoft SQL Server databases hosted on on-premises infrastructure. The data is highly sensitive and subject to regulatory compliance. The organization wants to enhance security and minimize database management tasks as part of the migration. Which solution will best meet these goals with the least operational burden?",
+    "options": [
+      "Migrate the SQL Server databases to Amazon EC2 instances with encrypted EBS volumes. Use an AWS KMS customer managed key to enable encryption",
+      "Export the SQL Server databases to CSV format and store them in Amazon S3 with S3 bucket policies for access control. Use AWS Backup for data protection",
+      "Move the SQL Server data into Amazon Timestream to gain time series insights. Use AWS CloudTrail to monitor access to the data",
+      "Migrate the SQL Server databases to a Multi-AZ Amazon RDS for SQL Server deployment. Enable encryption at rest by using an AWS Key Management Service (AWS KMS) managed key"
+    ],
+    "correct_index": 3,
+    "explanation_en": "Amazon RDS for SQL Server is a fully managed relational database service that automates backups, patching, high availability, and monitoring, significantly reducing operational overhead. A Multi-AZ deployment adds failover support critical for financial workloads, and enabling encryption at rest with a KMS-managed key satisfies the compliance and security requirement with minimal setup.",
+    "explanation_es": "Amazon RDS for SQL Server es un servicio de base de datos relacional totalmente administrado que automatiza copias de seguridad, parches, alta disponibilidad y monitoreo, reduciendo significativamente la sobrecarga operativa. Un despliegue Multi-AZ añade soporte de conmutación por error, crítico para cargas de trabajo financieras, y habilitar el cifrado en reposo con una clave administrada por KMS cumple el requisito de cumplimiento y seguridad con una configuración mínima.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **SQL Server on EC2 with encrypted EBS:** Gives configuration control but significantly increases operational overhead, since the organization must manage OS patching, SQL Server updates, backups, and high availability itself.\n- **Export to CSV in S3 with AWS Backup:** Loses the relational structure (querying, indexing, transactional consistency), so it can't replace a live operational SQL Server database.\n- **Amazon Timestream + CloudTrail:** Timestream is built for time-series telemetry data, not general-purpose relational workloads with stored procedures, triggers, or complex joins.",
+    "refs": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_SQLServer.html"
+  },
+  {
+    "question": "To improve the performance and security of the application, the engineering team at a company has created an Amazon CloudFront distribution with an Application Load Balancer as the custom origin. The team has also set up an AWS Web Application Firewall (AWS WAF) with the Amazon CloudFront distribution. The security team at the company has noticed a surge in malicious attacks from a specific IP address trying to steal sensitive data stored on the Amazon EC2 instances. As a solutions architect, which of the following actions would you recommend to stop the attacks?",
+    "options": [
+      "Create a deny rule for the malicious IP in the network access control list (network ACL) associated with each of the instances",
+      "Create a deny rule for the malicious IP in the Security Groups associated with each of the instances",
+      "Create a ticket with AWS support to take action against the malicious IP",
+      "Create an IP match condition in the AWS WAF to block the malicious IP address"
+    ],
+    "correct_index": 3,
+    "explanation_en": "AWS WAF lets you create IP match conditions that list up to 10,000 IP addresses or ranges to allow or block requests from. Since WAF is already attached to the CloudFront distribution, adding an IP match condition for the malicious IP is the direct, purpose-built way to block that traffic before it reaches the application.",
+    "explanation_es": "AWS WAF permite crear condiciones de coincidencia de IP que listan hasta 10,000 direcciones IP o rangos para permitir o bloquear solicitudes. Dado que WAF ya está asociado a la distribución de CloudFront, agregar una condición de coincidencia de IP para la IP maliciosa es la forma directa y específicamente diseñada para bloquear ese tráfico antes de que llegue a la aplicación.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Network ACL deny rule on the instances:** Network ACLs are associated with subnets, not individual instances, so this isn't a valid mechanism here.\n- **Security Group deny rule:** Security groups only support allow rules, not deny rules, so you cannot block a specific IP this way.\n- **Open an AWS support ticket:** Securing your own application against malicious traffic is the customer's responsibility under the AWS shared responsibility model, not something AWS support will act on.",
+    "refs": "https://docs.aws.amazon.com/waf/latest/developerguide/classic-web-acl-ip-conditions.html"
+  },
+  {
+    "question": "A systems administrator has created a private hosted zone and associated it with a Virtual Private Cloud (VPC). However, the Domain Name System (DNS) queries for the private hosted zone remain unresolved. As a Solutions Architect, can you identify the Amazon VPC options to be configured in order to get the private hosted zone to work?",
+    "options": [
+      "Remove any overlapping namespaces for the private and public hosted zones",
+      "Fix the Name Server (NS) record and Start of Authority (SOA) records that may have been created with wrong configurations",
+      "Fix conflicts between your private hosted zone and any Resolver rule that routes traffic to your network for the same domain name",
+      "Enable DNS hostnames and DNS resolution for private hosted zones"
+    ],
+    "correct_index": 3,
+    "explanation_en": "DNS queries for a private hosted zone can only be resolved by the Amazon-provided VPC DNS server, which requires both the \"DNS hostnames\" and \"DNS resolution\" VPC attributes to be enabled. Without enabling these two settings on the VPC, the private hosted zone simply will not resolve queries, regardless of how the records inside it are configured.",
+    "explanation_es": "Las consultas DNS para una zona alojada privada solo pueden resolverse mediante el servidor DNS de la VPC proporcionado por Amazon, lo que requiere que los atributos de la VPC \"DNS hostnames\" y \"DNS resolution\" estén habilitados. Sin activar estas dos configuraciones en la VPC, la zona alojada privada simplemente no resolverá las consultas, sin importar cómo estén configurados los registros dentro de ella.",
+    "domain": "SEC",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Remove overlapping namespaces:** Overlapping private/public namespaces are resolved by Route 53 using the most specific match; this does not cause unresolved queries.\n- **Fix NS/SOA records:** These are automatically created correctly by Route 53 when the hosted zone is created; this is not the typical cause of unresolved private zone queries.\n- **Fix conflicts with a Resolver rule:** If a Resolver rule exists for the same domain, the rule simply takes precedence; it does not by itself leave queries unresolved.",
+    "refs": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zone-private-considerations.html"
+  },
+  {
+    "question": "A media company is migrating its flagship application from its on-premises data center to AWS for improving the application's read-scaling capability as well as its availability. The existing architecture leverages a Microsoft SQL Server database that sees a heavy read load. The engineering team does a full copy of the production database at the start of the business day to populate a dev database, and during this period application users face high latency. The company is looking at alternate database options and migrating database engines if required. What would you suggest?",
+    "options": [
+      "Leverage Amazon Aurora MySQL with Multi-AZ Aurora Replicas and restore the dev database via mysqldump",
+      "Leverage Amazon RDS for MySQL with a Multi-AZ deployment and use the standby instance as the dev database",
+      "Leverage Amazon RDS for SQL Server with a Multi-AZ deployment and read replicas. Use the read replica as the dev database",
+      "Leverage Amazon Aurora MySQL with Multi-AZ Aurora Replicas and create the dev database by restoring from the automated backups of Amazon Aurora"
+    ],
+    "correct_index": 3,
+    "explanation_en": "Amazon Aurora MySQL with Multi-AZ Aurora Replicas improves both read-scaling and availability. Aurora takes continuous, incremental automated backups with no performance impact on the primary database, so restoring a new dev database from those automated backups avoids placing any extra load on the production database, unlike a daily full copy.",
+    "explanation_es": "Amazon Aurora MySQL con réplicas de Aurora Multi-AZ mejora tanto el escalado de lecturas como la disponibilidad. Aurora realiza copias de seguridad automáticas, continuas e incrementales sin impacto en el rendimiento de la base de datos principal, por lo que restaurar una nueva base de datos de desarrollo a partir de esas copias de seguridad automáticas evita generar carga adicional sobre la base de datos de producción, a diferencia de una copia completa diaria.",
+    "domain": "RES",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Restore the dev database via mysqldump:** A mysqldump-based restore still generates significant load against the primary database, which is exactly the problem being solved.\n- **RDS for MySQL Multi-AZ, use standby as dev:** The standby instance exists purely for failover; you cannot access or use it directly as a separate working database.\n- **RDS for SQL Server with read replica as dev:** A read replica only serves read traffic and does not support write operations, so it cannot function as a writable dev database.",
+    "refs": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Backups.html"
+  },
+  {
+    "question": "A manufacturing analytics company has a large collection of automated scripts that perform data cleanup, validation, and system integration tasks. These scripts are currently run by a local Linux cron scheduler and have an execution time of up to 30 minutes. The company wants to migrate these scripts to AWS without significant changes, and would prefer a containerized, serverless architecture that automatically scales and can respond to event-based triggers in the future. The solution must minimize infrastructure management. Which solution will best meet these requirements with minimal refactoring and operational overhead?",
+    "options": [
+      "Convert each script into a Lambda function and package it in a zip archive. Use Amazon EventBridge Scheduler to run the functions on a fixed schedule",
+      "Package the scripts into a container image. Deploy the image to AWS Batch with a managed compute environment on Amazon EC2. Define scheduling policies in AWS Batch to trigger jobs according to cron expressions",
+      "Create a container image for each script. Use AWS Step Functions to define a workflow for all scheduled tasks, using a Wait state and Step Functions' RunTask integration with ECS Fargate",
+      "Package the scripts into a container image. Use Amazon EventBridge Scheduler to define cron-based recurring schedules, invoking AWS Fargate tasks on Amazon ECS"
+    ],
+    "correct_index": 3,
+    "explanation_en": "Amazon EventBridge Scheduler is a fully managed, serverless scheduler for high-scale cron and rate-based jobs with no scheduling infrastructure to maintain. By packaging the existing cron scripts as containers and running them as ECS Fargate tasks, the company avoids provisioning EC2 instances, keeps the solution serverless and scalable, and still has a clean path to add event-based triggers later via EventBridge.",
+    "explanation_es": "Amazon EventBridge Scheduler es un programador totalmente administrado y serverless para trabajos cron y basados en tasas a gran escala, sin infraestructura de programación que mantener. Al empaquetar los scripts cron existentes como contenedores y ejecutarlos como tareas de ECS Fargate, la empresa evita aprovisionar instancias EC2, mantiene la solución serverless y escalable, y conserva un camino claro para agregar disparadores basados en eventos más adelante mediante EventBridge.",
+    "domain": "COST",
+    "module": "real-exam-review",
+    "source": "real-exam",
+    "why": "- **Lambda functions on a fixed schedule:** Lambda has a hard 15-minute timeout, which doesn't fit jobs that run up to 30 minutes, and converting each script into a separate function would require significant refactoring.\n- **AWS Batch on EC2 compute environment:** Designed for queued batch compute jobs with dependency management, not lightweight cron-style container jobs, and it adds more setup/operational overhead.\n- **Step Functions with a Wait state + Fargate:** Workable but adds unnecessary orchestration complexity for what is just a simple recurring job, compared to EventBridge Scheduler invoking Fargate directly.",
+    "refs": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html"
+  }
+]
