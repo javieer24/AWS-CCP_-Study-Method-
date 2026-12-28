@@ -1,0 +1,31 @@
+[
+  {
+    "question": "A company needs durable object storage for infrequently accessed compliance logs that must be retrievable within minutes if audited. Which S3 storage class is MOST cost-effective?",
+    "options": [
+      "S3 Standard",
+      "S3 Standard-IA",
+      "S3 Glacier Instant Retrieval",
+      "S3 Intelligent-Tiering"
+    ],
+    "correct_index": 2,
+    "explanation_en": "S3 Glacier Instant Retrieval is designed for rarely accessed data that still needs millisecond retrieval, at a lower cost than Standard-IA, fitting infrequent-access compliance logs.",
+    "explanation_es": "S3 Glacier Instant Retrieval esta pensado para datos de acceso raro que igualmente necesitan recuperacion en milisegundos, con menor costo que Standard-IA.",
+    "domain": "COST",
+    "module": "udemy-import",
+    "why": "- **A:** Standard is for frequently accessed data and costs more than needed here.\n- **B:** Standard-IA works but Glacier Instant Retrieval is cheaper for rarely accessed data.\n- **D:** Intelligent-Tiering adds monitoring fees not needed when access patterns are already known.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+  },
+  {
+    "question": "Which field is optional and may be omitted if you have no additional reference link for a question?",
+    "options": [
+      "question",
+      "options",
+      "correct_index",
+      "refs"
+    ],
+    "correct_index": 3,
+    "explanation_en": "refs and why are optional fields; all others are required.",
+    "explanation_es": "refs y why son campos opcionales; el resto son obligatorios.",
+    "domain": "SEC"
+  }
+]

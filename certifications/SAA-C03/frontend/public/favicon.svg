@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF9900;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FF6600;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Nube AWS simplificada -->
+  <circle cx="35" cy="55" r="20" fill="url(#grad)"/>
+  <circle cx="55" cy="48" r="25" fill="url(#grad)"/>
+  <circle cx="72" cy="57" r="16" fill="url(#grad)"/>
+  <rect x="20" y="55" width="68" height="20" rx="0" fill="url(#grad)"/>
+  <!-- AWS texto -->
+  <text x="50" y="70" font-family="Arial" font-size="14" font-weight="bold"
+        fill="white" text-anchor="middle">AWS</text>
+</svg>
