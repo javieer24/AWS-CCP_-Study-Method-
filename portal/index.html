@@ -167,11 +167,80 @@
     font-weight:700;
     width:22px;
   }
+  .study-time-box{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px;
+  }
+  .study-time-total{
+    font-size:14px;
+    color:var(--text-dim);
+    margin:0 0 14px;
+  }
+  .study-time-total strong{
+    color:var(--orange);
+    font-weight:600;
+  }
+  .study-time-rows{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .study-time-row-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    margin-bottom:4px;
+  }
+  .study-time-row-label span:first-child{color:var(--text);}
+  .study-time-row-label span:last-child{color:var(--text-dim);}
+  .study-time-bar{
+    width:100%;
+    height:6px;
+    background:#2a2f38;
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .study-time-bar-fill{
+    height:100%;
+    background:var(--orange);
+    border-radius:999px;
+  }
+  .study-time-empty{
+    font-size:13px;
+    color:var(--text-dim);
+    margin:0;
+  }
   .roadmap .status-tag{
     margin-left:auto;
     font-size:11px;
     color:var(--text-dim);
   }
+  .level-section{
+    margin:0 0 30px;
+  }
+  .level-header{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:0 0 14px;
+    padding:8px 14px;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:0.3px;
+    border:1px solid var(--border);
+  }
+  .level-header .level-sub{
+    font-weight:400;
+    font-size:12px;
+    color:var(--text-dim);
+  }
+  .level-header.level-beginner{border-color:#2ea04366;background:rgba(63,185,80,0.08);color:#3fb950;}
+  .level-header.level-intermediate{border-color:#d2992266;background:rgba(210,153,34,0.08);color:#e3b341;}
+  .level-header.level-pro{border-color:#f8514966;background:rgba(248,81,73,0.08);color:#f85149;}
+  .level-header.level-specialty{border-color:#a371f766;background:rgba(163,113,247,0.08);color:#a371f7;}
   .error-box{
     background:var(--panel);
     border:1px solid var(--orange-dim);
@@ -351,8 +420,13 @@
   </div>
 
   <main>
+    <h2 class="section-title">📊 Tu tiempo de estudio total</h2>
+    <div id="study-time-box" class="study-time-box">
+      <p class="study-time-empty">Cargando...</p>
+    </div>
+
     <h2 class="section-title">Elige tu certificacion</h2>
-    <div id="cards" class="grid">
+    <div id="cards">
       <div class="error-box">Cargando certificaciones...</div>
     </div>
 
@@ -496,6 +570,7 @@
       showToast('✓ Autenticado correctamente');
       showApp();
       initDashboard();
+      loadStudyTime();
     } catch (err) {
       loginError.textContent = 'No se pudo contactar el servidor de autenticacion (' + identityBackendUrl + '). Verifica que el backend este corriendo (scripts/start-all.ps1).';
       loginError.style.display = 'block';
@@ -532,6 +607,26 @@
         await new Promise(function (r) { setTimeout(r, delayMs); });
       }
     }
+  }
+
+  // ─── Agrupacion por nivel (solo visual; no toca certs.config.json) ─────
+  const LEVEL_GROUPS = [
+    { key: 'beginner', label: '🟢 Beginner — Fundamentos', sub: 'Cloud Practitioner', cls: 'level-beginner', ids: ['ccp'] },
+    { key: 'intermediate', label: '🟡 Intermediate — Associate', sub: 'Solutions Architect, Developer, CloudOps', cls: 'level-intermediate', ids: ['saa-c03', 'developer', 'cloudops'] },
+    { key: 'pro', label: '🔴 Pro — Professional', sub: 'DevOps Engineer, Solutions Architect Pro', cls: 'level-pro', ids: ['devops-pro', 'sap-c03'] },
+    { key: 'specialty', label: '🟣 Especialidad', sub: 'No es un nivel lineal', cls: 'level-specialty', ids: ['security-specialty'] }
+  ];
+
+  function levelGroupForCert(cert) {
+    for (const g of LEVEL_GROUPS) {
+      if (g.ids.indexOf(cert.id) !== -1) return g;
+    }
+    // Fallback: id desconocido -> intentar inferir por nombre, si no, Intermediate.
+    const name = (cert.name || '').toLowerCase();
+    if (name.includes('practitioner')) return LEVEL_GROUPS[0];
+    if (name.includes('professional')) return LEVEL_GROUPS[2];
+    if (name.includes('specialty')) return LEVEL_GROUPS[3];
+    return LEVEL_GROUPS[1];
   }
 
   function renderError() {
@@ -596,6 +691,19 @@
       a.rel = 'noopener noreferrer';
       a.textContent = 'Entrar a ' + (cert.name && cert.id ? cert.id.toUpperCase() : cert.id);
       links.appendChild(a);
+
+      // Labs en vivo: por ahora solo SAA-C03 tiene una seccion de Labs
+      // funcional (ruta /dashboard/labs en su app React). Reutiliza el
+      // MISMO portalToken y la misma logica de ?sso= que el boton "Entrar a X".
+      if (cert.id === 'saa-c03') {
+        const aLabs = document.createElement('a');
+        aLabs.className = 'secondary';
+        aLabs.href = 'http://localhost:' + frontendPort + '/dashboard/labs' + (portalToken ? '?sso=' + encodeURIComponent(portalToken) : '');
+        aLabs.target = '_blank';
+        aLabs.rel = 'noopener noreferrer';
+        aLabs.textContent = '🧪 Labs en vivo';
+        links.appendChild(aLabs);
+      }
     }
 
     if (standaloneHtml) {
@@ -664,10 +772,94 @@
     }
 
     cardsEl.innerHTML = '';
-    certs.forEach(function (cert) {
-      cardsEl.appendChild(buildCard(cert));
+    LEVEL_GROUPS.forEach(function (group) {
+      const certsInGroup = certs.filter(function (cert) { return levelGroupForCert(cert).key === group.key; });
+      if (certsInGroup.length === 0) return;
+
+      const section = document.createElement('div');
+      section.className = 'level-section';
+
+      const header = document.createElement('div');
+      header.className = 'level-header ' + group.cls;
+      header.innerHTML = '<span>' + group.label + '</span><span class="level-sub">' + escapeHtml(group.sub) + '</span>';
+      section.appendChild(header);
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      certsInGroup.forEach(function (cert) {
+        grid.appendChild(buildCard(cert));
+      });
+      section.appendChild(grid);
+
+      cardsEl.appendChild(section);
     });
     renderRoadmap(certs);
+  }
+
+  // ─── Tiempo de estudio total (backend, no localStorage) ────────────────
+  // Reutiliza identityBackendUrl (ya resuelto desde certs.config.json, el
+  // backend de SAA-C03) y el portal_token guardado tras el login. Mismo
+  // estilo visual que la tarjeta "Tu tiempo de estudio" de SAA-C03 Dashboard.
+  const studyTimeBoxEl = document.getElementById('study-time-box');
+
+  function formatStudyDuration(totalSeconds) {
+    const minutes = Math.round(totalSeconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const remMinutes = minutes % 60;
+    if (hours <= 0) return remMinutes + 'm';
+    return hours + 'h ' + remMinutes + 'm';
+  }
+
+  function renderStudyTimeEmpty(msg) {
+    studyTimeBoxEl.innerHTML = '<p class="study-time-empty">' + escapeHtml(msg) + '</p>';
+  }
+
+  function renderStudyTime(data) {
+    const modules = (data && Array.isArray(data.modules)) ? data.modules.filter(function (m) { return m.seconds > 0; }) : [];
+    const total = (data && data.total_seconds) || 0;
+
+    if (modules.length === 0) {
+      renderStudyTimeEmpty('Aun no hay datos de tiempo de estudio registrados.');
+      return;
+    }
+
+    const sorted = modules.slice().sort(function (a, b) { return b.seconds - a.seconds; });
+    let html = '<p class="study-time-total">Total acumulado: <strong>' + formatStudyDuration(total) + '</strong></p>';
+    html += '<div class="study-time-rows">';
+    sorted.forEach(function (m) {
+      const pct = total > 0 ? Math.round((m.seconds / total) * 100) : 0;
+      html +=
+        '<div>' +
+          '<div class="study-time-row-label">' +
+            '<span>' + escapeHtml(m.label) + '</span>' +
+            '<span>' + formatStudyDuration(m.seconds) + ' &middot; ' + pct + '%</span>' +
+          '</div>' +
+          '<div class="study-time-bar"><div class="study-time-bar-fill" style="width:' + pct + '%"></div></div>' +
+        '</div>';
+    });
+    html += '</div>';
+    studyTimeBoxEl.innerHTML = html;
+  }
+
+  async function loadStudyTime() {
+    const token = getPortalToken();
+    if (!token || !identityBackendUrl) {
+      renderStudyTimeEmpty('No se pudo determinar el backend de estudio.');
+      return;
+    }
+    try {
+      const res = await fetchWithTimeout(identityBackendUrl + '/study-time', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      }, 5000);
+      if (!res.ok) {
+        renderStudyTimeEmpty('No se pudo cargar el tiempo de estudio.');
+        return;
+      }
+      const data = await res.json();
+      renderStudyTime(data);
+    } catch (err) {
+      renderStudyTimeEmpty('No se pudo contactar el backend de estudio.');
+    }
   }
 
   async function bootstrap() {
@@ -676,6 +868,7 @@
     if (valid) {
       showApp();
       initDashboard();
+      loadStudyTime();
     } else {
       clearPortalToken();
       showLogin();
