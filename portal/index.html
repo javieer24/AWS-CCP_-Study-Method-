@@ -193,28 +193,177 @@
     font-size:12px;
     padding:24px;
   }
+  /* ─── Login gate ─────────────────────────────────────────────────────── */
+  .login-wrap{
+    max-width:380px;
+    margin:64px auto;
+    padding:0 24px;
+  }
+  .login-box{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:28px;
+  }
+  .login-box h2{
+    margin:0 0 6px;
+    color:var(--orange);
+    font-size:18px;
+  }
+  .login-box p.sub{
+    margin:0 0 20px;
+    color:var(--text-dim);
+    font-size:13px;
+  }
+  .field{
+    margin-bottom:14px;
+  }
+  .field label{
+    display:block;
+    font-size:12px;
+    color:var(--text-dim);
+    margin-bottom:6px;
+  }
+  .field input{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--text);
+    padding:10px 12px;
+    font-size:14px;
+  }
+  .field input:focus{
+    outline:none;
+    border-color:var(--orange-dim);
+  }
+  .login-submit{
+    width:100%;
+    background:var(--orange);
+    color:#0D1117;
+    border:none;
+    border-radius:6px;
+    padding:11px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .login-submit:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+  }
+  .login-submit:hover:not(:disabled){background:var(--orange-dim);}
+  .login-error{
+    margin-top:12px;
+    font-size:13px;
+    color:#f85149;
+    background:rgba(248,81,73,0.1);
+    border:1px solid rgba(248,81,73,0.3);
+    border-radius:6px;
+    padding:10px 12px;
+    display:none;
+  }
+  .login-hint{
+    margin-top:16px;
+    font-size:11px;
+    color:var(--text-dim);
+    text-align:center;
+  }
+  .toast{
+    position:fixed;
+    top:18px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--panel);
+    border:1px solid var(--green);
+    color:var(--text);
+    padding:10px 16px;
+    border-radius:8px;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    box-shadow:0 4px 18px rgba(0,0,0,0.4);
+    z-index:100;
+    cursor:pointer;
+  }
+  .toast .dot{color:var(--green);}
+  .toast .close{color:var(--text-dim);font-size:11px;}
+  .topbar{
+    display:flex;
+    justify-content:flex-end;
+    max-width:1100px;
+    margin:0 auto;
+    padding:12px 24px 0;
+  }
+  .logout-link{
+    font-size:13px;
+    color:var(--text-dim);
+    text-decoration:none;
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:6px 10px;
+  }
+  .logout-link:hover{border-color:var(--orange-dim);color:var(--text);}
+  .hidden{display:none !important;}
 </style>
 </head>
 <body>
 
-<header>
-  <h1>&#161;A que certificacion quieres entrar?</h1>
-  <p>Elige tu camino. Este portal es el punto de entrada unico a todos los metodos de estudio AWS.</p>
-</header>
+<div id="toast" class="toast hidden">
+  <span class="dot">&#9679;</span>
+  <span id="toast-msg">&#10003; Autenticado correctamente</span>
+  <span class="close">&times;</span>
+</div>
 
-<main>
-  <h2 class="section-title">Elige tu certificacion</h2>
-  <div id="cards" class="grid">
-    <div class="error-box">Cargando certificaciones...</div>
+<div id="login-view" class="login-wrap hidden">
+  <header style="border:none;padding:0 0 24px;">
+    <h1 style="font-size:22px;">AWS Study Portal</h1>
+    <p>Inicia sesion para acceder a tus certificaciones.</p>
+  </header>
+  <div class="login-box">
+    <h2>Iniciar sesion</h2>
+    <p class="sub">Un solo login para todas las apps activas.</p>
+    <form id="login-form">
+      <div class="field">
+        <label for="login-email">Correo</label>
+        <input type="email" id="login-email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="login-password">Contrasena</label>
+        <input type="password" id="login-password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="login-submit" id="login-btn">Entrar</button>
+      <div class="login-error" id="login-error"></div>
+    </form>
+    <p class="login-hint" id="login-target-hint"></p>
+  </div>
+</div>
+
+<div id="app-view" class="hidden">
+  <header>
+    <h1>&#161;A que certificacion quieres entrar?</h1>
+    <p>Elige tu camino. Este portal es el punto de entrada unico a todos los metodos de estudio AWS.</p>
+  </header>
+
+  <div class="topbar">
+    <a href="#" id="logout-btn" class="logout-link">Cerrar sesion</a>
   </div>
 
-  <h2 class="section-title">Roadmap</h2>
-  <ul id="roadmap" class="roadmap"></ul>
-</main>
+  <main>
+    <h2 class="section-title">Elige tu certificacion</h2>
+    <div id="cards" class="grid">
+      <div class="error-box">Cargando certificaciones...</div>
+    </div>
 
-<footer>
-  AWS-CCP Study Method &mdash; portal estatico, sin build step
-</footer>
+    <h2 class="section-title">Roadmap</h2>
+    <ul id="roadmap" class="roadmap"></ul>
+  </main>
+
+  <footer>
+    AWS-CCP Study Method &mdash; portal estatico, sin build step
+  </footer>
+</div>
 
 <script>
 (function () {
@@ -223,6 +372,148 @@
   // './' cuando el portal se sirve por HTTP en localhost:3000 (start-all.ps1 copia
   // certs.config.json aqui mismo); '../' cuando se abre el archivo directo (file://).
   const CONFIG_PATH = location.protocol === 'file:' ? '../certs.config.json' : './certs.config.json';
+
+  // ─── Portal login gate ────────────────────────────────────────────────
+  // Token propio del portal, en su propio localStorage (origin localhost:3000),
+  // separado del localStorage de cada app (que vive en sus propios puertos).
+  const PORTAL_TOKEN_KEY = 'portal_token';
+  const loginView = document.getElementById('login-view');
+  const appView = document.getElementById('app-view');
+  const loginForm = document.getElementById('login-form');
+  const loginBtn = document.getElementById('login-btn');
+  const loginError = document.getElementById('login-error');
+  const loginTargetHint = document.getElementById('login-target-hint');
+  const logoutBtn = document.getElementById('logout-btn');
+  const toastEl = document.getElementById('toast');
+  const toastMsg = document.getElementById('toast-msg');
+
+  let identityBackendUrl = null; // se resuelve desde certs.config.json
+  let toastTimer = null;
+
+  function getPortalToken() {
+    try { return localStorage.getItem(PORTAL_TOKEN_KEY); } catch { return null; }
+  }
+  function setPortalToken(token) {
+    try { localStorage.setItem(PORTAL_TOKEN_KEY, token); } catch { /* storage no disponible */ }
+  }
+  function clearPortalToken() {
+    try { localStorage.removeItem(PORTAL_TOKEN_KEY); } catch { /* noop */ }
+  }
+
+  function showToast(msg) {
+    toastMsg.textContent = msg;
+    toastEl.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 10000);
+  }
+  function hideToast() {
+    toastEl.classList.add('hidden');
+    clearTimeout(toastTimer);
+  }
+  toastEl.addEventListener('click', hideToast);
+
+  function showLogin(errMsg) {
+    appView.classList.add('hidden');
+    loginView.classList.remove('hidden');
+    if (errMsg) {
+      loginError.textContent = errMsg;
+      loginError.style.display = 'block';
+    }
+  }
+
+  function showApp() {
+    loginView.classList.add('hidden');
+    appView.classList.remove('hidden');
+  }
+
+  // Fetch con timeout, mismo patron que checkRunning() mas abajo.
+  async function fetchWithTimeout(url, opts, timeoutMs) {
+    return fetch(url, Object.assign({}, opts, { signal: AbortSignal.timeout(timeoutMs || 4000) }));
+  }
+
+  async function resolveIdentityBackend() {
+    try {
+      const data = await fetchConfig(2, 500);
+      const certs = (data && Array.isArray(data.certifications)) ? data.certifications : [];
+      // SAA-C03 es la certificacion activa en uso ahora mismo; si por algun motivo
+      // no esta activa en el config, caemos al primer cert activo con backend como
+      // identidad generica (nunca se hardcodea el puerto, siempre se lee del config).
+      const firstActive = certs.find(function (c) { return c.id === 'saa-c03' && c.status === 'active' && c.backendPort; })
+        || certs.find(function (c) { return c.status === 'active' && c.backendPort; });
+      if (firstActive) {
+        identityBackendUrl = 'http://localhost:' + firstActive.backendPort;
+        loginTargetHint.textContent = 'Autenticacion via ' + firstActive.id.toUpperCase() + ' (puerto ' + firstActive.backendPort + ')';
+      }
+      return data;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  async function validateStoredToken() {
+    const token = getPortalToken();
+    if (!token || !identityBackendUrl) return false;
+    try {
+      const res = await fetchWithTimeout(identityBackendUrl + '/auth/me', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      }, 4000);
+      return res.ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  async function handleLoginSubmit(ev) {
+    ev.preventDefault();
+    loginError.style.display = 'none';
+    if (!identityBackendUrl) {
+      loginError.textContent = 'No se pudo determinar el backend de autenticacion (certs.config.json no cargo).';
+      loginError.style.display = 'block';
+      return;
+    }
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Entrando...';
+    try {
+      const res = await fetchWithTimeout(identityBackendUrl + '/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: password })
+      }, 6000);
+      if (!res.ok) {
+        let detail = 'Correo o contrasena incorrectos.';
+        try {
+          const body = await res.json();
+          if (body && body.detail) detail = body.detail;
+        } catch { /* respuesta sin JSON */ }
+        loginError.textContent = detail;
+        loginError.style.display = 'block';
+        return;
+      }
+      const body = await res.json();
+      setPortalToken(body.access_token);
+      showToast('✓ Autenticado correctamente');
+      showApp();
+      initDashboard();
+    } catch (err) {
+      loginError.textContent = 'No se pudo contactar el servidor de autenticacion (' + identityBackendUrl + '). Verifica que el backend este corriendo (scripts/start-all.ps1).';
+      loginError.style.display = 'block';
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Entrar';
+    }
+  }
+
+  function handleLogout(ev) {
+    if (ev) ev.preventDefault();
+    clearPortalToken();
+    hideToast();
+    showLogin();
+  }
+
+  loginForm.addEventListener('submit', handleLoginSubmit);
+  logoutBtn.addEventListener('click', handleLogout);
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, function (c) {
@@ -297,7 +588,10 @@
     if (frontendPort) {
       const a = document.createElement('a');
       a.className = 'primary';
-      a.href = 'http://localhost:' + frontendPort;
+      const portalToken = getPortalToken();
+      // Mismo mecanismo que el boton "Cambiar certificacion" dentro de cada app:
+      // anexar ?sso=<token> para que la app destino se autentique sola, sin segundo login.
+      a.href = 'http://localhost:' + frontendPort + (portalToken ? '?sso=' + encodeURIComponent(portalToken) : '');
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       a.textContent = 'Entrar a ' + (cert.name && cert.id ? cert.id.toUpperCase() : cert.id);
@@ -353,7 +647,7 @@
     });
   }
 
-  async function init() {
+  async function initDashboard() {
     let data;
     try {
       // Registry may be mid-creation by another process; retry briefly.
@@ -376,7 +670,19 @@
     renderRoadmap(certs);
   }
 
-  init();
+  async function bootstrap() {
+    await resolveIdentityBackend();
+    const valid = await validateStoredToken();
+    if (valid) {
+      showApp();
+      initDashboard();
+    } else {
+      clearPortalToken();
+      showLogin();
+    }
+  }
+
+  bootstrap();
 })();
 </script>
 
