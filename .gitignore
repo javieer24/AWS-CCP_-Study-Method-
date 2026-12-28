@@ -12,6 +12,11 @@
 !.env.example
 !*.env.example
 
+# Material de cursos de pago (Tutorials Dojo, etc.) — uso personal local,
+# no se redistribuye en un repo público
+certifications/SAA-C03/SAAC03.pdf
+certifications/*/questions_incoming/*.pdf
+
 # Documentos internos sensibles
 docs/internal/
 dato_cifrado.txt
