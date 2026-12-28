@@ -1,0 +1,164 @@
+[
+  {
+    "id": 199,
+    "domain": "RES",
+    "module": "10-Databases",
+    "source": "reinforcement",
+    "question": "Does Amazon Aurora have a readable 'standby' instance the way RDS Multi-AZ does?",
+    "answer_en": "No. Aurora does not use the classic RDS Multi-AZ standby model. Instead, Aurora storage is automatically replicated 6 ways across 3 Availability Zones on a distributed cluster volume, and you can add up to 15 Aurora Replicas that ARE readable and share that same storage. There is no separate unreadable standby copy like in RDS Multi-AZ; the 'standby' concept is replaced by shared distributed storage plus optional readable replicas.",
+    "answer_es": "No. Aurora no usa el modelo clásico de standby de RDS Multi-AZ. En su lugar, el almacenamiento de Aurora se replica automáticamente 6 veces entre 3 zonas de disponibilidad en un volumen de clúster distribuido, y puedes añadir hasta 15 réplicas de Aurora que SÍ son legibles y comparten ese mismo almacenamiento. No existe una copia standby separada y no legible como en RDS Multi-AZ; el concepto de 'standby' se sustituye por almacenamiento distribuido compartido más réplicas opcionales de lectura."
+  },
+  {
+    "id": 200,
+    "domain": "RES",
+    "module": "10-Databases",
+    "source": "reinforcement",
+    "question": "In a standard (non-Aurora) RDS Multi-AZ deployment, can the application read from the standby instance to offload read traffic?",
+    "answer_en": "No. The RDS Multi-AZ standby instance exists purely for high availability and automatic failover; it is not accessible for reads or writes during normal operation. To offload reads in standard RDS you must create separate Read Replicas. This is a key contrast with Aurora, where Aurora Replicas are both the HA mechanism and readable at the same time via the reader endpoint.",
+    "answer_es": "No. La instancia standby de RDS Multi-AZ existe únicamente para alta disponibilidad y conmutación por error automática; no es accesible para lecturas ni escrituras durante la operación normal. Para descargar lecturas en RDS estándar debes crear Read Replicas independientes. Este es un contraste clave con Aurora, donde las réplicas de Aurora son a la vez el mecanismo de HA y legibles simultáneamente a través del reader endpoint."
+  },
+  {
+    "id": 201,
+    "domain": "RES",
+    "module": "10-Databases",
+    "source": "reinforcement",
+    "question": "What does the Aurora 'reader endpoint' actually do, and how does it differ from connecting directly to a specific Aurora Replica?",
+    "answer_en": "The reader endpoint automatically load-balances read connections across all available Aurora Replicas in the cluster. If you connect directly to one replica's instance endpoint instead, all your traffic goes to that single replica with no load balancing, and you lose the automatic failover-aware routing the reader endpoint provides when replicas are added, removed, or fail.",
+    "answer_es": "El reader endpoint balancea automáticamente las conexiones de lectura entre todas las réplicas de Aurora disponibles en el clúster. Si en cambio te conectas directamente al endpoint de instancia de una réplica específica, todo tu tráfico va a esa única réplica sin balanceo de carga, y pierdes el enrutamiento consciente de fallos que el reader endpoint ofrece cuando se añaden, eliminan o fallan réplicas."
+  },
+  {
+    "id": 202,
+    "domain": "RES",
+    "module": "10-Databases",
+    "source": "reinforcement",
+    "question": "During an Aurora failover event, what happens and roughly how long does it take?",
+    "answer_en": "Aurora promotes one of the existing Aurora Replicas to become the new primary (writer) instance; because replicas share the same underlying distributed storage as the primary, no data copy is needed, so failover typically completes in about 30 seconds. This is faster than typical RDS Multi-AZ failover because Aurora doesn't need to attach storage to a separate standby or replay large amounts of transaction logs.",
+    "answer_es": "Aurora promueve a una de las réplicas de Aurora existentes para convertirla en la nueva instancia primaria (de escritura); como las réplicas comparten el mismo almacenamiento distribuido subyacente que la primaria, no se necesita copiar datos, por lo que el failover suele completarse en unos 30 segundos. Esto es más rápido que un failover típico de RDS Multi-AZ porque Aurora no necesita adjuntar almacenamiento a un standby separado ni reproducir grandes cantidades de registros de transacciones."
+  },
+  {
+    "id": 203,
+    "domain": "RES",
+    "module": "10-Databases",
+    "source": "reinforcement",
+    "question": "A solutions architect wants maximum read scalability with automatic load balancing for a relational workload. Should they choose RDS Multi-AZ with read replicas, or Aurora with the reader endpoint?",
+    "answer_en": "Aurora with the reader endpoint. RDS read replicas require the application to manually distribute read traffic among replica endpoints and Multi-AZ's standby cannot serve reads at all. Aurora's reader endpoint natively load-balances across up to 15 replicas with no application-side logic needed, making it the better fit for automatic, scalable read distribution.",
+    "answer_es": "Aurora con el reader endpoint. Las read replicas de RDS requieren que la aplicación distribuya manualmente el tráfico de lectura entre los endpoints de las réplicas, y el standby de Multi-AZ no puede servir lecturas en absoluto. El reader endpoint de Aurora balancea de forma nativa la carga entre hasta 15 réplicas sin necesitar lógica en la aplicación, lo que lo hace más adecuado para una distribución de lecturas automática y escalable."
+  },
+  {
+    "id": 204,
+    "domain": "PERF",
+    "module": "14-Decoupling-SQS-SNS-EventBridge",
+    "source": "reinforcement",
+    "question": "In Amazon SQS FIFO queues, what is the purpose of the MessageGroupId attribute?",
+    "answer_en": "MessageGroupId defines ordering scope: messages that share the same group ID are delivered strictly in order relative to each other, but messages in different group IDs can be processed in parallel by different consumers. This lets a FIFO queue give you strict per-entity ordering (e.g., per customer ID) while still scaling throughput across many groups, without you managing any sharding yourself.",
+    "answer_es": "MessageGroupId define el alcance del orden: los mensajes que comparten el mismo group ID se entregan estrictamente en orden entre sí, pero mensajes de distintos group IDs pueden procesarse en paralelo por diferentes consumidores. Esto permite que una cola FIFO ofrezca orden estricto por entidad (por ejemplo, por ID de cliente) mientras sigue escalando el throughput a través de muchos grupos, sin que tengas que gestionar ningún sharding tú mismo."
+  },
+  {
+    "id": 205,
+    "domain": "PERF",
+    "module": "14-Decoupling-SQS-SNS-EventBridge",
+    "source": "reinforcement",
+    "question": "In Amazon Kinesis Data Streams, what role does the partition key play, and how does that compare to SQS FIFO's MessageGroupId?",
+    "answer_en": "The partition key determines which shard a record is routed to, and Kinesis guarantees ordering only within a single shard. This is similar in concept to MessageGroupId (both control ordering groups), but the mechanics differ: Kinesis shards have fixed throughput limits and scaling means resharding (splitting/merging shards), a capacity-planning task you manage. SQS FIFO scaling, by contrast, is fully managed—AWS handles capacity for you as message groups grow.",
+    "answer_es": "La partition key determina a qué shard se enruta un registro, y Kinesis garantiza el orden únicamente dentro de un mismo shard. Esto es conceptualmente similar a MessageGroupId (ambos controlan grupos de orden), pero la mecánica difiere: los shards de Kinesis tienen límites de throughput fijos y escalar implica resharding (dividir/fusionar shards), una tarea de planificación de capacidad que tú gestionas. El escalado de SQS FIFO, en cambio, es totalmente gestionado: AWS administra la capacidad por ti a medida que crecen los grupos de mensajes."
+  },
+  {
+    "id": 206,
+    "domain": "PERF",
+    "module": "14-Decoupling-SQS-SNS-EventBridge",
+    "source": "reinforcement",
+    "question": "A streaming application needs many consumers to independently replay and re-read the same ordered data multiple times. Is SQS FIFO or Kinesis Data Streams the better fit?",
+    "answer_en": "Kinesis Data Streams. SQS (including FIFO) deletes a message once it's successfully processed and acknowledged, so it is not designed for replay by multiple independent consumers. Kinesis retains records for a configurable retention period (up to 365 days) and allows multiple consumer applications to read the same stream independently via the Kinesis Client Library or enhanced fan-out, which is exactly what repeated/independent replay requires.",
+    "answer_es": "Kinesis Data Streams. SQS (incluyendo FIFO) elimina un mensaje una vez que se procesa y confirma correctamente, por lo que no está diseñado para que múltiples consumidores independientes lo repitan (replay). Kinesis retiene los registros durante un período de retención configurable (hasta 365 días) y permite que varias aplicaciones consumidoras lean el mismo stream de forma independiente mediante la Kinesis Client Library o enhanced fan-out, que es exactamente lo que requiere una repetición independiente y repetida."
+  },
+  {
+    "id": 207,
+    "domain": "PERF",
+    "module": "14-Decoupling-SQS-SNS-EventBridge",
+    "source": "reinforcement",
+    "question": "Why can a poorly chosen Kinesis partition key create a 'hot shard' problem, and is there an equivalent risk with SQS FIFO MessageGroupId?",
+    "answer_en": "If too many records use the same (or a low-cardinality) partition key, they all route to the same shard, which can throttle once that shard's fixed throughput limit (1 MB/s or 1000 records/s write) is exceeded, even if other shards are idle—this requires resharding or a better key design to fix. SQS FIFO has an analogous risk: too few distinct MessageGroupIds limits parallelism, since each group is processed sequentially by one consumer at a time, but SQS has no per-shard throughput ceiling to manage—AWS scales the queue's capacity for you.",
+    "answer_es": "Si demasiados registros usan la misma partition key (o una de baja cardinalidad), todos se enrutan al mismo shard, lo que puede provocar throttling al superar el límite fijo de throughput de ese shard (1 MB/s o 1000 registros/s de escritura), aunque otros shards estén inactivos; esto requiere resharding o un mejor diseño de la clave para solucionarlo. SQS FIFO tiene un riesgo análogo: muy pocos MessageGroupId distintos limitan el paralelismo, ya que cada grupo lo procesa secuencialmente un solo consumidor a la vez, pero SQS no tiene un límite de throughput por shard que gestionar: AWS escala la capacidad de la cola por ti."
+  },
+  {
+    "id": 208,
+    "domain": "SEC",
+    "module": "17-Serverless-Lambda-API-Gateway",
+    "source": "reinforcement",
+    "question": "Can you attach a Security Group directly to an Amazon API Gateway REST API to restrict which source IPs can call it?",
+    "answer_en": "No. Security Groups apply to resources that live inside a VPC (EC2 instances, RDS, ENIs, Lambda functions configured for VPC access, etc.), and a public API Gateway endpoint is not one of those resources, so Security Groups do not apply to it. To restrict source IPs on API Gateway you must use a resource policy with an aws:SourceIp condition, or, for private APIs, a VPC endpoint policy.",
+    "answer_es": "No. Los Security Groups se aplican a recursos que viven dentro de una VPC (instancias EC2, RDS, ENIs, funciones Lambda configuradas con acceso a VPC, etc.), y un endpoint público de API Gateway no es uno de esos recursos, por lo que los Security Groups no se le aplican. Para restringir las IPs de origen en API Gateway debes usar una resource policy con una condición aws:SourceIp, o, para APIs privadas, una política de endpoint de VPC."
+  },
+  {
+    "id": 209,
+    "domain": "SEC",
+    "module": "17-Serverless-Lambda-API-Gateway",
+    "source": "reinforcement",
+    "question": "How do you allow calls to a public API Gateway API only from a specific list of corporate office IP ranges?",
+    "answer_en": "Attach a resource policy to the API that uses a Deny statement with Condition: {NotIpAddress: {aws:SourceIp: [list of allowed CIDR ranges]}} applied to Principal '*', which denies all requests except those from the listed ranges (an equivalent Allow with IpAddress also works, but an explicit Deny with NotIpAddress is the common documented pattern to ensure nothing else matches). This is evaluated independent of IAM user/role permissions.",
+    "answer_es": "Adjunta una resource policy a la API que use una sentencia Deny con Condition: {NotIpAddress: {aws:SourceIp: [lista de rangos CIDR permitidos]}} aplicada al Principal '*', lo que deniega todas las solicitudes excepto las de los rangos listados (un Allow equivalente con IpAddress también funciona, pero un Deny explícito con NotIpAddress es el patrón documentado habitual para asegurar que nada más coincida). Esto se evalúa de forma independiente a los permisos de usuarios/roles de IAM."
+  },
+  {
+    "id": 210,
+    "domain": "SEC",
+    "module": "17-Serverless-Lambda-API-Gateway",
+    "source": "reinforcement",
+    "question": "For a PRIVATE API Gateway API (accessed only via a VPC endpoint), what is the correct way to control which callers can reach it, since there is no public internet path to filter with a Security Group on the API itself?",
+    "answer_en": "Use a combination of the API's resource policy (restricting access to a specific VPC or VPC endpoint via aws:SourceVpce / aws:SourceVpc conditions) and the VPC endpoint policy on the Interface VPC Endpoint itself (controlling which principals/actions can use that endpoint). Security groups DO apply to the ENIs of the VPC endpoint (controlling network-level access to the endpoint from within the VPC), but the API-level access control is still done via these policies, not via a Security Group attached to API Gateway directly.",
+    "answer_es": "Usa una combinación de la resource policy de la API (restringiendo el acceso a una VPC o VPC endpoint específicos mediante condiciones aws:SourceVpce / aws:SourceVpc) y la política del endpoint de VPC en el propio Interface VPC Endpoint (controlando qué principales/acciones pueden usar ese endpoint). Los security groups SÍ se aplican a las ENIs del VPC endpoint (controlando el acceso a nivel de red al endpoint desde dentro de la VPC), pero el control de acceso a nivel de API sigue haciéndose mediante estas políticas, no mediante un Security Group adjunto directamente a API Gateway."
+  },
+  {
+    "id": 211,
+    "domain": "SEC",
+    "module": "17-Serverless-Lambda-API-Gateway",
+    "source": "reinforcement",
+    "question": "A solutions architect proposes putting API Gateway behind a Security Group to block all IPs except a partner's network. What is wrong with this design and what should replace it?",
+    "answer_en": "The design is invalid: Security Groups cannot be attached to a public (edge-optimized or regional) API Gateway endpoint since it is not an EC2/ENI-backed resource in that sense. It should be replaced with a resource policy containing an IpAddress/NotIpAddress condition on aws:SourceIp scoped to the partner's CIDR range, which API Gateway evaluates on every incoming request before routing to the backend integration.",
+    "answer_es": "El diseño es inválido: los Security Groups no se pueden adjuntar a un endpoint público (edge-optimized o regional) de API Gateway, ya que no es un recurso respaldado por EC2/ENI en ese sentido. Debe reemplazarse por una resource policy con una condición IpAddress/NotIpAddress sobre aws:SourceIp limitada al rango CIDR del socio, que API Gateway evalúa en cada solicitud entrante antes de enrutarla a la integración backend."
+  },
+  {
+    "id": 212,
+    "domain": "SEC",
+    "module": "23-AWS-Organizations-Governance-and-Costs",
+    "source": "reinforcement",
+    "question": "Can a Service Control Policy (SCP) in AWS Organizations restrict actions performed by the root user of a member account?",
+    "answer_en": "Yes. SCPs apply to all principals in the affected accounts, including the root user, unlike IAM policies which cannot restrict the root user at all. This makes SCPs the mechanism to actually lock down what even the root user can do in member accounts—for example denying the ability to leave the organization or disable CloudTrail, even if someone obtains root credentials.",
+    "answer_es": "Sí. Las SCPs se aplican a todos los principales en las cuentas afectadas, incluido el usuario raíz (root), a diferencia de las políticas de IAM, que no pueden restringir al usuario root en absoluto. Esto convierte a las SCPs en el mecanismo real para limitar lo que incluso el usuario root puede hacer en cuentas miembro, por ejemplo denegando la capacidad de abandonar la organización o deshabilitar CloudTrail, aunque alguien obtenga las credenciales root."
+  },
+  {
+    "id": 213,
+    "domain": "SEC",
+    "module": "23-AWS-Organizations-Governance-and-Costs",
+    "source": "reinforcement",
+    "question": "Does an SCP attached at the Organization root or an OU apply to the management (payer) account of the AWS Organization?",
+    "answer_en": "No. SCPs never apply to the management account, regardless of where in the OU hierarchy they are attached. This is a deliberate safety design to prevent an admin from accidentally locking themselves, and everyone else, out of the entire organization. SCPs only restrict member accounts.",
+    "answer_es": "No. Las SCPs nunca se aplican a la cuenta de administración (payer), sin importar en qué nivel de la jerarquía de OUs estén adjuntas. Este es un diseño de seguridad deliberado para evitar que un administrador se bloquee accidentalmente a sí mismo, y a todos los demás, fuera de toda la organización. Las SCPs solo restringen a las cuentas miembro."
+  },
+  {
+    "id": 214,
+    "domain": "SEC",
+    "module": "23-AWS-Organizations-Governance-and-Costs",
+    "source": "reinforcement",
+    "question": "A company wants to guarantee that no one—not even someone who compromises the root credentials of a member account—can disable GuardDuty or leave the organization. Is an IAM policy on the root user, or an SCP, the correct tool?",
+    "answer_en": "An SCP. IAM policies cannot be attached to or restrict the root user at all—root has implicit full access to the account unless an SCP in the hierarchy denies it. An SCP applied at the OU or account level that explicitly denies guardduty:Delete* and organizations:LeaveOrganization actions will block even root in that member account, since SCPs set a permissions boundary that applies to every principal, including root.",
+    "answer_es": "Una SCP. Las políticas de IAM no se pueden adjuntar al usuario root ni restringirlo en absoluto; root tiene acceso total implícito a la cuenta a menos que una SCP en la jerarquía lo deniegue. Una SCP aplicada a nivel de OU o cuenta que deniegue explícitamente las acciones guardduty:Delete* y organizations:LeaveOrganization bloqueará incluso a root en esa cuenta miembro, ya que las SCPs establecen un límite de permisos que se aplica a todos los principales, incluido root."
+  },
+  {
+    "id": 215,
+    "domain": "SEC",
+    "module": "23-AWS-Organizations-Governance-and-Costs",
+    "source": "reinforcement",
+    "question": "True or False: SCPs grant permissions to accounts, similar to how an IAM identity-based policy grants permissions to a user.",
+    "answer_en": "False. SCPs never grant permissions on their own—they only set the maximum available permissions (a permissions boundary) for an account. An SCP can only restrict what is otherwise allowed by IAM policies within that account; even a full-access SCP does not grant anything—actual permissions still need to come from IAM policies attached to users, groups, or roles within the account.",
+    "answer_es": "Falso. Las SCPs nunca otorgan permisos por sí mismas: solo establecen el máximo de permisos disponibles (un límite de permisos) para una cuenta. Una SCP solo puede restringir lo que de otro modo permiten las políticas de IAM dentro de esa cuenta; incluso una SCP de acceso total no otorga nada por sí sola—los permisos reales siguen debiendo provenir de las políticas de IAM adjuntas a usuarios, grupos o roles dentro de la cuenta."
+  },
+  {
+    "id": 216,
+    "domain": "RES",
+    "module": "10-Databases",
+    "source": "reinforcement",
+    "question": "If an application connects to Aurora using only the cluster's writer (primary) endpoint and never uses the reader endpoint, what read-scaling benefit, if any, do they get from having 5 Aurora Replicas provisioned?",
+    "answer_en": "None for that connection's reads. The writer/primary endpoint always points to the single current primary instance regardless of how many replicas exist; connecting only to it sends all reads and writes to the primary, gaining no read load-balancing. The replicas still provide HA value (one can be promoted on failover) and could be reached directly via their individual instance endpoints, but to automatically distribute read traffic across them the application must use the reader endpoint.",
+    "answer_es": "Ninguno para las lecturas de esa conexión. El endpoint de escritura/primario siempre apunta a la única instancia primaria actual sin importar cuántas réplicas existan; conectarse solo a él envía todas las lecturas y escrituras a la primaria, sin ganar balanceo de carga de lectura. Las réplicas igualmente aportan valor de HA (una puede promoverse en un failover) y podrían alcanzarse directamente mediante sus endpoints de instancia individuales, pero para distribuir automáticamente el tráfico de lectura entre ellas la aplicación debe usar el reader endpoint."
+  }
+]

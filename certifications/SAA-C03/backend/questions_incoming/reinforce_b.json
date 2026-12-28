@@ -1,0 +1,203 @@
+[
+  {
+    "question": "A company has an Amazon Aurora MySQL cluster with one writer and two Aurora Replicas, used by a reporting application connected via the cluster's reader endpoint. During a failover, the writer instance becomes unavailable. What happens, and how does this compare to a classic Amazon RDS Multi-AZ (single standby) deployment?",
+    "options": [
+      "In Aurora, one of the Aurora Replicas is promoted to be the new writer, and the reader endpoint continues to load-balance read traffic across the remaining readers; RDS Multi-AZ instead promotes a passive standby that cannot serve reads until promoted",
+      "In Aurora, a dedicated passive standby instance identical to RDS Multi-AZ is promoted, and the reader endpoint is unaffected because it never pointed at the writer",
+      "Aurora has no concept of failover; the cluster becomes unavailable until an administrator manually creates a new writer instance",
+      "RDS Multi-AZ and Aurora behave identically because both maintain a hidden synchronous standby that serves no read traffic under any configuration"
+    ],
+    "correct_index": 0,
+    "explanation_en": "Aurora does not have a classic RDS-style passive standby. Instead, Aurora Replicas share the same underlying cluster storage volume and serve read traffic through the reader endpoint; on failover, AWS promotes one existing Aurora Replica to become the new writer, typically within 30 seconds. In contrast, classic single-standby RDS Multi-AZ maintains a synchronously replicated standby that is purely passive and cannot serve read traffic at all; it only becomes active once promoted during a failover.",
+    "explanation_es": "Aurora no tiene un standby pasivo clásico al estilo RDS. En cambio, las réplicas de Aurora comparten el mismo volumen de almacenamiento del clúster y atienden tráfico de lectura a través del endpoint de lector; en un failover, AWS promueve una réplica de Aurora existente para convertirla en el nuevo escritor, típicamente en unos 30 segundos. En contraste, el Multi-AZ clásico de RDS (standby único) mantiene un standby replicado sincrónicamente que es puramente pasivo y no puede atender tráfico de lectura en absoluto; solo se activa al ser promovido durante un failover.",
+    "domain": "RES",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — Aurora has no separate passive standby instance; the 'promoted' instance is an existing Aurora Replica that was already able to serve reads before failover, unlike an RDS Multi-AZ standby.\n- **C:** Wrong — Aurora failover is automatic and fast (typically under 30 seconds with replicas present), not a manual process.\n- **D:** Wrong — classic RDS Multi-AZ standbys are passive and serve zero read traffic (unless using the newer Multi-AZ with two readable standbys feature), which is fundamentally different from Aurora's architecture where replicas are always readable.",
+    "refs": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A solutions architect is designing a highly available Amazon RDS for PostgreSQL database (NOT Aurora) and wants to both (1) protect against AZ failure, and (2) offload read-only reporting queries. The architect configures a single Multi-AZ standby and assumes reporting queries can be sent to it. What is wrong with this assumption, and what should be done instead (classic Multi-AZ behavior, not the newer 'Multi-AZ with two readable standbys' feature)?",
+    "options": [
+      "Nothing is wrong; a classic RDS Multi-AZ standby instance always accepts read traffic just like an Aurora Replica",
+      "The classic Multi-AZ standby is passive and cannot serve read traffic; the architect must create one or more RDS Read Replicas (separate from the Multi-AZ standby) to offload reporting queries",
+      "RDS for PostgreSQL does not support Multi-AZ at all, so the architect must migrate to Aurora PostgreSQL first",
+      "The Multi-AZ standby can serve reads but only during a failover event, never during normal operation"
+    ],
+    "correct_index": 1,
+    "explanation_en": "In classic RDS Multi-AZ (single standby) deployments, the standby replica is strictly for failover/durability and synchronously replicates data, but cannot be queried for reads during normal operation. To offload read traffic, you must provision separate RDS Read Replicas, which are distinct from the Multi-AZ standby and replicate asynchronously. This is a key contrast with Aurora, where Aurora Replicas simultaneously provide both read scaling and failover targets via the reader endpoint.",
+    "explanation_es": "En los despliegues Multi-AZ clásicos de RDS (standby único), la réplica en espera es estrictamente para failover/durabilidad y replica datos de forma síncrona, pero no puede consultarse para lecturas durante la operación normal. Para descargar tráfico de lectura, se deben aprovisionar Read Replicas de RDS separadas, que son distintas del standby Multi-AZ y replican de forma asíncrona. Este es un contraste clave con Aurora, donde las réplicas de Aurora proveen simultáneamente escalado de lectura y objetivos de failover a través del endpoint de lector.",
+    "domain": "RES",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — this confuses Aurora's architecture with classic RDS Multi-AZ; the classic standby is passive and never serves reads during normal operation.\n- **C:** Wrong — RDS for PostgreSQL fully supports Multi-AZ deployments; migrating to Aurora is unnecessary.\n- **D:** Wrong — the classic Multi-AZ standby never serves reads, not even during failover transition; it is promoted to become the new primary and only serves traffic once promotion completes.",
+    "refs": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "Two VPCs, VPC-A and VPC-B, are connected via VPC Peering. VPC-B is also peered with VPC-C. An engineer attempts to route traffic from VPC-A to VPC-C through VPC-B's peering connections but requests fail. Why, and what is the recommended fix for connecting many VPCs that need this kind of multi-hop connectivity?",
+    "options": [
+      "VPC Peering connections are not transitive; VPC-A cannot reach VPC-C through VPC-B. The recommended fix is to use AWS Transit Gateway as a central hub, or create a direct peering connection between VPC-A and VPC-C",
+      "VPC Peering is fully transitive by default; the failure must be due to a misconfigured security group on VPC-C",
+      "VPC Peering becomes transitive automatically once more than two peering connections share a common VPC",
+      "The fix is to enable 'transitive routing' as a checkbox on the VPC Peering connection settings"
+    ],
+    "correct_index": 0,
+    "explanation_en": "VPC Peering connections are explicitly non-transitive: traffic cannot flow from VPC-A to VPC-C via VPC-B even though both legs are peered, because each peering connection is a point-to-point relationship. To connect many VPCs with hub-and-spoke or transitive routing needs, AWS Transit Gateway is the recommended solution, acting as a central routing hub that scales far better than a full mesh of peering connections.",
+    "explanation_es": "Las conexiones de VPC Peering son explícitamente no transitivas: el tráfico no puede fluir de VPC-A a VPC-C a través de VPC-B aunque ambos tramos estén emparejados, porque cada conexión de peering es una relación punto a punto. Para conectar muchas VPCs con necesidades de enrutamiento en estrella o transitivo, AWS Transit Gateway es la solución recomendada, actuando como un hub de enrutamiento central que escala mucho mejor que una malla completa de conexiones de peering.",
+    "domain": "RES",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — VPC Peering is never transitive regardless of security group configuration; this is a routing limitation, not a security group issue.\n- **C:** Wrong — there is no threshold of peering connections that makes routing transitive; it is a fixed architectural limitation.\n- **D:** Wrong — no such 'transitive routing' checkbox exists on VPC Peering connections; this is a fabricated setting.",
+    "refs": "https://docs.aws.amazon.com/vpc/latest/peering/invalid-peering-configurations.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company runs a SaaS service and needs to allow hundreds of customer VPCs (in different AWS accounts) to privately access a single internal Network Load Balancer-fronted service, without exposing the service to the internet, without allowing customers to route into the service provider's full VPC CIDR, and without needing to manage overlapping CIDR concerns. Which connectivity option is PURPOSE-BUILT for this use case, and why is it preferred over VPC Peering or Transit Gateway here?",
+    "options": [
+      "VPC Peering, because it is the simplest way to connect hundreds of separate VPCs to one service",
+      "AWS Transit Gateway, because it allows full bidirectional routing between the provider's entire VPC and all customer VPCs",
+      "AWS PrivateLink (via a VPC endpoint service), because it exposes only a specific service/NLB to consumers through an ENI in their VPC, avoids exposing the whole VPC, scales to many consumer VPCs, and sidesteps CIDR overlap issues",
+      "A NAT Gateway in the provider's VPC, because it allows many customer VPCs to reach the service over the public internet backbone securely"
+    ],
+    "correct_index": 2,
+    "explanation_en": "AWS PrivateLink is designed exactly for this one-to-many service-exposure pattern: it publishes a single service (fronted by an NLB) to many consumer VPCs via interface endpoints, without exposing the provider's full VPC network, without requiring route table changes across accounts, and without being limited by CIDR overlaps between consumer VPCs (since only ENI-level connectivity is established, not full network peering). VPC Peering does not scale well to hundreds of VPCs and exposes broader network reachability; Transit Gateway is built for full network-to-network connectivity, which is more than needed and provides broader exposure than desired for a SaaS-style service.",
+    "explanation_es": "AWS PrivateLink está diseñado exactamente para este patrón de exposición de servicio uno-a-muchos: publica un único servicio (con NLB al frente) a muchas VPCs consumidoras mediante endpoints de interfaz, sin exponer toda la red VPC del proveedor, sin requerir cambios de tablas de rutas entre cuentas, y sin verse limitado por solapamientos de CIDR entre VPCs consumidoras (ya que solo se establece conectividad a nivel de ENI, no un peering de red completo). El VPC Peering no escala bien a cientos de VPCs y expone una alcanzabilidad de red más amplia; Transit Gateway está construido para conectividad completa red-a-red, lo cual es más de lo necesario y provee una exposición más amplia de la deseada para un servicio tipo SaaS.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — VPC Peering requires a separate connection per VPC pair, does not scale to hundreds of VPCs easily, and exposes full network-level reachability rather than a single service.\n- **B:** Wrong — Transit Gateway provides broad network-to-network connectivity, which exposes more of the provider's network than desired and is unnecessary overhead for exposing just one service.\n- **D:** Wrong — a NAT Gateway allows outbound internet access from private subnets; it does not provide private inbound connectivity from other VPCs and is unrelated to this use case.",
+    "refs": "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company has 40 VPCs across multiple AWS accounts that all need full any-to-any network connectivity (not just access to a single service), along with centralized route management and the ability to connect to on-premises networks via VPN/Direct Connect in one place. Which two factors correctly justify choosing AWS Transit Gateway over a full mesh of VPC Peering connections? (Select TWO)",
+    "options": [
+      "A full mesh of VPC Peering connections among 40 VPCs would require managing a very large number of pairwise connections and route table entries, whereas Transit Gateway centralizes routing through a single hub",
+      "VPC Peering connections automatically become transitive once you exceed 10 VPCs, eliminating the scaling problem",
+      "Transit Gateway natively supports attaching VPN and Direct Connect connections to the same hub used for inter-VPC routing, simplifying hybrid connectivity in one place",
+      "VPC Peering is deprecated by AWS and cannot be used for new VPCs created after 2023",
+      "Transit Gateway eliminates the need for any security groups or NACLs within attached VPCs"
+    ],
+    "correct_indices": [0, 2],
+    "explanation_en": "A full mesh of VPC Peering connections scales quadratically (n(n-1)/2 connections for n VPCs), creating significant operational overhead in route tables and connection management; Transit Gateway instead provides a single routing hub that scales far more simply. Additionally, Transit Gateway natively supports VPN and Direct Connect attachments alongside VPC attachments, letting a company manage hybrid (on-premises) and inter-VPC connectivity from one centralized hub, which plain VPC Peering cannot do.",
+    "explanation_es": "Una malla completa de conexiones de VPC Peering escala cuadráticamente (n(n-1)/2 conexiones para n VPCs), creando una sobrecarga operativa significativa en tablas de rutas y gestión de conexiones; Transit Gateway en cambio provee un único hub de enrutamiento que escala de forma mucho más simple. Además, Transit Gateway soporta de forma nativa adjuntos de VPN y Direct Connect junto con adjuntos de VPC, permitiendo gestionar conectividad híbrida (on-premises) e inter-VPC desde un único hub centralizado, algo que el VPC Peering simple no puede hacer.",
+    "domain": "RES",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **B:** Wrong — VPC Peering never becomes transitive regardless of VPC count; this is a fabricated claim and peering remains strictly point-to-point.\n- **D:** Wrong — VPC Peering is not deprecated and remains fully supported for simple two-VPC connectivity use cases.\n- **E:** Wrong — Transit Gateway does not replace security groups or NACLs; traffic still passes through standard VPC-level security controls within each attached VPC.",
+    "refs": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A security team configures a Network ACL (NACL) on a subnet with only an inbound ALLOW rule for port 443 from 0.0.0.0/0 and no corresponding outbound rule, then applies default Security Group rules (allow all outbound, nothing inbound except what's explicitly allowed) to the EC2 instances in that subnet. A client successfully opens a TCP connection to an instance on port 443, but the response never reaches the client. What is the MOST likely cause?",
+    "options": [
+      "Security groups are stateless, so the response traffic is blocked because there is no matching outbound security group rule",
+      "NACLs are stateless, so even though the inbound request was allowed, the response (ephemeral port outbound traffic) is blocked because there is no outbound NACL rule permitting it",
+      "This configuration is impossible to produce this symptom; NACLs and security groups both automatically allow return traffic for any permitted connection",
+      "The issue must be a missing route table entry, since both NACLs and security groups are stateful and would otherwise allow the return traffic automatically"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Network ACLs are stateless: an inbound ALLOW rule does not automatically permit the corresponding outbound return traffic. The response traffic from the instance (destined to the client's ephemeral port) must be explicitly allowed by an outbound NACL rule. Security groups, by contrast, are stateful, so return traffic for an allowed inbound connection is automatically permitted regardless of outbound rules. Since this scenario only configured an inbound NACL allow with no outbound rule, the stateless NACL blocks the response.",
+    "explanation_es": "Las NACL son sin estado (stateless): una regla de entrada ALLOW no permite automáticamente el tráfico de retorno de salida correspondiente. El tráfico de respuesta desde la instancia (destinado al puerto efímero del cliente) debe permitirse explícitamente mediante una regla de salida en la NACL. Los grupos de seguridad, en cambio, son con estado (stateful), por lo que el tráfico de retorno de una conexión de entrada permitida se permite automáticamente sin importar las reglas de salida. Como en este escenario solo se configuró un ALLOW de entrada en la NACL sin regla de salida, la NACL sin estado bloquea la respuesta.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — security groups are stateful, not stateless; the default 'allow all outbound' rule plus statefulness means the response would pass the security group layer fine.\n- **C:** Wrong — NACLs are explicitly stateless by design, unlike security groups; this option incorrectly claims both behave the same way.\n- **D:** Wrong — NACLs are not stateful (only security groups are), and nothing in the scenario suggests a routing problem since the inbound connection succeeded.",
+    "refs": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "An administrator is configuring a Network ACL with the following inbound rules: Rule 100: DENY all traffic from 203.0.113.0/24; Rule 200: ALLOW all traffic from 0.0.0.0/0. A request arrives from IP 203.0.113.50. What happens, and how does NACL rule evaluation order fundamentally differ from Security Group rule evaluation?",
+    "options": [
+      "The request is denied, because NACL rules are evaluated in numerical order (lowest number first) and the first matching rule (Rule 100, DENY) is applied and processing stops; Security Groups have no such rule-numbering/ordering concept and instead evaluate all rules together, with ALLOW taking precedence if any rule permits the traffic",
+      "The request is allowed, because NACLs always evaluate the broadest ALLOW rule last and let it override any earlier DENY rules, identical to how Security Groups work",
+      "The request is denied because Security Groups, like NACLs, also support explicit DENY rules evaluated in numbered order, and the lowest-numbered DENY always wins in both",
+      "The request is allowed, because NACLs merge overlapping CIDR ranges and only the most specific /32 rule applies regardless of rule number"
+    ],
+    "correct_index": 0,
+    "explanation_en": "NACLs evaluate rules in order from the lowest rule number upward, and the first rule that matches the traffic is applied, with no further rules evaluated afterward — so Rule 100's DENY matches first and the request is blocked, even though Rule 200 would have allowed it. This numbered, first-match evaluation is unique to NACLs. Security Groups work completely differently: they only support ALLOW rules (no explicit DENY), have no concept of rule numbering/ordering, and evaluate all rules collectively — if any rule allows the traffic, it is permitted.",
+    "explanation_es": "Las NACL evalúan las reglas en orden desde el número más bajo hacia arriba, y se aplica la primera regla que coincide con el tráfico, sin evaluar reglas posteriores — por lo que el DENY de la Regla 100 coincide primero y la solicitud se bloquea, aunque la Regla 200 la hubiera permitido. Esta evaluación numerada de primera coincidencia es exclusiva de las NACL. Los grupos de seguridad funcionan de manera completamente distinta: solo admiten reglas ALLOW (no DENY explícito), no tienen concepto de numeración/orden de reglas, y evalúan todas las reglas en conjunto — si alguna regla permite el tráfico, se permite.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — NACLs do not evaluate the 'broadest' rule last; they strictly follow numerical rule order with first-match-wins, so a lower-numbered DENY blocks traffic even if a higher-numbered ALLOW rule would otherwise match.\n- **C:** Wrong — Security Groups do not support explicit DENY rules at all; they are allow-only by design, unlike NACLs.\n- **D:** Wrong — NACL evaluation is based on rule number order, not CIDR specificity; there is no automatic 'most specific CIDR wins' behavior.",
+    "refs": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company wants to restrict a subnet so that a specific set of 'blocklisted' IP addresses can never reach any instance in that subnet, regardless of what any individual instance's own security group allows, while still allowing all other traffic. Which approach correctly achieves this, and why can't Security Groups alone accomplish it?",
+    "options": [
+      "Add explicit DENY rules for the blocklisted IPs in the subnet's Network ACL (at a low rule number, evaluated before a broader ALLOW rule); Security Groups cannot do this because they only support ALLOW rules and are applied per-instance/ENI, not centrally at the subnet level",
+      "Add DENY rules directly in each instance's security group; this works identically to a NACL DENY rule since security groups also evaluate numbered rules in order",
+      "Security groups already block traffic by default from any IP not explicitly on an allow-list, so no additional configuration of NACLs or security groups is needed",
+      "Use a security group's 'explicit deny' priority flag, which overrides any ALLOW rules from other security groups attached to the same instance"
+    ],
+    "correct_index": 0,
+    "explanation_en": "Only Network ACLs support explicit DENY rules, and they operate at the subnet level, applying to all instances within that subnet uniformly — making them the correct tool for blocklisting specific IPs regardless of individual instance security group configuration. Security Groups are allow-only (no DENY rules exist) and are attached per ENI/instance, so there's no way to use them to centrally block an IP across a whole subnet; any security group that allows the IP would let that traffic through.",
+    "explanation_es": "Solo las NACL admiten reglas DENY explícitas, y operan a nivel de subred, aplicándose uniformemente a todas las instancias dentro de esa subred, lo que las convierte en la herramienta correcta para bloquear IPs específicas sin importar la configuración individual del grupo de seguridad de cada instancia. Los grupos de seguridad son solo de permiso (no existen reglas DENY) y se adjuntan por ENI/instancia, por lo que no hay forma de usarlos para bloquear centralmente una IP en toda una subred; cualquier grupo de seguridad que permita esa IP dejaría pasar ese tráfico.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — security groups do not support DENY rules at all, numbered or otherwise; this option fabricates a capability security groups don't have.\n- **C:** Wrong — security groups default to denying all inbound traffic unless explicitly allowed, but that is not the same as blocklisting specific IPs while allowing everything else; it also doesn't override other security groups that do allow the IP.\n- **D:** Wrong — there is no 'explicit deny priority flag' feature in AWS Security Groups; this is a fabricated construct.",
+    "refs": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A solutions architect is migrating an on-premises Oracle database to AWS and is comparing Amazon RDS for Oracle Multi-AZ against Amazon Aurora (note: Aurora does not support Oracle, but assume a hypothetical Aurora-compatible migration for comparison purposes). Which TWO statements correctly distinguish Aurora's high-availability/read-scaling model from classic single-standby RDS Multi-AZ?",
+    "options": [
+      "In Aurora, Aurora Replicas can serve read traffic at the same time they act as failover targets, both reachable via the reader endpoint; in classic RDS Multi-AZ, the standby serves no read traffic under any circumstance before being promoted",
+      "RDS Multi-AZ standbys replicate asynchronously, while Aurora Replicas always replicate synchronously with zero lag",
+      "Aurora failover promotes an existing readable Aurora Replica to become the writer, whereas classic RDS Multi-AZ failover promotes a standby that was previously inaccessible for queries",
+      "Both Aurora and classic RDS Multi-AZ require you to manually update the application's connection string after a failover, since neither provides an endpoint abstraction",
+      "RDS Multi-AZ and Aurora both rely on EBS-level synchronous block replication as their sole replication mechanism, making them architecturally identical"
+    ],
+    "correct_indices": [0, 2],
+    "explanation_en": "Aurora Replicas are always readable and reachable through the reader endpoint, and during failover one of these existing replicas is promoted to become the new writer. Classic RDS Multi-AZ maintains a standby that is purely passive and inaccessible for reads until it is promoted during failover — it cannot be queried beforehand. These two facts correctly capture the core architectural distinction tested repeatedly on the exam.",
+    "explanation_es": "Las réplicas de Aurora siempre son de lectura y accesibles mediante el endpoint de lector, y durante un failover una de esas réplicas existentes se promueve para convertirse en el nuevo escritor. El Multi-AZ clásico de RDS mantiene un standby que es puramente pasivo e inaccesible para lecturas hasta que se promueve durante el failover; no se puede consultar de antemano. Estos dos hechos capturan correctamente la distinción arquitectónica central que se evalúa repetidamente en el examen.",
+    "domain": "RES",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **B:** Wrong — classic RDS Multi-AZ standbys replicate synchronously (not asynchronously), and claiming Aurora has 'zero lag' synchronous replication to replicas is also inaccurate — Aurora replica lag is typically low (sub-10ms) but not literally zero.\n- **D:** Wrong — both Aurora (via writer/reader endpoints) and RDS Multi-AZ (via the unchanging DB instance endpoint, which repoints to the new primary) provide endpoint abstractions, so applications do not need to manually update connection strings after failover.\n- **E:** Wrong — Aurora uses a distributed, log-structured storage architecture across multiple AZs (not plain EBS synchronous block replication), which is fundamentally different from RDS Multi-AZ's EBS-based replication model.",
+    "refs": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company runs a workload in VPC-Prod that needs to reach a shared services VPC (VPC-Shared) containing a fleet of EC2 instances providing a custom internal API (not fronted by an NLB), plus bidirectional file transfer over SFTP. Which connectivity choice is most appropriate, and why would AWS PrivateLink be a poor fit here?",
+    "options": [
+      "VPC Peering (or Transit Gateway if more VPCs are involved later), because the requirement is full bidirectional network-level connectivity to multiple ports/protocols (API ports and SFTP), not a single load-balanced service endpoint; PrivateLink only exposes a single NLB/GWLB-fronted service on specific ports, not arbitrary bidirectional multi-protocol access",
+      "AWS PrivateLink, because it is always the preferred choice for any inter-VPC connectivity regardless of protocol or directionality",
+      "AWS PrivateLink, because it supports arbitrary bidirectional protocols like SFTP natively as long as a security group allows the port",
+      "Neither VPC Peering nor PrivateLink work for multi-protocol access; only a Direct Connect connection can support SFTP and custom API traffic between VPCs"
+    ],
+    "correct_index": 0,
+    "explanation_en": "PrivateLink is designed for one-directional, single-service exposure (consumer initiates connections to a provider's NLB/GWLB-fronted service on specific ports) — it is not suited for bidirectional, multi-protocol connectivity like SFTP transfers in both directions or arbitrary custom API access across many ports. VPC Peering (or Transit Gateway for more complex topologies) provides full network-level reachability between VPCs, correctly supporting multiple protocols and bidirectional flows such as this scenario requires.",
+    "explanation_es": "PrivateLink está diseñado para exposición de un solo servicio en una dirección (el consumidor inicia conexiones hacia un servicio del proveedor con NLB/GWLB al frente en puertos específicos); no es adecuado para conectividad bidireccional multi-protocolo como transferencias SFTP en ambas direcciones o acceso a una API personalizada arbitraria en muchos puertos. El VPC Peering (o Transit Gateway para topologías más complejas) provee alcanzabilidad de red completa entre VPCs, soportando correctamente múltiples protocolos y flujos bidireccionales como los que requiere este escenario.",
+    "domain": "RES",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — PrivateLink is not universally preferred; it is purpose-built for single-service, directional exposure, not general inter-VPC connectivity needs like this one.\n- **C:** Wrong — PrivateLink does not provide general bidirectional multi-protocol connectivity just because a security group allows a port; its architecture (ENI-based, provider-to-consumer direction) is fundamentally limited to the exposed service's defined ports/listener, not arbitrary protocols like full bidirectional SFTP sessions.\n- **D:** Wrong — Direct Connect is for connecting on-premises networks to AWS, not for connecting two VPCs to each other; it is irrelevant to this VPC-to-VPC scenario.",
+    "refs": "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A finance company runs Amazon Aurora MySQL with a writer instance and three Aurora Replicas. They also run a separate Amazon RDS for SQL Server instance with classic Multi-AZ (single standby) enabled. A new engineer claims: 'Both databases have a standby instance sitting idle, ready to take over, and neither standby can serve any traffic until a failover occurs.' Identify which TWO statements correctly correct this engineer's misunderstanding.",
+    "options": [
+      "The claim is wrong for Aurora: Aurora has no idle passive standby — its Aurora Replicas actively serve read traffic via the reader endpoint during normal operation, not only after failover",
+      "The claim is correct for the RDS SQL Server Multi-AZ standby: in the classic single-standby configuration, it remains passive and serves no traffic until promoted during failover",
+      "The claim is wrong for RDS SQL Server too: the classic Multi-AZ standby always serves read traffic in normal operation, identical to an Aurora Replica",
+      "Both claims are correct as stated, since Aurora Replicas and RDS Multi-AZ standbys are architecturally identical, just under different product names",
+      "The claim is wrong for Aurora because Aurora does not support any form of replica or standby at all"
+    ],
+    "correct_indices": [0, 1],
+    "explanation_en": "The engineer's claim correctly describes classic RDS Multi-AZ (the standby really is idle/passive and only takes over during failover) but incorrectly describes Aurora. Aurora Replicas are not idle — they actively serve read traffic in normal operation via the reader endpoint and are also failover targets, meaning Aurora has no separate 'idle standby' concept at all. This pairing of facts is central to distinguishing the two technologies on the exam.",
+    "explanation_es": "La afirmación del ingeniero describe correctamente el Multi-AZ clásico de RDS (el standby realmente está inactivo/pasivo y solo toma el control durante un failover) pero describe incorrectamente a Aurora. Las réplicas de Aurora no están inactivas: atienden activamente tráfico de lectura en operación normal a través del endpoint de lector y también son objetivos de failover, lo que significa que Aurora no tiene ningún concepto separado de 'standby inactivo'. Esta combinación de hechos es central para distinguir ambas tecnologías en el examen.",
+    "domain": "RES",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **C:** Wrong — classic single-standby RDS Multi-AZ never serves read traffic in normal operation; only the newer 'Multi-AZ with two readable standbys' feature allows reads from a standby, and that is a distinct, newer RDS feature, not the classic configuration described in this scenario.\n- **D:** Wrong — Aurora Replicas and classic RDS Multi-AZ standbys are architecturally very different: one is actively readable and shares cluster storage, the other is passive and uses separate synchronous EBS replication.\n- **E:** Wrong — Aurora absolutely supports Aurora Replicas (up to 15), which is a core feature of its architecture; the claim that it supports no replica concept at all is false.",
+    "refs": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+    "source": "reinforcement-trap"
+  }
+]

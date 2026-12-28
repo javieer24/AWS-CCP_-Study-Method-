@@ -1,0 +1,202 @@
+[
+  {
+    "question": "A company runs a fleet of EC2 instances for a steady-state production workload that will run 24/7 for the next 3 years, on a fixed instance family and size that will never change. The finance team wants the maximum possible discount and does not care about flexibility. Which purchasing option should they choose?",
+    "options": [
+      "Standard Reserved Instance, 3-year term, All Upfront",
+      "Convertible Reserved Instance, 3-year term, No Upfront",
+      "Compute Savings Plan, 3-year term",
+      "EC2 Instance Savings Plan, 1-year term"
+    ],
+    "correct_index": 0,
+    "explanation_en": "Standard RIs with a 3-year term and All Upfront payment provide the single largest discount (up to ~72%) AWS offers for EC2, because the customer commits fully in exchange for maximum savings. Since the instance family/size never changes and flexibility is explicitly not needed, Standard RI is the correct trade: it gives up flexibility for the best price.",
+    "explanation_es": "Las RI estandar con termino de 3 anos y pago All Upfront ofrecen el mayor descuento (hasta ~72%) que AWS ofrece para EC2, porque el cliente se compromete totalmente a cambio del maximo ahorro. Como la familia/tamano de instancia nunca cambia y la flexibilidad explicitamente no es necesaria, la RI Estandar es la eleccion correcta: sacrifica flexibilidad por el mejor precio.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — Convertible RIs allow changing instance family/OS at the cost of a lower discount than Standard RIs; since flexibility isn't needed, this leaves savings on the table.\n- **C:** Wrong — Compute Savings Plans offer the broadest flexibility (any instance family, region, even Fargate/Lambda) but the lowest discount tier; unnecessary flexibility here, and it does not match the maximum discount requirement.\n- **D:** Wrong — a 1-year term yields a much smaller discount than a 3-year commitment, and EC2 Instance Savings Plans still give less discount than Standard RI at equal term/payment.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A startup is migrating a workload that currently runs on m5.xlarge instances, but the engineering team expects to move to the Graviton-based m6g family and possibly change regions within the next year as the architecture evolves. They want a meaningful discount (better than On-Demand) while preserving the ability to change instance family, OS, tenancy, and region without penalty. Which option fits best?",
+    "options": [
+      "Standard Reserved Instance",
+      "Convertible Reserved Instance",
+      "EC2 Instance Savings Plan",
+      "Spot Instances"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Convertible RIs are the only RI/commitment type that lets you change instance family, OS, tenancy, and AZ/region (by exchanging the RI) while still being a true Reserved Instance with a published discount. Savings Plans let you change instance family/region but cannot change OS/tenancy in the same way an RI exchange implies, and EC2 Instance Savings Plans are locked to a specific instance family within a region for the committed amount. Convertible RI is explicitly designed for this 'I know I'll change instance type later' scenario.",
+    "explanation_es": "Las RI Convertibles son el unico tipo de RI que permite cambiar familia de instancia, SO, tenencia y AZ/region (mediante intercambio) y siguen siendo una verdadera Reserved Instance con descuento publicado. Los Savings Plans permiten cambiar familia/region pero no SO/tenencia de la misma forma que un intercambio de RI, y los EC2 Instance Savings Plans quedan fijos a una familia de instancia especifica dentro de una region durante el compromiso. La RI Convertible esta pensada exactamente para el escenario de 'se que cambiare de tipo de instancia mas adelante'.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — Standard RIs cannot change instance family (only size within the same family via normalization), so they don't support the planned move to m6g.\n- **C:** Wrong — EC2 Instance Savings Plans are tied to a specific instance family in a specific region; moving families/regions breaks the committed-use fit, though usage outside the match reverts to On-Demand (not penalized, but no longer discounted on the new family unless it matches).\n- **D:** Wrong — Spot gives a bigger discount but offers no commitment-based guarantee and instances can be interrupted with 2-minute notice, which doesn't fit 'meaningful guaranteed discount.'",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company has a baseline compute need that spans EC2, Fargate, and Lambda usage across multiple instance families and regions, and the mix changes quarterly as teams adopt new services. They want the best possible discount without being locked into any specific instance family, region, or compute service. Which commitment should they choose?",
+    "options": [
+      "Compute Savings Plan",
+      "EC2 Instance Savings Plan",
+      "Standard Reserved Instance",
+      "Convertible Reserved Instance"
+    ],
+    "correct_index": 0,
+    "explanation_en": "Compute Savings Plans apply automatically to usage across any EC2 instance family, size, OS, tenancy, region, AND to Fargate and Lambda usage, making them the most flexible commitment type — ideal when the compute mix changes often across services. The trade-off is a slightly lower discount than EC2 Instance Savings Plans, but that is an acceptable cost given the required flexibility.",
+    "explanation_es": "Los Compute Savings Plans se aplican automaticamente al uso en cualquier familia/tamano de instancia EC2, SO, tenencia, region, Y tambien a Fargate y Lambda, siendo el tipo de compromiso mas flexible — ideal cuando la mezcla de computo cambia frecuentemente entre servicios. La contrapartida es un descuento ligeramente menor que los EC2 Instance Savings Plans, pero es un costo aceptable dada la flexibilidad requerida.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — EC2 Instance Savings Plans are locked to one instance family within one region and do not cover Fargate/Lambda usage, which contradicts the multi-service, multi-region requirement.\n- **C:** Wrong — Standard RIs only cover EC2, are tied to a specific instance family/region, and offer no coverage for Fargate/Lambda.\n- **D:** Wrong — Convertible RIs only cover EC2 (exchangeable between families) and still don't extend to Fargate or Lambda usage.",
+    "refs": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A batch-processing video rendering job can tolerate being interrupted and restarted from a checkpoint at any time, runs on a fleet that scales up and down unpredictably, and has no fixed schedule. The team wants the lowest possible compute cost and is willing to accept interruption risk. Which pricing option is MOST appropriate?",
+    "options": [
+      "Spot Instances",
+      "Standard Reserved Instances",
+      "EC2 Instance Savings Plan",
+      "On-Demand Instances"
+    ],
+    "correct_index": 0,
+    "explanation_en": "Spot Instances offer the deepest discount (up to 90% off On-Demand) for workloads that are fault-tolerant and flexible about when/where they run, such as checkpointed batch rendering. The 2-minute interruption notice is acceptable because the job can resume from a checkpoint, making Spot the cost-optimal and technically appropriate choice.",
+    "explanation_es": "Las instancias Spot ofrecen el mayor descuento (hasta 90% frente a On-Demand) para cargas tolerantes a fallos y flexibles en cuanto a cuando/donde ejecutarse, como un renderizado por lotes con checkpoints. El aviso de interrupcion de 2 minutos es aceptable porque el trabajo puede reanudarse desde un checkpoint, haciendo de Spot la opcion optima en costo y tecnicamente apropiada.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — Standard RIs require committing to a specific capacity for 1-3 years, which doesn't fit an unpredictable, bursty workload and wastes commitment during idle periods.\n- **C:** Wrong — Savings Plans assume steady, committed baseline usage; they provide no cost benefit advantage over Spot for bursty, interruptible workloads and don't reduce cost as much.\n- **D:** Wrong — On-Demand is the most expensive option and provides no discount, even though it avoids interruption risk.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company needs to migrate an on-premises Oracle database (2 TB) to Amazon Aurora PostgreSQL with minimal downtime, including schema conversion and continuous replication of ongoing changes until cutover. Which AWS service is purpose-built for this?",
+    "options": [
+      "AWS Database Migration Service (DMS) with AWS Schema Conversion Tool (SCT)",
+      "AWS Server Migration Service (SMS)",
+      "AWS Snowball Edge",
+      "AWS DataSync"
+    ],
+    "correct_index": 0,
+    "explanation_en": "DMS is purpose-built for database migrations, supporting continuous data replication (CDC) to minimize downtime, and heterogeneous migrations (different source/target engines, e.g., Oracle to Aurora PostgreSQL) are handled by pairing DMS with the Schema Conversion Tool (SCT) to convert schema/code objects before DMS replicates the data and ongoing changes.",
+    "explanation_es": "DMS esta diseñado para migraciones de bases de datos, soporta replicacion continua de datos (CDC) para minimizar el tiempo de inactividad, y las migraciones heterogeneas (motores origen/destino distintos, p. ej. Oracle a Aurora PostgreSQL) se manejan combinando DMS con el Schema Conversion Tool (SCT) para convertir el esquema/objetos de codigo antes de que DMS replique los datos y los cambios continuos.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — SMS (now deprecated/legacy) migrates on-premises VM-based SERVERS (whole server images) to EC2, not relational database data with schema conversion.\n- **C:** Wrong — Snowball Edge is for bulk offline data transfer (large files/datasets) over a physical device, not for live database replication or schema conversion.\n- **D:** Wrong — DataSync moves files and objects (NFS/SMB/S3/EFS/FSx) over the network, not relational database records with transactional replication.",
+    "refs": "https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A media company has 500 TB of archival video footage on-premises that needs to move to S3 Glacier Deep Archive. Their internet uplink is only 100 Mbps, and calculations show the transfer would take over 400 days over the network. Which AWS service is the correct fit?",
+    "options": [
+      "AWS Snowmobile",
+      "AWS DMS",
+      "AWS Snowball Edge (multiple devices)",
+      "AWS Server Migration Service"
+    ],
+    "correct_index": 2,
+    "explanation_en": "Snowball Edge devices (80 TB usable each) are designed for large-scale offline bulk data transfer when network transfer would take too long; for 500 TB, ordering multiple Snowball Edge devices in parallel is the standard, cost-effective solution. Snowmobile (exabyte-scale, truck-based) is reserved for PB-to-EB scale migrations, not hundreds of TB, making it overkill and far more expensive/operationally heavy for this volume.",
+    "explanation_es": "Los dispositivos Snowball Edge (80 TB utilizables cada uno) estan diseñados para transferencia masiva de datos offline cuando la transferencia por red tomaria demasiado tiempo; para 500 TB, pedir multiples dispositivos Snowball Edge en paralelo es la solucion estandar y rentable. Snowmobile (escala de exabytes, basado en camion) se reserva para migraciones de escala PB a EB, no cientos de TB, por lo que resulta excesivo y mucho mas costoso/operativamente pesado para este volumen.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — Snowmobile is designed for exabyte-scale migrations (typically 10 PB+) using a shipping-container-sized truck; using it for 500 TB is massive overkill and not cost-effective.\n- **B:** Wrong — DMS replicates database data, not bulk unstructured video files/archives.\n- **D:** Wrong — SMS (deprecated/legacy) migrates VM server images, not bulk file/object archival data.",
+    "refs": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company operates a remote oil rig with no reliable internet connectivity and needs local compute and storage to process sensor data in near real-time, periodically syncing results back to AWS when a connection becomes available. Which Snow Family device is the BEST fit?",
+    "options": [
+      "AWS Snowcone",
+      "AWS Snowball Edge Compute Optimized",
+      "AWS Snowmobile",
+      "AWS DataSync"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Snowball Edge Compute Optimized provides substantial onboard compute (vCPUs, optional GPU) and storage, designed for edge computing use cases like processing data in disconnected or intermittently connected locations before syncing to AWS — exactly matching 'local compute to process sensor data then sync when a connection is available.' Snowcone is a much smaller, lighter device (8 TB usable, limited compute) meant for smaller edge jobs or when space/power/weight is extremely constrained, not substantial near-real-time processing.",
+    "explanation_es": "Snowball Edge Compute Optimized ofrece computo local considerable (vCPUs, GPU opcional) y almacenamiento, diseñado para casos de uso edge como procesar datos en ubicaciones desconectadas o con conectividad intermitente antes de sincronizar con AWS — coincide exactamente con 'computo local para procesar datos de sensores y luego sincronizar cuando haya conexion'. Snowcone es un dispositivo mucho mas pequeno y ligero (8 TB utilizables, computo limitado) pensado para trabajos edge menores o cuando el espacio/energia/peso estan muy restringidos, no para procesamiento sustancial casi en tiempo real.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — Snowcone has much smaller capacity/compute and is optimized for portability (small, lightweight), not sustained heavier compute workloads like sensor processing at scale.\n- **C:** Wrong — Snowmobile is a massive truck-based exabyte-scale data transfer solution with no edge-compute processing purpose; it's for one-time bulk migration, not ongoing remote compute.\n- **D:** Wrong — DataSync requires network connectivity to transfer data and has no offline edge-compute capability, which fails the 'no reliable internet' requirement.",
+    "refs": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company is evaluating cost optimization strategies for next year. Which of the following statements about Reserved Instances, Savings Plans, and Spot Instances are CORRECT? (Select THREE)",
+    "options": [
+      "Standard Reserved Instances generally provide a larger discount than Convertible Reserved Instances for the same term and payment option",
+      "Compute Savings Plans can apply to Fargate and Lambda usage, in addition to EC2",
+      "Spot Instances guarantee capacity will never be reclaimed as long as you pay the Spot price",
+      "AWS Server Migration Service (SMS) is the current recommended default for all new VM migration-to-EC2 projects over DMS",
+      "A Convertible Reserved Instance can be exchanged for a different instance family, but the exchange must be for an RI of equal or greater value"
+    ],
+    "correct_indices": [0, 1, 4],
+    "explanation_en": "Standard RIs discount more than Convertible RIs (less flexibility = bigger discount) at the same term/payment. Compute Savings Plans cover EC2, Fargate, and Lambda, unlike EC2 Instance Savings Plans which cover only EC2. Convertible RI exchanges must result in an RI of equal or greater value (you can pay the difference to upgrade, but can't exchange down to reduce value without using the one-time 'size flexibility' consideration separately).",
+    "explanation_es": "Las RI Estandar dan mayor descuento que las Convertibles (menos flexibilidad = mayor descuento) en el mismo termino/pago. Los Compute Savings Plans cubren EC2, Fargate y Lambda, a diferencia de los EC2 Instance Savings Plans que solo cubren EC2. Los intercambios de RI Convertible deben resultar en una RI de valor igual o mayor (se puede pagar la diferencia para mejorar, pero no se puede intercambiar a un valor menor).",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **C:** Wrong — Spot Instances can be reclaimed by AWS with a 2-minute interruption notice when capacity is needed back; there is no guarantee of availability.\n- **D:** Wrong — AWS Server Migration Service is deprecated/legacy; AWS now recommends AWS Application Migration Service (MGN) for server/VM migrations, not SMS.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A retail company wants to migrate on-premises data and workloads to AWS. For each scenario below, which AWS migration service is correctly matched? (Select TWO that are CORRECT matches)",
+    "options": [
+      "Migrating a fleet of on-premises VMware VMs (whole server images, OS included) to run as EC2 instances — AWS Application Migration Service (MGN) is the current recommended service, having superseded Server Migration Service (SMS)",
+      "Ongoing, low-latency, bidirectional replication of a 50 GB MySQL database to RDS with the schema unchanged — AWS Snowmobile is the best fit",
+      "One-time transfer of 200 TB of on-premises file-share data to S3 with no production-database replication needed, over a slow link — AWS Snowball Edge Storage Optimized is a correct fit",
+      "Migrating a legacy on-premises server with no available network path to the internet at all, using only SMS's agent-based streaming replication",
+      "A company needs real-time analytics ingestion from IoT devices into Kinesis — AWS Server Migration Service is the correct tool"
+    ],
+    "correct_indices": [0, 2],
+    "explanation_en": "MGN (Application Migration Service) is AWS's current recommended lift-and-shift service for server/VM migrations, having effectively replaced SMS which is deprecated/legacy. For bulk one-time offline transfer of 200 TB over a slow link, Snowball Edge Storage Optimized (large storage capacity, minimal compute) is the correct fit, avoiding the slow network entirely.",
+    "explanation_es": "MGN (Application Migration Service) es el servicio recomendado actualmente por AWS para migraciones lift-and-shift de servidores/VMs, habiendo reemplazado efectivamente a SMS que esta en desuso/legacy. Para transferencia masiva unica y offline de 200 TB por un enlace lento, Snowball Edge Storage Optimized (gran capacidad de almacenamiento, computo minimo) es la opcion correcta, evitando por completo la red lenta.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **B:** Wrong — Snowmobile is for exabyte-scale bulk transfer via truck, not for ongoing low-latency database replication; DMS is the correct service for that use case.\n- **D:** Wrong — SMS requires network connectivity to replicate server volumes to AWS; it has no offline/no-network mode, so a server with zero internet path cannot use SMS at all (Snowball would apply instead for offline data).\n- **E:** Wrong — SMS migrates VM server images to EC2; it has nothing to do with IoT real-time ingestion into Kinesis, which is unrelated to its purpose.",
+    "refs": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company has a predictable, steady 3-year workload that currently runs on m5.large instances in us-east-1, with no plans to change instance family or region. They are deciding between an EC2 Instance Savings Plan and a Standard Reserved Instance, both 3-year, All Upfront, for identical usage. What is the KEY difference that should drive their decision?",
+    "options": [
+      "The EC2 Instance Savings Plan will always provide a strictly higher discount than the Standard RI",
+      "The Standard RI typically provides a slightly higher discount, but the Savings Plan auto-applies to usage without needing to track/manage a specific reservation and offers more flexibility if sizes within the family change",
+      "Only Reserved Instances can be sold on the AWS Marketplace if no longer needed; Savings Plans cannot be resold or modified in any way",
+      "EC2 Instance Savings Plans cannot be purchased with All Upfront payment"
+    ],
+    "correct_index": 1,
+    "explanation_en": "For the identical commitment scope (same family, region, term, payment), Standard RIs typically edge out EC2 Instance Savings Plans slightly on discount, but Savings Plans automatically apply to matching usage without needing to manage capacity reservations tied to specific instance attributes, and offer easier flexibility across sizes. Standard RIs can be sold on the Reserved Instance Marketplace (for EC2/RDS in supported regions) if no longer needed, which Savings Plans cannot — but that fact alone isn't the deciding differentiator asked for here regarding discount vs. operational flexibility trade-off.",
+    "explanation_es": "Para el mismo alcance de compromiso (misma familia, region, termino, pago), las RI Estandar suelen superar ligeramente en descuento a los EC2 Instance Savings Plans, pero los Savings Plans se aplican automaticamente al uso coincidente sin necesidad de gestionar reservas de capacidad ligadas a atributos especificos de instancia, y ofrecen mayor flexibilidad entre tamanos. Las RI Estandar pueden venderse en el Reserved Instance Marketplace si ya no se necesitan, lo cual los Savings Plans no permiten.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — it's the reverse in most published pricing; Standard RIs tend to have the equal-or-higher discount for the same term/payment, not Savings Plans.\n- **C:** Wrong — while RIs can be resold on the Marketplace and Savings Plans cannot, this is a true statement about resale but is presented as if it were the KEY driving difference for this decision, when the real primary trade-off is discount vs. operational flexibility; also it overstates that Savings Plans 'cannot be modified in any way' which isn't the central comparison point here.\n- **D:** Wrong — EC2 Instance Savings Plans support All Upfront, Partial Upfront, and No Upfront payment options, same as RIs.",
+    "refs": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-types.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A financial services firm must migrate a 10 TB on-premises SQL Server database to Amazon RDS for SQL Server (same engine, homogeneous migration) with the shortest possible cutover window. Their office has a 1 Gbps dedicated line to AWS. Which approach is correct?",
+    "options": [
+      "Use AWS Snowball Edge to transfer the full 10 TB, then run DMS only for schema conversion",
+      "Use AWS DMS directly, since 10 TB over a 1 Gbps line is feasible in a reasonable time, and DMS handles full load plus CDC for minimal-downtime cutover; AWS SCT is not required since source and target engines match",
+      "Use AWS Server Migration Service to replicate the SQL Server VM, since it's the recommended tool for database engine migrations",
+      "Use AWS Snowmobile since any database migration over 1 TB requires a physical data transfer appliance"
+    ],
+    "correct_index": 1,
+    "explanation_en": "With a 1 Gbps dedicated line, 10 TB can transfer over the network in a reasonable timeframe (roughly a few hours at full utilization, realistically longer with overhead, but still far more practical than physical shipping for an active cutover). DMS supports full load plus ongoing change data capture (CDC) replication to minimize downtime. Since source and target are both SQL Server (homogeneous migration), AWS Schema Conversion Tool is NOT needed — SCT is only required for heterogeneous migrations where schema/code must be converted between different engines.",
+    "explanation_es": "Con una linea dedicada de 1 Gbps, 10 TB pueden transferirse por red en un tiempo razonable. DMS soporta carga completa mas captura continua de cambios (CDC) para minimizar el tiempo de inactividad. Como el origen y destino son ambos SQL Server (migracion homogenea), AWS Schema Conversion Tool NO es necesario — SCT solo se requiere en migraciones heterogeneas donde el esquema/codigo debe convertirse entre motores distintos.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — Snowball Edge is unnecessary here since the network connection (1 Gbps dedicated) can handle 10 TB in reasonable time, and splitting the migration between Snowball for data and DMS for schema-only adds needless complexity for a homogeneous migration with no connectivity constraint.\n- **C:** Wrong — SMS migrates VM server images, not database data with transactional consistency/CDC; it is not the recommended tool for database engine migrations, and is deprecated/legacy regardless.\n- **D:** Wrong — Snowmobile is reserved for exabyte-scale migrations; there is no rule that migrations over 1 TB require a physical appliance, and a dedicated 1 Gbps line makes network transfer entirely practical for 10 TB.",
+    "refs": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.html",
+    "source": "reinforcement-trap"
+  }
+]

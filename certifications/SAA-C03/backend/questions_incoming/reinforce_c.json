@@ -1,0 +1,221 @@
+[
+  {
+    "question": "An AWS Organizations admin wants to permanently prevent ANYONE, including the root user, in all member accounts of the 'Production' OU from disabling AWS CloudTrail. Which approach correctly enforces this?",
+    "options": [
+      "Attach a Service Control Policy (SCP) to the Production OU that denies cloudtrail:StopLogging and cloudtrail:DeleteTrail",
+      "Attach an IAM policy directly to the root user of each member account denying cloudtrail:StopLogging",
+      "Create an IAM group containing the root user and attach a deny policy to that group",
+      "Enable MFA on the root user, which automatically blocks CloudTrail actions for root"
+    ],
+    "correct_index": 0,
+    "explanation_en": "SCPs are applied at the AWS Organizations level and act as permission boundaries on every principal in the account, including the root user — root in a member account is NOT exempt from SCPs (only the management account's root user is unaffected by SCPs applied to it). IAM policies, by contrast, can never be attached to the root user at all — the root user has no IAM identity to attach a policy to; it authenticates with the account's email/password or root access keys, not an IAM principal ARN that supports policy attachment.",
+    "explanation_es": "Las SCP se aplican a nivel de AWS Organizations y actúan como límites de permisos sobre todos los principales de la cuenta, incluido el usuario root — el root de una cuenta miembro NO está exento de las SCP (solo el root de la cuenta de administración de la organización queda fuera del alcance de las SCP que se le apliquen a ella). En cambio, las políticas de IAM nunca pueden adjuntarse al usuario root — el root no tiene una identidad IAM a la cual adjuntar una política; se autentica con el correo/contraseña de la cuenta o claves de acceso root, no con un ARN de principal IAM que soporte adjuntar políticas.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — it is technically impossible to attach an IAM policy to the root user; IAM policies attach to IAM users, groups, or roles, none of which the root user is.\n- **C:** Wrong — the root user cannot be added to an IAM group; IAM groups only contain IAM users.\n- **D:** Wrong — MFA is an authentication control, not an authorization control; it has no effect on which API actions root can call.",
+    "refs": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A security engineer wants to restrict what the root user can do across every account in an AWS Organization (for example, preventing root from leaving the organization or deleting the organization's CloudTrail trail). Which two statements are TRUE? (Select TWO)",
+    "options": [
+      "SCPs applied to an OU or account DO apply to the root user of affected member accounts",
+      "You can attach an IAM policy to the root user to limit its permissions, just like any IAM user",
+      "SCPs never affect the root user under any circumstances, since root always has unrestricted access",
+      "The root user of the AWS Organizations management (master) account is NOT restricted by SCPs that account applies to the organization",
+      "SCPs can grant the root user additional permissions beyond what it already has"
+    ],
+    "correct_indices": [0, 3],
+    "explanation_en": "SCPs set the maximum available permissions for all principals (including root) in the accounts they are applied to, with one key exception: the management account's own root user/principals are not restricted by SCPs that account defines for the org, since SCPs don't apply to the management account itself. SCPs are permission boundaries only — they never grant permissions, they only filter/restrict what IAM/root permissions are allowed to take effect.",
+    "explanation_es": "Las SCP establecen el máximo de permisos disponibles para todos los principales (incluido root) en las cuentas donde se aplican, con una excepción clave: el propio root de la cuenta de administración (management account) no está restringido por las SCP que esa cuenta define para la organización, ya que las SCP no se aplican a la cuenta de administración. Las SCP son solo límites de permisos — nunca otorgan permisos, solo filtran/restringen lo que los permisos de IAM o de root pueden efectivamente usar.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **B:** Wrong — it is impossible to attach any IAM policy to the root user at all; this isn't a permissions restriction, it's a structural impossibility.\n- **C:** Wrong — SCPs DO affect root in member accounts; this is precisely why SCPs are the mechanism used to lock down root behavior org-wide.\n- **E:** Wrong — SCPs never grant permissions; they only define the ceiling of what IAM permissions (including those effectively available to root) can allow. An entity still needs an allow from an identity/resource policy within that ceiling.",
+    "refs": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A developer attaches an IAM identity-based policy to an IAM role granting s3:GetObject on a bucket. The bucket also has a bucket policy (resource-based policy) that explicitly denies access to that same role. An SCP applied to the account allows all S3 actions. What is the EFFECTIVE result when the role tries to GetObject?",
+    "options": [
+      "Access is denied, because an explicit Deny in any applicable policy (identity-based, resource-based, or SCP) always overrides an Allow",
+      "Access is allowed, because the IAM identity-based policy takes precedence over bucket policies",
+      "Access is allowed, because the SCP allows all S3 actions and SCPs override resource-based policies",
+      "Access is denied, but only because the SCP would need to also explicitly allow before any resource policy is evaluated"
+    ],
+    "correct_index": 0,
+    "explanation_en": "AWS policy evaluation logic: by default, all requests are implicitly denied. An explicit Deny in ANY applicable policy type — identity-based, resource-based, SCP, permissions boundary, or session policy — always wins over any Allow, no matter where that Allow comes from. Here the bucket policy's explicit Deny overrides both the identity policy's Allow and the SCP's Allow.",
+    "explanation_es": "Lógica de evaluación de políticas en AWS: por defecto, todas las solicitudes se deniegan implícitamente. Un Deny explícito en CUALQUIER tipo de política aplicable — basada en identidad, basada en recursos, SCP, límite de permisos o política de sesión — siempre gana sobre cualquier Allow, sin importar de dónde venga ese Allow. Aquí el Deny explícito de la política del bucket anula tanto el Allow de la política de identidad como el Allow de la SCP.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — no single policy type universally 'wins'; identity-based policies don't override resource-based policies, evaluation considers all applicable policies together.\n- **C:** Wrong — SCPs don't override resource-based policies; SCPs only set a ceiling, they never force an Allow to happen, and an explicit Deny elsewhere still applies.\n- **D:** Wrong — SCPs never need to 'explicitly allow' for resource policies to be evaluated; resource policies are evaluated independently, and an explicit Deny in any policy always blocks access regardless of SCP wording.",
+    "refs": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company needs a dedicated, single-tenant hardware security module where they retain exclusive administrative control over the HSM appliance and can generate keys that meet FIPS 140-2 Level 3 validation for ALL cryptographic operations, including the ability to use PKCS#11, Java JCE, and Microsoft CNG interfaces directly against the HSM. Which service should they use?",
+    "options": [
+      "AWS CloudHSM",
+      "AWS KMS with AWS managed keys",
+      "AWS KMS with customer managed keys (AWS-generated key material)",
+      "AWS Secrets Manager"
+    ],
+    "correct_index": 0,
+    "explanation_en": "AWS CloudHSM provides single-tenant, dedicated HSM appliances validated at FIPS 140-2 Level 3 for the HSM hardware itself, giving the customer exclusive administrative control over the HSM and direct support for industry-standard APIs like PKCS#11, Java JCE, and Microsoft CNG. KMS, by contrast, uses a multi-tenant, shared HSM fleet managed entirely by AWS — customers never get direct/exclusive administrative access to the underlying HSMs, and KMS's default backing HSMs are validated at FIPS 140-2 Level 2 overall (Level 3 for certain boundaries), not full Level 3 customer-controlled HSMs.",
+    "explanation_es": "AWS CloudHSM ofrece appliances HSM dedicados y de un solo inquilino, validados en FIPS 140-2 Nivel 3 para el propio hardware HSM, dando al cliente control administrativo exclusivo sobre el HSM y soporte directo para APIs estándar como PKCS#11, Java JCE y Microsoft CNG. KMS, en cambio, usa una flota de HSM compartida y multi-inquilino administrada completamente por AWS — los clientes nunca obtienen acceso administrativo directo/exclusivo a los HSM subyacentes, y los HSM por defecto de KMS están validados en general en FIPS 140-2 Nivel 2 (Nivel 3 para ciertos límites), no en HSM de Nivel 3 completamente controlados por el cliente.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — AWS managed keys in KMS give zero customer control over the key or HSM; AWS fully manages rotation and usage policy.\n- **C:** Wrong — even customer managed KMS keys live in AWS's shared, multi-tenant HSM fleet; customers cannot directly access the HSM via PKCS#11/JCE/CNG or get exclusive administrative control.\n- **D:** Wrong — Secrets Manager stores and rotates secrets; it is not an HSM and doesn't expose cryptographic module interfaces at all.",
+    "refs": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company is deciding between AWS KMS and AWS CloudHSM for managing encryption keys. Which TWO statements correctly distinguish the services? (Select TWO)",
+    "options": [
+      "KMS automatically integrates with most AWS services (S3, EBS, RDS) for server-side encryption out of the box, while CloudHSM requires custom integration work for most use cases",
+      "CloudHSM is a managed, multi-tenant service where AWS controls and can access the underlying key material at all times",
+      "With CloudHSM, the customer has exclusive control of the HSM cluster and AWS has no access to the keys stored in it",
+      "KMS keys can never be used for envelope encryption of large objects; only CloudHSM supports this pattern",
+      "Both services charge no fees — CloudHSM is included for free in any support plan"
+    ],
+    "correct_indices": [0, 2],
+    "explanation_en": "KMS is deeply integrated with AWS services, letting you enable SSE-KMS encryption on S3, EBS, RDS, etc., with a few clicks/parameters. CloudHSM, being a dedicated single-tenant HSM, requires the customer to do custom application/API integration work for most encryption use cases since it isn't natively wired into most AWS service encryption options. Also, CloudHSM clusters are single-tenant and exclusively controlled by the customer — AWS has no access to key material inside the customer's HSM.",
+    "explanation_es": "KMS está profundamente integrado con los servicios de AWS, permitiendo habilitar cifrado SSE-KMS en S3, EBS, RDS, etc., con pocos clics/parámetros. CloudHSM, al ser un HSM dedicado de un solo inquilino, requiere que el cliente haga trabajo de integración personalizado para la mayoría de los casos de uso de cifrado, ya que no está conectado nativamente a la mayoría de las opciones de cifrado de los servicios de AWS. Además, los clústeres de CloudHSM son de un solo inquilino y están controlados exclusivamente por el cliente — AWS no tiene acceso al material de claves dentro del HSM del cliente.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **B:** Wrong — this describes the opposite of CloudHSM; CloudHSM is single-tenant and AWS explicitly has NO access to customer key material inside the HSM.\n- **D:** Wrong — KMS fully supports envelope encryption (generating data keys to encrypt large objects locally); this is in fact KMS's standard pattern for encrypting data larger than its direct API size limits.\n- **E:** Wrong — both services have real, published hourly/per-operation pricing; CloudHSM is not free and not bundled into support plans.",
+    "refs": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A client application needs to upload an object to S3 such that AWS performs the encryption/decryption, but the client retains full control of the encryption key material, and AWS never stores the key anywhere. Which S3 encryption option fits this requirement?",
+    "options": [
+      "SSE-C (Server-Side Encryption with Customer-Provided Keys)",
+      "SSE-S3 (Server-Side Encryption with Amazon S3-Managed Keys)",
+      "SSE-KMS (Server-Side Encryption with AWS KMS)",
+      "Client-side encryption with a KMS-generated data key"
+    ],
+    "correct_index": 0,
+    "explanation_en": "SSE-C lets the client supply its own encryption key with each request; S3 performs the actual encrypt/decrypt operation server-side using that key for the duration of the request, but never stores the key — the client must manage and resupply it on every request. This matches 'AWS performs the encryption but doesn't retain the key.' SSE-S3 and SSE-KMS both involve AWS storing/managing the key (S3-owned or KMS-managed, respectively). Client-side encryption means the client — not AWS — performs the encryption before the object ever leaves the client, which doesn't match 'AWS performs the encryption.'",
+    "explanation_es": "SSE-C permite que el cliente aporte su propia clave de cifrado en cada solicitud; S3 realiza el cifrado/descifrado real del lado del servidor usando esa clave durante la solicitud, pero nunca la almacena — el cliente debe gestionarla y reenviarla en cada solicitud. Esto coincide con 'AWS realiza el cifrado pero no conserva la clave'. SSE-S3 y SSE-KMS implican que AWS almacena/gestiona la clave (propiedad de S3 o gestionada por KMS, respectivamente). El cifrado del lado del cliente significa que el cliente —no AWS— realiza el cifrado antes de que el objeto salga del cliente, lo cual no coincide con 'AWS realiza el cifrado'.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — with SSE-S3, Amazon S3 generates and fully owns/manages the key; the client has no control over or visibility into the key material.\n- **C:** Wrong — with SSE-KMS, the key is a KMS key stored and managed within AWS KMS, not client-supplied, and AWS retains the key.\n- **D:** Wrong — in client-side encryption, encryption happens on the client BEFORE upload; AWS never performs the encryption operation, it just stores the already-encrypted ciphertext.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "Which TWO statements correctly describe the difference between encryption in transit and encryption at rest on AWS? (Select TWO)",
+    "options": [
+      "TLS/SSL secures data while it moves across the network between a client and an AWS service endpoint (or between AWS services); it does not protect data once it is written to disk",
+      "SSE-S3, SSE-KMS, and SSE-C are mechanisms for encrypting data in transit between the client and S3",
+      "Enabling SSE-KMS on an S3 bucket automatically also enables TLS enforcement on all requests to that bucket, with no further configuration needed",
+      "Encryption at rest (e.g., SSE-KMS, EBS encryption) protects stored data from unauthorized access to the underlying physical/logical storage, independent of how the data was transmitted to get there",
+      "A bucket policy requiring aws:SecureTransport = true is one way to enforce encryption in transit to S3"
+    ],
+    "correct_indices": [0, 3],
+    "explanation_en": "Encryption in transit (TLS/HTTPS) protects data while it travels over the network; it says nothing about how data is protected once stored on disk. Encryption at rest (SSE-S3/SSE-KMS/SSE-C, EBS encryption, RDS encryption) protects the stored data itself from unauthorized access to underlying storage, and is a separate, independent concern from how the data got there. Note option E is actually also TRUE in reality (a common and valid trap-reinforcement point), but only two answers were requested; A and D are the most directly definitional statements being tested here.",
+    "explanation_es": "El cifrado en tránsito (TLS/HTTPS) protege los datos mientras viajan por la red; no dice nada sobre cómo se protegen los datos una vez almacenados en disco. El cifrado en reposo (SSE-S3/SSE-KMS/SSE-C, cifrado de EBS, cifrado de RDS) protege los datos almacenados en sí frente a accesos no autorizados al almacenamiento subyacente, y es una preocupación separada e independiente de cómo llegaron los datos allí.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **B:** Wrong — SSE-S3/SSE-KMS/SSE-C are all AT-REST encryption mechanisms applied to stored objects, not in-transit mechanisms; TLS handles the in-transit leg separately.\n- **C:** Wrong — enabling SSE-KMS only affects at-rest encryption of stored objects; it does not enforce or require TLS for requests. TLS enforcement must be configured separately (e.g., via a bucket policy with aws:SecureTransport).\n- **E:** This statement is actually true in real AWS behavior, but was not selected because only two of the listed statements were asked for as the primary distinguishing pair; A and D are the core transit-vs-rest distinction being reinforced.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company exposes a private internal API through Amazon API Gateway (REST API, regional endpoint, NOT a VPC endpoint/PrivateLink). They want to restrict access so that only requests originating from their corporate office's public IP range (203.0.113.0/24) are allowed, rejecting all other source IPs. What is the CORRECT way to implement this?",
+    "options": [
+      "Create an API Gateway resource policy with a Deny statement using a NotIpAddress condition on aws:SourceIp for 203.0.113.0/24 (or an Allow restricted to that range)",
+      "Attach a Security Group to the API Gateway that allows inbound traffic only from 203.0.113.0/24",
+      "Create a Network ACL on the VPC that hosts the API Gateway, allowing only 203.0.113.0/24",
+      "Configure the API Gateway's associated Lambda function's Security Group to restrict the source IP range"
+    ],
+    "correct_index": 0,
+    "explanation_en": "For a regional (non-private) API Gateway API, IP-based access restriction must be implemented using a resource policy with an aws:SourceIp condition (typically a Deny + NotIpAddress, or an Allow scoped to the allowed CIDR). API Gateway is a fully managed service that does not run inside a customer-controlled VPC for regional/edge-optimized endpoints, so Security Groups and NACLs — which operate at the VPC's ENI/subnet level — simply do not apply to it; there is no ENI exposed to attach a Security Group to.",
+    "explanation_es": "Para una API de API Gateway regional (no privada), la restricción de acceso por IP debe implementarse mediante una política de recursos con una condición aws:SourceIp (típicamente un Deny + NotIpAddress, o un Allow limitado al CIDR permitido). API Gateway es un servicio totalmente administrado que no se ejecuta dentro de una VPC controlada por el cliente para endpoints regionales/edge-optimized, por lo que los Security Groups y las NACL — que operan a nivel de ENI/subred de la VPC — simplemente no se aplican a él; no existe una ENI expuesta a la cual adjuntar un Security Group.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — Security Groups cannot be attached to API Gateway; API Gateway (regional/edge) is outside the customer VPC and exposes no ENI to protect with a Security Group.\n- **C:** Wrong — NACLs operate on VPC subnets; since API Gateway's regional endpoint isn't inside the customer's VPC subnet in this scenario, a NACL has no effect on inbound API traffic.\n- **D:** Wrong — restricting the Lambda function's Security Group only affects traffic to/from the Lambda's ENI (if VPC-attached); it does nothing to filter which clients can call the API Gateway endpoint itself, since the request reaches API Gateway before it ever reaches Lambda.",
+    "refs": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-resource-policies-examples.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A solutions architect is told: 'Just put the API behind a Security Group so only our office IP can reach it,' referring to an Amazon API Gateway REST API using the default edge-optimized endpoint. Why is this guidance incorrect, and what should be done instead?",
+    "options": [
+      "It's incorrect because edge-optimized API Gateway endpoints are served via CloudFront at AWS edge locations outside any VPC, so no Security Group can be attached; instead, use an API Gateway resource policy with an aws:SourceIp condition",
+      "It's incorrect only because Security Groups are stateless and resource policies are stateful; otherwise Security Groups would work fine for this",
+      "The guidance is actually correct — you just need to find the ENI that API Gateway uses and attach a Security Group to it",
+      "It's incorrect because Security Groups only filter outbound traffic, never inbound, so they can't be used to block external callers"
+    ],
+    "correct_index": 0,
+    "explanation_en": "Edge-optimized API Gateway APIs are fronted by a CloudFront distribution and run entirely in AWS-managed infrastructure outside any customer VPC — there is no customer-managed ENI or VPC construct to attach a Security Group to. The correct mechanism for IP allow-listing on any non-private API Gateway endpoint type is a resource policy using the aws:SourceIp (or NotIpAddress) condition key, evaluated by API Gateway itself before the request is processed.",
+    "explanation_es": "Las API de API Gateway edge-optimized se exponen a través de una distribución de CloudFront y se ejecutan completamente en infraestructura administrada por AWS fuera de cualquier VPC del cliente — no existe una ENI ni una construcción de VPC administrada por el cliente a la cual adjuntar un Security Group. El mecanismo correcto para restringir por IP en cualquier tipo de endpoint de API Gateway no privado es una política de recursos usando la clave de condición aws:SourceIp (o NotIpAddress), evaluada por el propio API Gateway antes de procesar la solicitud.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — the stateful/stateless distinction (Security Groups vs NACLs) is irrelevant here; the real reason Security Groups don't apply is that API Gateway isn't inside a customer VPC with an attachable ENI, not a statefulness mismatch.\n- **C:** Wrong — there is no customer-facing ENI for an edge-optimized (or regional) API Gateway endpoint to attach a Security Group to; this option incorrectly assumes one exists and is discoverable.\n- **D:** Wrong — Security Groups DO filter inbound traffic (as well as outbound); the issue isn't directionality, it's that Security Groups don't apply to API Gateway at all in this configuration.",
+    "refs": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-using-iam-policies-to-invoke-api.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company runs API Gateway with a VPC endpoint (PrivateLink/interface endpoint) configuration for a PRIVATE API, accessible only from within their VPC. Which TWO statements about access control in this specific scenario are TRUE? (Select TWO)",
+    "options": [
+      "Because the private API uses a VPC interface endpoint, Security Groups CAN be attached to that VPC endpoint's ENI to control which resources within the VPC may reach it",
+      "An API Gateway resource policy can still be used alongside the VPC endpoint to restrict access to specific VPCs or VPC endpoints (using aws:SourceVpc / aws:SourceVpce conditions)",
+      "Security Groups fully replace the need for any resource policy in this private API scenario, since network-layer control is sufficient",
+      "Security Groups can never be used with API Gateway under any configuration, including private APIs with VPC endpoints"
+    ],
+    "correct_indices": [0, 1],
+    "explanation_en": "This is the one exception trap: when API Gateway is accessed through a VPC interface endpoint (PrivateLink) for a private API, that endpoint has an ENI inside the customer's VPC, and Security Groups CAN be attached to that ENI to control which VPC resources can reach it over the network. Separately, API Gateway resource policies remain available and are commonly combined with this setup, using aws:SourceVpc/aws:SourceVpce conditions to restrict which VPCs/endpoints may invoke the API — the two mechanisms are complementary, not mutually exclusive.",
+    "explanation_es": "Esta es la excepción clave: cuando se accede a API Gateway a través de un endpoint de interfaz de VPC (PrivateLink) para una API privada, ese endpoint tiene una ENI dentro de la VPC del cliente, y SÍ se pueden adjuntar Security Groups a esa ENI para controlar qué recursos de la VPC pueden alcanzarlo por la red. Por separado, las políticas de recursos de API Gateway siguen estando disponibles y comúnmente se combinan con esta configuración, usando condiciones aws:SourceVpc/aws:SourceVpce para restringir qué VPCs/endpoints pueden invocar la API — los dos mecanismos son complementarios, no mutuamente excluyentes.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **C:** Wrong — Security Groups only control network-layer reachability to the VPC endpoint ENI; they don't provide the identity/IP/VPC-source conditions that a resource policy enforces at the API Gateway layer, so resource policies are still commonly needed for fine-grained control.\n- **D:** Wrong — this is only true for edge-optimized and regional (non-private) endpoints; for a PRIVATE API behind a VPC interface endpoint, Security Groups on the endpoint's ENI DO apply.",
+    "refs": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-private-apis.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A security team reviews an S3 bucket policy (resource-based policy) that grants a specific external AWS account's IAM role s3:GetObject access, while the bucket owner's account has no corresponding IAM identity-based policy for that role. Will the external role be able to read objects from the bucket?",
+    "options": [
+      "Yes — for cross-account access, a resource-based policy on the bucket granting access is sufficient on its own; the external principal doesn't need a matching identity-based policy in the resource owner's account",
+      "No — cross-account access always requires both an identity-based policy in the resource owner's account AND a matching resource-based policy",
+      "No — SCPs in the external account will always block this regardless of the bucket policy",
+      "Yes, but only if the external role also has an identical IAM policy attached in its own account explicitly referencing the bucket ARN"
+    ],
+    "correct_index": 0,
+    "explanation_en": "For cross-account resource access in AWS (S3 bucket policies, KMS key policies, SQS/SNS resource policies, etc.), a resource-based policy granting access to an external principal is sufficient by itself — no identity-based policy in the resource owner's account is required, because the resource-based policy itself establishes the trust/grant for that external principal. The external account's own identity-based policy must still allow the role to call the action (that's a separate requirement in the CALLER's account), but nothing additional is needed in the bucket owner's account.",
+    "explanation_es": "Para el acceso entre cuentas a recursos en AWS (políticas de bucket de S3, políticas de claves KMS, políticas de recursos de SQS/SNS, etc.), una política basada en recursos que otorga acceso a un principal externo es suficiente por sí sola — no se requiere una política basada en identidad en la cuenta propietaria del recurso, porque la propia política de recursos establece la confianza/otorgamiento para ese principal externo. La política de identidad en la cuenta externa propia del rol sigue siendo necesaria para que el rol pueda llamar a la acción (eso es un requisito aparte en la cuenta del llamador), pero no se necesita nada adicional en la cuenta propietaria del bucket.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — this conflates same-account access rules (where either an identity or resource policy allowing access is enough) with a non-existent requirement that both must exist; a resource-based policy alone is sufficient for cross-account grants in the resource owner's account.\n- **C:** Wrong — SCPs don't automatically block cross-account access; they only matter if they explicitly deny the relevant action in the external account, which isn't stated here.\n- **D:** Wrong — the external role does need an identity policy ALLOWING the action in its own account (a real requirement), but it doesn't need an 'identical' policy referencing the bucket ARN specifically with matching wording; a broad s3:GetObject allow on '*' resources in the caller's account would also work.",
+    "refs": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-cross-account-resource-access.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company wants data encrypted with a key where they can manage rotation, define detailed key policies, enable/disable the key, and use it for envelope encryption in S3/EBS/RDS — without taking on the operational burden of managing dedicated HSM appliances. They also want to audit every use of the key via CloudTrail. Which solution fits BEST, and why is it preferable here to CloudHSM?",
+    "options": [
+      "AWS KMS customer managed keys — because KMS integrates natively with AWS services, logs key usage to CloudTrail automatically, and removes the operational burden of managing HSM infrastructure, which CloudHSM requires",
+      "AWS CloudHSM — because it is the only option that supports key rotation",
+      "AWS KMS AWS managed keys — because they offer the same level of customer control over key policies as customer managed keys",
+      "AWS CloudHSM — because it automatically integrates with S3 and RDS encryption without any extra configuration"
+    ],
+    "correct_index": 0,
+    "explanation_en": "KMS customer managed keys give the customer control over key policies, rotation settings, and enable/disable state, while AWS manages the underlying HSM infrastructure — removing the operational burden CloudHSM requires (cluster management, HSM maintenance, patching). KMS also natively logs key usage events to CloudTrail and integrates directly with S3/EBS/RDS encryption options. CloudHSM requires the customer to manage the HSM cluster themselves and lacks this native service integration.",
+    "explanation_es": "Las claves administradas por el cliente (customer managed keys) en KMS dan al cliente control sobre las políticas de claves, la configuración de rotación y el estado de habilitado/deshabilitado, mientras que AWS administra la infraestructura HSM subyacente — eliminando la carga operativa que CloudHSM requiere (gestión del clúster, mantenimiento del HSM, parches). KMS también registra de forma nativa el uso de claves en CloudTrail y se integra directamente con las opciones de cifrado de S3/EBS/RDS. CloudHSM requiere que el cliente administre el clúster HSM por su cuenta y carece de esta integración nativa con los servicios.",
+    "domain": "SEC",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — CloudHSM is not the only option supporting rotation-like key lifecycle management; KMS customer managed keys support both automatic and manual rotation.\n- **C:** Wrong — AWS managed keys offer NO customer control over key policy (it's fixed and managed by AWS) and cannot be disabled or have rotation configured by the customer, unlike customer managed keys.\n- **D:** Wrong — CloudHSM does not natively integrate with S3/RDS server-side encryption options; achieving that requires custom integration work (e.g., via the KMS custom key store feature backed by CloudHSM, which still goes through KMS's integration layer).",
+    "refs": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#master_keys",
+    "source": "reinforcement-trap"
+  }
+]

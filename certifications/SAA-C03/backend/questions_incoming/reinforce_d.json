@@ -1,0 +1,221 @@
+[
+  {
+    "question": "An order-processing system must guarantee that all updates for the SAME order ID are processed strictly in order, while still allowing updates for DIFFERENT order IDs to be processed in parallel with high throughput using SQS FIFO. Which configuration achieves ordered-per-entity processing with the MOST parallelism?",
+    "options": [
+      "Use a single SQS FIFO queue and set the MessageGroupId to the order ID for every message",
+      "Use a single SQS FIFO queue and set the MessageGroupId to a random UUID for every message",
+      "Use a Kinesis partition key equal to the order ID inside the SQS FIFO message body to control ordering",
+      "Use a single SQS standard queue and rely on approximate ordering"
+    ],
+    "correct_index": 0,
+    "explanation_en": "In SQS FIFO, messages sharing the same MessageGroupId are delivered strictly in order and only one consumer (or one batch) processes a given group at a time, which is exactly what per-entity ordering requires. Setting MessageGroupId to the order ID keeps each order's messages ordered relative to each other while different order IDs (different groups) can be processed concurrently by multiple consumers, maximizing parallelism within the constraints of FIFO.",
+    "explanation_es": "En SQS FIFO, los mensajes que comparten el mismo MessageGroupId se entregan estrictamente en orden y solo un consumidor (o un lote) procesa un grupo dado a la vez, que es exactamente lo que requiere el ordenamiento por entidad. Configurar MessageGroupId como el ID de la orden mantiene los mensajes de cada orden ordenados entre si, mientras que diferentes IDs de orden (diferentes grupos) pueden procesarse concurrentemente por multiples consumidores, maximizando el paralelismo dentro de las restricciones de FIFO.",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — a random MessageGroupId per message breaks ordering guarantees entirely, since each message becomes its own group and no relationship between an order's updates is preserved.\n- **C:** Wrong — 'Kinesis partition key' is not an SQS FIFO concept at all; SQS FIFO has no partition-key mechanism, it uses MessageGroupId. This conflates the two services' ordering models.\n- **D:** Wrong — SQS standard queues provide best-effort, NOT strict, ordering and can deliver messages more than once or out of order, which fails the strict per-order requirement.",
+    "refs": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A ride-sharing platform ingests location updates for millions of drivers and needs to preserve the exact order of updates PER DRIVER while scaling to handle growing load by adding more parallel processing capacity across many drivers. The team is deciding between SQS FIFO and Kinesis Data Streams. Which statement correctly contrasts how each service achieves ordered-per-entity scaling?",
+    "options": [
+      "Both use the same mechanism: adding more message groups in SQS FIFO is equivalent to adding more shards in Kinesis",
+      "SQS FIFO scales ordered throughput per entity by adding shards, while Kinesis scales it by adding MessageGroupIds",
+      "Kinesis scales ordered-per-entity throughput by adding shards and using a partition key (e.g., driver ID) to route records for that entity to the same shard; SQS FIFO ordering is governed by MessageGroupId, where a single group's messages can only be processed by one consumer/message group at a time, independent of shard count",
+      "SQS FIFO has no limit on the number of consumers that can process a single MessageGroupId concurrently, making it equivalent to Kinesis shard scaling"
+    ],
+    "correct_index": 2,
+    "explanation_en": "Kinesis Data Streams routes records with the same partition key to the same shard, preserving order within that key; you scale overall ordered throughput by adding shards (and partition key diversity), which increases the number of independent ordered lanes. SQS FIFO instead uses MessageGroupId: all messages in one group are strictly ordered and only one consumer processes a given group at a time, so per-entity parallelism in SQS FIFO is bounded by the number of distinct groups being processed, not by any 'shard' concept, since SQS FIFO has no shards.",
+    "explanation_es": "Kinesis Data Streams enruta los registros con la misma clave de particion al mismo shard, preservando el orden dentro de esa clave; se escala el throughput ordenado total agregando shards (y diversidad de claves de particion), lo que aumenta el numero de carriles ordenados independientes. SQS FIFO en cambio usa MessageGroupId: todos los mensajes de un grupo se ordenan estrictamente y solo un consumidor procesa un grupo dado a la vez, por lo que el paralelismo por entidad en SQS FIFO esta limitado por el numero de grupos distintos en proceso, no por ningun concepto de 'shard', ya que SQS FIFO no tiene shards.",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — these are not equivalent mechanisms; SQS FIFO groups are a queue-level ordering construct with one-consumer-per-group-at-a-time semantics, while Kinesis shards are physical throughput partitions with their own read/write capacity limits.\n- **B:** Wrong — this reverses the two services' actual mechanisms; SQS FIFO has no shards and Kinesis has no MessageGroupId.\n- **D:** Wrong — SQS FIFO explicitly limits processing of a single MessageGroupId to one consumer/in-flight context at a time to preserve order; it is not unlimited and is not equivalent to shard-based scaling.",
+    "refs": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html; https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A solutions architect is migrating a system from SQS FIFO to Kinesis Data Streams to improve ordered-per-entity throughput for a multi-tenant SaaS application (one 'entity' = one tenant). Which TWO statements correctly describe required changes and behavior differences? (Select TWO)",
+    "options": [
+      "The tenant ID should be used as the Kinesis partition key so all records for a tenant land on the same shard and preserve order",
+      "The tenant ID should continue to be used as a MessageGroupId even when migrating to Kinesis, since Kinesis also uses MessageGroupId for ordering",
+      "To increase the number of tenants that can be processed in parallel with preserved per-tenant order, the team should increase the number of shards (and partition key cardinality), not create more MessageGroupIds",
+      "Kinesis Data Streams guarantees exactly-once processing per shard automatically, removing the need for idempotent consumers",
+      "Unlike SQS FIFO, Kinesis has no concept of a single consumer owning a group at a time; instead, scaling is a property of shard count and consumer (worker) assignment per shard"
+    ],
+    "correct_indices": [0, 2, 4],
+    "explanation_en": "In Kinesis, using the tenant ID as the partition key routes all of a tenant's records to the same shard, preserving per-tenant order. To scale parallelism, you add shards and increase partition key diversity (not MessageGroupIds, which don't exist in Kinesis) — this is a fundamentally different scaling lever than SQS FIFO's message-group model. Kinesis assigns shards to consumers/workers (e.g., via KCL), and ordering/parallelism is a function of shard count and consumer assignment, not a 'one consumer per group at a time' rule like SQS FIFO.",
+    "explanation_es": "En Kinesis, usar el ID del tenant como clave de particion enruta todos los registros de ese tenant al mismo shard, preservando el orden por tenant. Para escalar el paralelismo, se agregan shards y se aumenta la diversidad de claves de particion (no MessageGroupIds, que no existen en Kinesis); esta es una palanca de escalado fundamentalmente distinta al modelo de grupos de mensajes de SQS FIFO. Kinesis asigna shards a consumidores/workers (p. ej., via KCL), y el ordenamiento/paralelismo es funcion del numero de shards y la asignacion de consumidores, no una regla de 'un consumidor por grupo a la vez' como en SQS FIFO.",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **B:** Wrong — MessageGroupId is an SQS FIFO concept; Kinesis has no such field and uses partition keys instead, so carrying this concept over is a category error.\n- **D:** Wrong — Kinesis does not guarantee exactly-once processing automatically; consumers can receive duplicate records (at-least-once delivery) and must be designed to be idempotent.",
+    "refs": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company needs to fan out a single order-placed event to multiple independent subscribers: an email notification service, an inventory service, and an analytics pipeline — each should receive its own copy of every event immediately, without polling. Which AWS service is the BEST fit for this pub/sub fanout pattern?",
+    "options": [
+      "Amazon SQS standard queue, with each subscriber service polling the same queue",
+      "Amazon SNS topic with multiple subscriptions (e.g., SQS queues or Lambda functions) for each subscriber",
+      "Amazon EventBridge with a single rule that targets only one subscriber",
+      "Amazon Kinesis Data Streams with a single shard shared by all three subscribers"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Amazon SNS is a pub/sub service designed for fanout: a single published message is pushed to every subscribed endpoint (SQS queues, Lambda, HTTP/S, email, etc.), so each subscriber gets its own independent copy immediately via push delivery, which matches the 'multiple independent subscribers each getting a copy' requirement exactly.",
+    "explanation_es": "Amazon SNS es un servicio de pub/sub disenado para fanout: un unico mensaje publicado se envia (push) a cada endpoint suscrito (colas SQS, Lambda, HTTP/S, email, etc.), de modo que cada suscriptor recibe su propia copia independiente de inmediato, lo cual coincide exactamente con el requisito de 'multiples suscriptores independientes que reciben una copia cada uno'.",
+    "domain": "RES",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — a single SQS queue delivers each message to only ONE consumer that successfully processes it (competing consumers), not to all three services; it does not fan out copies to multiple independent subscribers.\n- **C:** Wrong — a single rule targeting one subscriber does not fan out to three independent subscribers; EventBridge can route to multiple targets but the option as stated only sends to one.\n- **D:** Wrong — Kinesis requires each consumer to independently read/poll the stream (pull-based) and track its own position; it is not a push-based pub/sub fanout mechanism and adds unnecessary complexity for simple event fanout.",
+    "refs": "https://docs.aws.amazon.com/sns/latest/dg/sns-common-scenarios.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company wants to route events from 15 different AWS service sources and SaaS partners to different targets based on complex content-based filtering rules (e.g., route only events where 'status' = 'FAILED' and 'region' = 'us-east-1' to a specific Lambda function), without writing custom filtering code in each consumer. Which service is PURPOSE-BUILT for this requirement, as opposed to SNS or Kinesis?",
+    "options": [
+      "Amazon SNS, using message attributes and subscription filter policies only",
+      "Amazon EventBridge, using event buses and rules with event pattern matching",
+      "Amazon Kinesis Data Streams, using partition keys to route to the correct consumer",
+      "Amazon SQS FIFO, using MessageGroupId to filter by status and region"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Amazon EventBridge is purpose-built for event routing: it ingests events from AWS services, SaaS partners, and custom applications onto event buses, then uses rules with rich event pattern matching (supporting nested JSON attribute matching, numeric comparisons, etc.) to route matching events to one or more targets, without requiring consumers to implement their own filtering logic.",
+    "explanation_es": "Amazon EventBridge esta disenado especificamente para el enrutamiento de eventos: ingiere eventos de servicios de AWS, socios SaaS y aplicaciones personalizadas en buses de eventos, y luego usa reglas con una coincidencia de patrones de eventos rica (que soporta coincidencia de atributos JSON anidados, comparaciones numericas, etc.) para enrutar los eventos coincidentes a uno o mas destinos, sin que los consumidores necesiten implementar su propia logica de filtrado.",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — SNS subscription filter policies can filter on message attributes but are far less expressive than EventBridge's content-based event pattern matching, and SNS is not designed to integrate natively with dozens of AWS services and SaaS partners as event sources the way EventBridge is.\n- **C:** Wrong — Kinesis partition keys determine which shard a record lands on for ordering/scaling purposes; they are not a content-based routing/filtering mechanism for delivering events to different targets based on payload content.\n- **D:** Wrong — MessageGroupId governs ordering and grouping for FIFO delivery, not content-based filtering; SQS has no event-pattern filtering capability like EventBridge rules.",
+    "refs": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rules.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A clickstream analytics system must retain raw events for 24 hours so that THREE separate consumer applications (real-time dashboard, fraud detection, and a batch ETL job) can each independently read and re-read the same events at their own pace, with events for the same user ID processed in order. Which service BEST fits this requirement, and why is it a better fit than SNS?",
+    "options": [
+      "Amazon SNS, because its subscribers can replay messages for up to 24 hours after publishing",
+      "Amazon Kinesis Data Streams, because it retains records for a configurable period (up to 24 hours or more) allowing multiple independent consumers to read and replay the same data at their own pace, with per-partition-key ordering",
+      "Amazon SQS standard queue, because multiple consumers can all read the same message independently",
+      "Amazon SNS with SQS fanout, because once a message is consumed from the SQS queue it can be replayed by any other subscriber"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Kinesis Data Streams retains data for a configurable retention period (24 hours by default, extendable), and unlike a queue, it does not delete records on consumption — any number of independent consumer applications can read (and re-read) the same records at their own pace using separate shard iterators, while records sharing a partition key (like user ID) remain ordered within that key. This combination of replayability, multiple independent readers, and per-key ordering is what SNS and SQS do not provide together.",
+    "explanation_es": "Kinesis Data Streams retiene los datos por un periodo de retencion configurable (24 horas por defecto, extensible), y a diferencia de una cola, no elimina los registros al consumirlos: cualquier numero de aplicaciones consumidoras independientes puede leer (y releer) los mismos registros a su propio ritmo usando iteradores de shard separados, mientras que los registros que comparten una clave de particion (como el ID de usuario) permanecen ordenados dentro de esa clave. Esta combinacion de capacidad de repeticion, multiples lectores independientes y ordenamiento por clave es lo que SNS y SQS no ofrecen juntos.",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — SNS is push-based and delivers each message once per subscription at publish time; it has no built-in replay/retention mechanism for subscribers to re-read historical messages.\n- **C:** Wrong — in SQS, once a message is successfully processed and deleted by one consumer, it is gone; a standard queue does not let multiple independent applications each read every message, since consumers compete for messages rather than each getting an independent full copy.\n- **D:** Wrong — once an SQS-fanout subscriber's queue delivers and deletes a message, that message is not available for 'other subscribers' to replay from that same queue; true independent replay requires Kinesis-style retention, not SQS deletion semantics.",
+    "refs": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A Lambda function is configured with an event source mapping to a Kinesis Data Stream. The function is experiencing cold starts and processing delays during traffic spikes. Which configuration change ensures Lambda instances are pre-initialized and ready to process records with minimal latency, even during sudden bursts?",
+    "options": [
+      "Increase the reserved concurrency limit for the function",
+      "Enable provisioned concurrency for the function",
+      "Increase the batch size of the event source mapping",
+      "Switch the event source mapping from Kinesis to a push-based invocation model"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Provisioned concurrency keeps a specified number of execution environments initialized and ready to respond immediately, eliminating cold starts for those pre-warmed instances even under sudden bursts of traffic. Reserved concurrency only caps/guarantees a maximum number of concurrent executions available to the function — it does not pre-initialize environments and does nothing to prevent cold starts.",
+    "explanation_es": "La concurrencia aprovisionada mantiene un numero especificado de entornos de ejecucion inicializados y listos para responder de inmediato, eliminando los cold starts para esas instancias pre-calentadas incluso ante rafagas repentinas de trafico. La concurrencia reservada solo limita/garantiza un numero maximo de ejecuciones concurrentes disponibles para la funcion; no pre-inicializa entornos ni hace nada para prevenir cold starts.",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — reserved concurrency sets a dedicated ceiling (and floor for others) on concurrent executions; it is a capacity/throttling control, not a pre-warming mechanism, so cold starts can still occur within that reserved pool.\n- **C:** Wrong — batch size controls how many stream records are delivered to a single Lambda invocation; it affects throughput/latency trade-offs but has no effect on cold start behavior.\n- **D:** Wrong — Kinesis and DynamoDB Streams event source mappings are inherently poll-based (Lambda's service polls the stream); this cannot be 'switched' to push-based invocation, and doing so would not address cold starts anyway.",
+    "refs": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A team configures a Lambda function triggered by an SQS standard queue with an event source mapping, and separately a second Lambda function triggered synchronously via API Gateway. Which TWO statements correctly distinguish the invocation and concurrency behavior of these two models? (Select TWO)",
+    "options": [
+      "The SQS-triggered Lambda uses poll-based invocation: the Lambda service polls the queue and invokes the function with batches of messages, scaling the number of concurrent pollers based on queue depth up to the function's concurrency limit",
+      "The API Gateway-triggered Lambda uses poll-based invocation identical to the SQS event source mapping",
+      "The API Gateway-triggered Lambda uses push/synchronous invocation: API Gateway invokes Lambda directly per request and waits for a response, so each concurrent request consumes one unit of concurrency",
+      "Both invocation models are push-based and neither can be throttled by reserved concurrency limits",
+      "Batch size configuration applies equally to both the SQS event source mapping and the direct API Gateway invocation"
+    ],
+    "correct_indices": [0, 2],
+    "explanation_en": "SQS uses an event source mapping where the Lambda service polls the queue and invokes the function with a batch of messages, scaling pollers with queue depth up to the function's available concurrency — this is a pull/poll-based model. API Gateway instead invokes Lambda synchronously (push-based) per incoming request, and each in-flight request consumes one unit of the function's concurrency, so the two models differ fundamentally in how and when invocations are triggered.",
+    "explanation_es": "SQS usa un event source mapping donde el servicio Lambda sondea (poll) la cola e invoca la funcion con un lote de mensajes, escalando los pollers segun la profundidad de la cola hasta la concurrencia disponible de la funcion; este es un modelo de extraccion/sondeo. API Gateway, en cambio, invoca Lambda de forma sincrona (push) por cada solicitud entrante, y cada solicitud en curso consume una unidad de la concurrencia de la funcion, por lo que ambos modelos difieren fundamentalmente en como y cuando se disparan las invocaciones.",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **B:** Wrong — API Gateway invokes Lambda directly and synchronously per request; there is no polling involved, unlike the SQS event source mapping.\n- **D:** Wrong — reserved concurrency limits apply to and can throttle both invocation models; exceeding the limit causes throttling errors for synchronous invocations and causes the poller to back off for SQS.\n- **E:** Wrong — batch size is a concept specific to poll-based event source mappings (SQS, Kinesis, DynamoDB Streams); it does not apply to direct synchronous invocations like API Gateway, which send one request per invocation.",
+    "refs": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html; https://docs.aws.amazon.com/lambda/latest/dg/invocation-sync.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A Lambda function processes records from a Kinesis Data Stream with 10 shards. The team wants to ensure that no single misbehaving consumer can consume all of the account's available Lambda concurrency and starve other functions, while still allowing this function to scale with shard count. Which configuration is MOST appropriate?",
+    "options": [
+      "Set reserved concurrency on the function to a value that caps its maximum concurrent executions, leaving headroom for other functions",
+      "Set provisioned concurrency equal to the number of shards to guarantee isolation from other functions",
+      "Increase the batch size to reduce the number of concurrent Lambda invocations needed",
+      "Do nothing, since Kinesis-triggered Lambda functions are automatically isolated from the unreserved account concurrency pool"
+    ],
+    "correct_index": 0,
+    "explanation_en": "Reserved concurrency sets both a maximum and (by removing that amount from the shared pool) a guaranteed allocation for a function, preventing it from consuming unlimited concurrency from the shared account pool and starving other functions, while still permitting it to scale up to that cap — for a Kinesis stream with 10 shards, concurrency is naturally bounded by one concurrent invocation per shard, so reserved concurrency simply adds an explicit ceiling/isolation guarantee.",
+    "explanation_es": "La concurrencia reservada establece tanto un maximo como (al restar esa cantidad del pool compartido) una asignacion garantizada para una funcion, evitando que consuma concurrencia ilimitada del pool compartido de la cuenta y agote la de otras funciones, mientras le permite seguir escalando hasta ese limite; para un stream de Kinesis con 10 shards, la concurrencia esta naturalmente acotada a una invocacion concurrente por shard, por lo que la concurrencia reservada simplemente anade un techo/garantia de aislamiento explicito.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **B:** Wrong — provisioned concurrency pre-warms execution environments to reduce cold starts; it does not cap or isolate concurrency from other functions the way reserved concurrency does, and it does not by itself prevent competing for the shared pool.\n- **C:** Wrong — batch size controls how many records are delivered per invocation, not how many concurrent invocations/pollers can run; it does not isolate concurrency usage from other functions.\n- **D:** Wrong — Kinesis-triggered Lambda functions are NOT automatically isolated; without reserved concurrency, a function still draws from the account's unreserved concurrency pool and can affect other functions if it scales heavily (e.g., with many shards).",
+    "refs": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A payments system uses an SQS FIFO queue where MessageGroupId is set to the customer account ID, so that all transactions for one account are processed strictly in order. During a load test, the team notices that even with 50 Lambda consumers available, only a handful of accounts' messages are being processed concurrently at any moment, while most consumers sit idle when traffic is concentrated on a few accounts. What is the correct explanation?",
+    "options": [
+      "This is a bug; SQS FIFO should allow any available consumer to process any message within a group concurrently, same as Kinesis shards",
+      "This is expected: SQS FIFO strictly serializes processing within a single MessageGroupId, so the maximum useful parallelism equals the number of DISTINCT MessageGroupIds (account IDs) actively receiving traffic, not the number of available consumers",
+      "This is expected because the queue's batch size is too low; increasing batch size would allow multiple consumers to process the same MessageGroupId concurrently",
+      "This happens because the account IDs are being used as Kinesis partition keys instead of MessageGroupIds, which limits parallelism"
+    ],
+    "correct_index": 1,
+    "explanation_en": "SQS FIFO enforces that only one message (or one in-flight batch) per MessageGroupId is processed at a time, to preserve strict order within that group. This means the achievable parallelism is capped by the number of distinct, actively-used MessageGroupIds, regardless of how many consumers are available — if traffic concentrates on a few account IDs, only those few groups' messages can be in flight at once, leaving other consumers idle. This is the core trade-off of SQS FIFO's ordering model, distinct from Kinesis where you can deliberately increase partition key cardinality and shard count to raise the parallelism ceiling.",
+    "explanation_es": "SQS FIFO exige que solo un mensaje (o un lote en vuelo) por MessageGroupId se procese a la vez, para preservar el orden estricto dentro de ese grupo. Esto significa que el paralelismo alcanzable esta limitado por el numero de MessageGroupIds distintos y activamente usados, sin importar cuantos consumidores haya disponibles; si el trafico se concentra en pocos IDs de cuenta, solo los mensajes de esos pocos grupos pueden estar en vuelo a la vez, dejando inactivos a otros consumidores. Este es el trade-off central del modelo de ordenamiento de SQS FIFO, distinto de Kinesis, donde se puede aumentar deliberadamente la cardinalidad de claves de particion y el numero de shards para elevar el techo de paralelismo.",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — this is not a bug; it is the documented, intentional behavior of SQS FIFO's ordering guarantee, and it is NOT the same model as Kinesis shards, which scale differently.\n- **C:** Wrong — batch size controls how many messages are retrieved per ReceiveMessage/poll call, not whether multiple consumers can concurrently process the same MessageGroupId; FIFO ordering constraints are independent of batch size.\n- **D:** Wrong — SQS FIFO has no concept of Kinesis partition keys; the account IDs here are explicitly MessageGroupIds, and conflating the two terms/mechanisms is itself the trap this question targets.",
+    "refs": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A high-throughput IoT platform needs ordered-per-device processing for 2 million devices, with the ability to add independent downstream consumers (an ML scoring app, a cold-storage archiver, and a real-time dashboard) that each read every event without consuming/removing it for the others. Which option correctly identifies BOTH the right service AND the right scaling mechanism?",
+    "options": [
+      "SQS FIFO, using one MessageGroupId per device, and scale by increasing the number of SQS FIFO queues",
+      "Kinesis Data Streams, using the device ID as the partition key so each device's records land on a consistent shard, and scale ordered throughput by increasing shard count and partition key cardinality, while each independent consumer application reads the full stream with its own iterator",
+      "SNS, using one subscription filter per device ID to guarantee per-device order across the three downstream consumers",
+      "SQS standard queue with three separate consumer groups, each independently polling and deleting messages without affecting the others"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Kinesis Data Streams is the right fit: using device ID as the partition key preserves per-device order (all of a device's records go to the same shard), you scale ordered-per-entity throughput by adding shards and partition key diversity, and because consumers don't delete records on read, multiple independent applications (ML scoring, archiver, dashboard) can each read the entire stream at their own pace via separate iterators — something SQS (where a read/delete removes the message for everyone) cannot do without duplicating the queue per consumer.",
+    "explanation_es": "Kinesis Data Streams es la opcion correcta: usar el ID del dispositivo como clave de particion preserva el orden por dispositivo (todos los registros de un dispositivo van al mismo shard), se escala el throughput ordenado por entidad agregando shards y diversidad de claves de particion, y como los consumidores no eliminan los registros al leerlos, multiples aplicaciones independientes (scoring de ML, archivador, dashboard) pueden leer todo el stream a su propio ritmo mediante iteradores separados, algo que SQS (donde leer/eliminar remueve el mensaje para todos) no puede hacer sin duplicar la cola por consumidor.",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — SQS FIFO does not support multiple independent full-stream readers per queue (a message is removed once processed), and 'scaling by adding more queues' does not solve ordered-per-entity throughput the way adding shards does in Kinesis; it would also fragment devices across queues inconsistently.\n- **C:** Wrong — SNS has no native per-device strict ordering guarantee and filter policies route messages to different subscribers based on attributes, they do not provide the strict sequential ordering guarantee required here.\n- **D:** Wrong — a standard SQS queue does not preserve strict order, and 'separate consumer groups' reading from the same standard queue still compete for and delete the same messages, meaning only one consumer group effectively processes each message, not all three independently.",
+    "refs": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A team observes that their Lambda function, triggered by a DynamoDB Streams event source mapping, is falling behind during a traffic spike, with IteratorAge increasing. The function has no reserved concurrency and no provisioned concurrency configured. Which TWO actions could help reduce processing lag, and why? (Select TWO)",
+    "options": [
+      "Increase the parallelization factor on the event source mapping, allowing more concurrent Lambda invocations per shard",
+      "Enable provisioned concurrency to eliminate cold starts and ensure invocations start executing immediately rather than waiting for environment initialization",
+      "Switch the function's trigger from DynamoDB Streams to synchronous API Gateway invocation to bypass polling delays",
+      "Decrease the batch size to 1 so every record is processed by a brand-new concurrent execution environment, guaranteeing no cold starts",
+      "Set reserved concurrency to a very low fixed value to force Lambda to process records faster"
+    ],
+    "correct_indices": [0, 1],
+    "explanation_en": "Increasing the parallelization factor allows Lambda to process multiple batches from the same shard concurrently (up to 10 parallel invocations per shard while preserving per-key order within each batch), directly increasing throughput. Provisioned concurrency removes cold-start latency from new execution environments spinning up to handle the increased invocation rate, helping the function keep pace with the spike and reduce IteratorAge (processing lag).",
+    "explanation_es": "Aumentar el factor de paralelizacion permite que Lambda procese multiples lotes del mismo shard concurrentemente (hasta 10 invocaciones paralelas por shard preservando el orden por clave dentro de cada lote), aumentando directamente el throughput. La concurrencia aprovisionada elimina la latencia de cold start de los nuevos entornos de ejecucion que se inician para manejar la mayor tasa de invocacion, ayudando a la funcion a mantener el ritmo durante el pico y reducir el IteratorAge (retraso de procesamiento).",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": true,
+    "why": "- **C:** Wrong — a DynamoDB Streams trigger cannot simply be 'switched' to synchronous API Gateway invocation; the architecture and client interaction model are fundamentally different, and this does not address the real bottleneck (processing throughput against the stream).\n- **D:** Wrong — a smaller batch size does NOT guarantee new environments or eliminate cold starts; execution environments are reused across invocations regardless of batch size, and a batch size of 1 actually increases invocation overhead and can worsen throughput, not fix lag.\n- **E:** Wrong — setting reserved concurrency low would further restrict (not increase) the number of concurrent executions available, making the lag worse, not better.",
+    "refs": "https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html; https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
+    "source": "reinforcement-trap"
+  }
+]

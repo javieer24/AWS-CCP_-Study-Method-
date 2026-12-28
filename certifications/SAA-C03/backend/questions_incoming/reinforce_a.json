@@ -1,0 +1,289 @@
+[
+  {
+    "question": "A company runs a steady-state production database workload that must run 24/7 for the next 3 years and cannot tolerate interruption. The finance team wants the lowest possible compute cost. Which purchasing option is MOST appropriate?",
+    "options": [
+      "Spot Instances",
+      "Standard Reserved Instances (3-year term, All Upfront)",
+      "On-Demand Instances",
+      "Savings Plans with a 1-year term"
+    ],
+    "correct_index": 1,
+    "explanation_en": "For a known, steady-state workload that must never be interrupted, a 3-year All Upfront Standard Reserved Instance gives the deepest discount (up to 72% vs On-Demand) because the commitment length matches the workload's known 3-year lifetime. Spot can be reclaimed with 2-minute notice, so it is disqualified by the 'cannot tolerate interruption' requirement. On-Demand is the most expensive option for steady-state use. A 1-year Savings Plan saves less than a 3-year RI because the discount scales with commitment length, and it doesn't match the known 3-year duration.",
+    "explanation_es": "Para una carga de trabajo constante y conocida que no debe interrumpirse nunca, una Reserved Instance Standard de 3 años con pago All Upfront ofrece el mayor descuento (hasta 72% frente a On-Demand) porque el plazo del compromiso coincide con la vida útil conocida de 3 años. Spot puede ser reclamada con solo 2 minutos de aviso, por lo que queda descartada por el requisito de 'no tolerar interrupción'. On-Demand es la opción más cara para uso constante. Un Savings Plan de 1 año ahorra menos que una RI de 3 años porque el descuento escala con la duración del compromiso, y no coincide con la duración conocida de 3 años.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A (Spot):** Wrong — can be interrupted with 2-minute notice, violating the no-interruption requirement.\n- **C (On-Demand):** Wrong — no commitment discount; most expensive for a known 3-year steady workload.\n- **D (1-year Savings Plan):** Wrong — a shorter commitment term yields a smaller discount than matching the full 3-year horizon with an RI.",
+    "refs": "https://aws.amazon.com/ec2/pricing/reserved-instances/",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A team wants to reduce EC2 costs for a fleet that runs a mix of EC2 instances and AWS Fargate tasks, with workloads that may change instance family or region over the next year. Which cost option provides the MOST flexibility while still giving a commitment-based discount?",
+    "options": [
+      "Standard Reserved Instances",
+      "Convertible Reserved Instances",
+      "Compute Savings Plans",
+      "Zonal Reserved Instances"
+    ],
+    "correct_index": 2,
+    "explanation_en": "Compute Savings Plans apply automatically to usage across EC2 (any instance family, size, OS, tenancy, and region), Fargate, and Lambda, making them the most flexible commitment-based discount. Convertible RIs allow changing instance family/OS but only cover EC2 — not Fargate — and require an exchange action. Standard RIs are locked to instance family and region (with limited size flexibility only within the same family). Zonal RIs are even less flexible since they are tied to a specific Availability Zone.",
+    "explanation_es": "Los Compute Savings Plans se aplican automáticamente al uso en EC2 (cualquier familia de instancia, tamaño, SO, tenencia y región), Fargate y Lambda, lo que los convierte en el descuento basado en compromiso más flexible. Las Convertible RIs permiten cambiar familia de instancia/SO pero solo cubren EC2, no Fargate, y requieren una acción de intercambio. Las Standard RIs están fijadas a familia de instancia y región (con flexibilidad de tamaño limitada solo dentro de la misma familia). Las RIs zonales son aún menos flexibles porque están atadas a una Zona de Disponibilidad específica.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A (Standard RI):** Wrong — locked to instance family and region; cannot flex onto Fargate.\n- **B (Convertible RI):** Wrong — more flexible than Standard but still EC2-only; does not cover Fargate usage.\n- **D (Zonal RI):** Wrong — tied to a single AZ, the least flexible option of all listed.",
+    "refs": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A licensing requirement forces a company to run EC2 instances on hardware dedicated to a single customer so it can track specific physical sockets and cores for its existing per-socket server-bound software licenses. Which EC2 deployment option satisfies this requirement?",
+    "options": [
+      "Dedicated Instances",
+      "Dedicated Hosts",
+      "Spot Instances with dedicated tenancy",
+      "Reserved Instances on shared tenancy"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Dedicated Hosts provide visibility into and control over the physical server, including specific socket and core IDs, which is required for tracking server-bound software licenses billed per-socket or per-core. Dedicated Instances run on hardware dedicated to a single customer too, but you cannot see or control the specific physical sockets/cores, and the underlying host can change between stop/start, so they don't satisfy license tracking that depends on specific physical cores. Spot with dedicated tenancy is not a valid distinguishing feature for this need and still lacks host-level visibility. Reserved Instances describe a pricing model, not a tenancy/hardware-visibility model.",
+    "explanation_es": "Los Dedicated Hosts proporcionan visibilidad y control sobre el servidor físico, incluyendo IDs específicos de socket y núcleo, lo cual es necesario para rastrear licencias de software vinculadas al servidor y facturadas por socket o núcleo. Las Dedicated Instances también se ejecutan en hardware dedicado a un solo cliente, pero no se puede ver ni controlar los sockets/núcleos físicos específicos, y el host subyacente puede cambiar entre detener/iniciar, por lo que no satisfacen el seguimiento de licencias que depende de núcleos físicos específicos. Spot con tenencia dedicada no es una característica distintiva válida para esta necesidad y sigue careciendo de visibilidad a nivel de host. Reserved Instances describe un modelo de precios, no un modelo de tenencia/visibilidad de hardware.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A (Dedicated Instances):** Wrong — dedicated hardware per customer, but no visibility/control of specific sockets/cores, and the physical host can change on stop/start.\n- **C (Spot with dedicated tenancy):** Wrong — tenancy and Spot pricing are independent concepts; this still lacks host-level license tracking visibility.\n- **D (RIs on shared tenancy):** Wrong — Reserved Instances are a billing/commitment model, not a tenancy model, and shared tenancy explicitly does not isolate physical hardware.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "Which statements correctly describe Amazon EC2 Spot Instances? (Select THREE)",
+    "options": [
+      "Spot Instances can be interrupted by AWS with a two-minute warning when EC2 needs the capacity back",
+      "Spot Instances always cost less than Reserved Instances regardless of workload duration",
+      "Spot Instances are well suited for fault-tolerant, flexible workloads such as batch processing or CI/CD build fleets",
+      "A Spot price is determined by long-term supply and demand for spare EC2 capacity",
+      "Spot Instances guarantee availability for the entire requested duration once launched"
+    ],
+    "correct_indices": [0, 2, 3],
+    "multiple": true,
+    "explanation_en": "Spot Instances let you use spare EC2 capacity at a discount, but AWS can reclaim that capacity with a two-minute interruption notice, so they suit fault-tolerant, flexible workloads (batch, CI/CD, stateless web tiers) rather than workloads needing guaranteed uptime. The Spot price fluctuates based on long-term supply and demand trends for spare capacity in each pool. Spot does not guarantee availability for a requested duration (Spot does not provide any run-time guarantee), and it is not always cheaper than RIs — for very long, steady-state workloads, a 3-year RI/Savings Plan commitment can sometimes be comparable or more predictable, and Spot's variable discount can shrink when demand for that pool rises.",
+    "explanation_es": "Las Spot Instances permiten usar capacidad sobrante de EC2 con descuento, pero AWS puede reclamar esa capacidad con un aviso de interrupción de dos minutos, por lo que son adecuadas para cargas tolerantes a fallos y flexibles (procesamiento por lotes, CI/CD, capas web sin estado) en lugar de cargas que requieren tiempo de actividad garantizado. El precio Spot fluctúa según tendencias de oferta y demanda a largo plazo de la capacidad sobrante en cada pool. Spot no garantiza disponibilidad durante una duración solicitada (no ofrece ninguna garantía de tiempo de ejecución), y no siempre es más barato que las RIs — para cargas muy largas y constantes, un compromiso de RI/Savings Plan de 3 años puede ser comparable o más predecible, y el descuento variable de Spot puede reducirse cuando aumenta la demanda de ese pool.",
+    "domain": "COST",
+    "why": "- **B:** Wrong — Spot discount varies by pool and demand; it is not guaranteed to always beat RI pricing, especially for long steady-state commitments.\n- **E:** Wrong — Spot explicitly provides no guarantee of availability for the requested duration; instances can be reclaimed at any time with 2 minutes' notice.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "An application needs extremely high, consistent random I/O performance for a temporary cache that can be fully rebuilt from source data if lost, and the instance will never be stopped (only rebooted) during its life. Which storage choice is MOST cost-effective and appropriate?",
+    "options": [
+      "EBS Provisioned IOPS SSD (io2)",
+      "Instance Store (NVMe SSD)",
+      "EBS General Purpose SSD (gp3)",
+      "EBS Throughput Optimized HDD (st1)"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Instance store volumes are physically attached NVMe SSDs that deliver very high, low-latency IOPS at no extra cost (included in instance price), ideal for temporary/rebuildable caches. Their data persists across reboots but is lost on stop, terminate, or underlying hardware failure — acceptable here since the cache can be rebuilt and the instance is never stopped. EBS io2 also gives high IOPS but costs more and is unnecessary when data loss is tolerable. gp3 and st1 are EBS network-attached volumes with lower/throughput-oriented performance profiles, not matched to the 'extremely high consistent random I/O' requirement as well as local NVMe instance store.",
+    "explanation_es": "Los volúmenes de instance store son SSDs NVMe físicamente conectados que ofrecen IOPS muy altas y de baja latencia sin costo adicional (incluido en el precio de la instancia), ideales para cachés temporales/reconstruibles. Sus datos persisten durante reinicios pero se pierden al detener, terminar o si falla el hardware subyacente — aceptable aquí porque la caché puede reconstruirse y la instancia nunca se detiene. EBS io2 también ofrece IOPS altas pero cuesta más y es innecesario cuando la pérdida de datos es tolerable. gp3 y st1 son volúmenes EBS conectados por red con perfiles de rendimiento más bajos u orientados a throughput, no tan adecuados para el requisito de I/O aleatoria consistente y extremadamente alta como el instance store local NVMe.",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A (io2):** Wrong — valid for high IOPS but costs more than instance store and is unneeded extra durability for rebuildable, ephemeral data.\n- **C (gp3):** Wrong — solid general-purpose performance but lower peak IOPS ceiling than local NVMe instance store.\n- **D (st1):** Wrong — HDD-backed, optimized for throughput/streaming, not random I/O performance; also cannot be a boot volume and is poorly suited here.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A solutions architect stops (not terminates) an EBS-backed EC2 instance that also has an instance store volume attached, then starts it again. What happens to the data on each volume?",
+    "options": [
+      "Data on both the EBS volume and the instance store volume is preserved",
+      "Data on the EBS volume is preserved, but data on the instance store volume is lost",
+      "Data on the instance store volume is preserved, but data on the EBS volume is lost",
+      "Data on both volumes is lost because stopping an instance always wipes all attached storage"
+    ],
+    "correct_index": 1,
+    "explanation_en": "EBS volumes are network-attached and persist independently of the instance lifecycle, so stopping and starting an EBS-backed instance preserves EBS volume data (though the instance typically moves to different underlying hardware). Instance store volumes are physically attached to the specific host; stopping the instance releases that host, so any instance store data is permanently lost on stop/start (and on termination), surviving only a reboot.",
+    "explanation_es": "Los volúmenes EBS están conectados por red y persisten independientemente del ciclo de vida de la instancia, por lo que detener e iniciar una instancia respaldada por EBS conserva los datos del volumen EBS (aunque la instancia normalmente se traslada a otro hardware subyacente). Los volúmenes de instance store están físicamente conectados al host específico; al detener la instancia se libera ese host, por lo que los datos de instance store se pierden permanentemente al detener/iniciar (y al terminar), y solo sobreviven a un reinicio (reboot).",
+    "domain": "RES",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — instance store data does not survive a stop/start cycle, only a reboot.\n- **C:** Wrong — reverses the actual behavior; EBS is the one that persists, not instance store.\n- **D:** Wrong — EBS data is explicitly NOT wiped by a stop/start; only ephemeral instance store data is lost.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company uploads a 2 GB object to S3 Standard and applies a lifecycle rule to transition it to S3 Glacier Deep Archive after 10 days. The object is deleted on day 25. Which statement about the cost implications is CORRECT?",
+    "options": [
+      "No early deletion charge applies because 25 days have passed since upload",
+      "An early deletion charge applies because the object was deleted before meeting Glacier Deep Archive's 180-day minimum storage duration",
+      "An early deletion charge applies because the object was deleted before meeting S3 Standard's 30-day minimum storage duration",
+      "Early deletion charges only apply to S3 Glacier Flexible Retrieval, not to Deep Archive"
+    ],
+    "correct_index": 1,
+    "explanation_en": "S3 Glacier Deep Archive has a minimum storage duration charge of 180 days. The object transitioned into Deep Archive on day 10 and was deleted on day 25, only 15 days after entering that storage class, so AWS charges for the remaining balance of the 180-day minimum. S3 Standard has no minimum storage duration, so that period is irrelevant to the charge. Early deletion/minimum duration fees apply to IA classes (30 days), Glacier Flexible Retrieval (90 days), and Glacier Deep Archive (180 days) — not just Flexible Retrieval.",
+    "explanation_es": "S3 Glacier Deep Archive tiene un cargo por duración mínima de almacenamiento de 180 días. El objeto pasó a Deep Archive el día 10 y se eliminó el día 25, solo 15 días después de entrar en esa clase de almacenamiento, por lo que AWS cobra el saldo restante del mínimo de 180 días. S3 Standard no tiene duración mínima de almacenamiento, por lo que ese período es irrelevante para el cargo. Los cargos por eliminación anticipada/duración mínima aplican a las clases IA (30 días), Glacier Flexible Retrieval (90 días) y Glacier Deep Archive (180 días), no solo a Flexible Retrieval.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — the relevant clock is days spent in Deep Archive (15 days), not total days since original upload (25 days).\n- **C:** Wrong — S3 Standard has no minimum storage duration at all, so this is not the source of the charge.\n- **D:** Wrong — minimum storage duration charges apply to multiple classes (Standard-IA, One Zone-IA, Glacier Flexible Retrieval, and Glacier Deep Archive), not exclusively to Flexible Retrieval.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company wants to set up an S3 Lifecycle rule to transition objects directly from S3 Standard to S3 Glacier Deep Archive. They also want objects to go through S3 Standard-IA first for 30 days before moving to Deep Archive. Which statement about lifecycle transition rules is CORRECT?",
+    "options": [
+      "Objects can transition directly from S3 Standard to S3 One Zone-IA and then skip straight to Glacier Deep Archive without any minimum time in between",
+      "Lifecycle transitions must follow a valid ordering of increasingly cold storage classes, and object size/age minimums (e.g., at least 30 days in Standard before IA transition) must be respected",
+      "There is no minimum time an object must remain in S3 Standard before transitioning to any other storage class",
+      "Objects smaller than 128 KB are still cost-effective to transition to any IA class because AWS waives the per-object overhead fee"
+    ],
+    "correct_index": 1,
+    "explanation_en": "S3 Lifecycle transitions must follow a supported, increasingly-cold path (e.g., Standard to Standard-IA/Intelligent-Tiering to Glacier Flexible Retrieval/Instant Retrieval to Glacier Deep Archive); you cannot configure a lifecycle rule that moves objects to a less expensive storage class and then back to a more expensive one, and some transitions require minimum elapsed time, such as objects needing to be stored at least 30 days in Standard before transitioning to Standard-IA or One Zone-IA (since those classes have a 30-day minimum storage duration and are intended for less frequently accessed data). AWS does NOT waive per-object overhead for small objects — lifecycle transitions of objects smaller than 128 KB to any IA storage class are generally not cost-effective due to the per-object transition and storage overhead, which is why S3 recommends excluding small objects from such rules.",
+    "explanation_es": "Las transiciones de S3 Lifecycle deben seguir una ruta válida hacia clases cada vez más frías (por ejemplo, Standard a Standard-IA/Intelligent-Tiering a Glacier Flexible Retrieval/Instant Retrieval a Glacier Deep Archive); no se puede configurar una regla que mueva objetos a una clase más económica y luego de vuelta a una más costosa, y algunas transiciones requieren un tiempo mínimo transcurrido, como que los objetos deben almacenarse al menos 30 días en Standard antes de pasar a Standard-IA o One Zone-IA (ya que esas clases tienen una duración mínima de almacenamiento de 30 días y están pensadas para datos de acceso menos frecuente). AWS NO exime el overhead por objeto para objetos pequeños — transicionar objetos menores a 128 KB a cualquier clase IA generalmente no es rentable debido al overhead de transición y almacenamiento por objeto, por lo que S3 recomienda excluir objetos pequeños de esas reglas.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — transitions must respect minimum storage duration and valid ordering; you can't arbitrarily skip without meeting the intermediate class's minimum time where applicable.\n- **C:** Wrong — S3 Standard-IA and One Zone-IA require objects to be stored a minimum of 30 days before a lifecycle rule can transition them in from Standard.\n- **D:** Wrong — small objects (<128 KB) are explicitly LESS cost-effective to transition to IA classes because the per-object overhead isn't waived; AWS recommends excluding them.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A media company needs to retrieve an archived 500 GB dataset from S3 Glacier Flexible Retrieval and must have it available within 5 minutes for an urgent compliance audit. Which retrieval option should they choose, and what is the key tradeoff?",
+    "options": [
+      "Bulk retrieval — it is free but takes 5 to 12 hours, which fails the 5-minute requirement",
+      "Expedited retrieval — typically returns data in 1 to 5 minutes, but costs more per GB than Standard or Bulk retrieval",
+      "Standard retrieval — always completes in under 5 minutes at the lowest cost",
+      "Instant retrieval — available for Glacier Flexible Retrieval by default with no extra configuration needed"
+    ],
+    "correct_index": 1,
+    "explanation_en": "For S3 Glacier Flexible Retrieval, Expedited retrievals typically complete within 1-5 minutes and are the only option that can meet a 5-minute SLA, but they carry the highest per-GB (and per-request) cost of the three tiers. Standard retrieval normally takes 3-5 hours (not always under 5 minutes), and Bulk retrieval takes 5-12 hours — both too slow here. 'Instant retrieval' is not a Glacier Flexible Retrieval tier; S3 Glacier Instant Retrieval is a separate, distinct storage class with its own millisecond access, not a retrieval speed option within Flexible Retrieval.",
+    "explanation_es": "Para S3 Glacier Flexible Retrieval, las recuperaciones Expedited típicamente se completan en 1 a 5 minutos y son la única opción que puede cumplir un SLA de 5 minutos, pero tienen el costo más alto por GB (y por solicitud) de los tres niveles. La recuperación Standard normalmente tarda de 3 a 5 horas (no siempre menos de 5 minutos), y Bulk tarda de 5 a 12 horas — ambas demasiado lentas aquí. 'Instant retrieval' no es un nivel de Glacier Flexible Retrieval; S3 Glacier Instant Retrieval es una clase de almacenamiento separada y distinta con su propio acceso en milisegundos, no una opción de velocidad de recuperación dentro de Flexible Retrieval.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A (Bulk):** Wrong — 5-12 hours is far too slow for a 5-minute requirement, even though it's the cheapest/free-for-Glacier tier.\n- **C (Standard):** Wrong — typically 3-5 hours, not under 5 minutes; it's mid-cost but too slow here.\n- **D (Instant retrieval):** Wrong — this confuses the separate S3 Glacier Instant Retrieval storage class with a retrieval speed tier of Flexible Retrieval; Flexible Retrieval has no 'instant' tier.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/restoring-objects-retrieval-options.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "Which of the following statements about S3 storage classes and retrieval/durability characteristics are CORRECT? (Select THREE)",
+    "options": [
+      "S3 One Zone-IA stores data in a single Availability Zone and has lower resiliency than classes that replicate across multiple AZs",
+      "S3 Standard, Standard-IA, and Intelligent-Tiering are all designed for 99.999999999% (11 nines) durability",
+      "S3 Glacier Instant Retrieval offers millisecond retrieval times, unlike S3 Glacier Flexible Retrieval or Deep Archive which require minutes to hours",
+      "S3 One Zone-IA provides the same multi-AZ durability guarantee as S3 Standard",
+      "All S3 storage classes, including One Zone-IA, guarantee availability if an entire Availability Zone is destroyed"
+    ],
+    "correct_indices": [0, 1, 2],
+    "multiple": true,
+    "explanation_en": "S3 One Zone-IA stores data redundantly only within a single AZ, so it has lower resiliency than multi-AZ classes and data can be lost if that AZ is destroyed. S3 Standard, Standard-IA, and Intelligent-Tiering (along with One Zone-IA and the Glacier classes) are all engineered for 99.999999999% (11 nines) durability of objects — durability refers to not losing data under normal redundancy design, which is distinct from availability during an AZ-destroying event. S3 Glacier Instant Retrieval is unique among the Glacier family for offering millisecond access, while Flexible Retrieval (minutes to hours) and Deep Archive (hours) require explicit restore requests.",
+    "explanation_es": "S3 One Zone-IA almacena datos de forma redundante solo dentro de una única AZ, por lo que tiene menor resiliencia que las clases multi-AZ y los datos pueden perderse si esa AZ es destruida. S3 Standard, Standard-IA e Intelligent-Tiering (junto con One Zone-IA y las clases Glacier) están diseñadas para una durabilidad del 99.999999999% (11 nueves) de los objetos — la durabilidad se refiere a no perder datos bajo el diseño de redundancia normal, lo cual es distinto de la disponibilidad durante un evento que destruye una AZ. S3 Glacier Instant Retrieval es única dentro de la familia Glacier por ofrecer acceso en milisegundos, mientras que Flexible Retrieval (minutos a horas) y Deep Archive (horas) requieren solicitudes de restauración explícitas.",
+    "domain": "RES",
+    "why": "- **D:** Wrong — One Zone-IA does NOT provide the same durability/resiliency as multi-AZ Standard; it is explicitly lower resiliency because of single-AZ storage.\n- **E:** Wrong — One Zone-IA data can be lost if the single AZ it resides in is destroyed; it does not guarantee availability/durability through an AZ-destroying event.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A startup wants to run short-lived, interruptible batch-processing jobs that can be checkpointed and resumed, and wants to combine EC2 Spot Instances with a baseline of On-Demand capacity in the same Auto Scaling group for predictable minimum throughput. Which statement is CORRECT?",
+    "options": [
+      "An Auto Scaling group cannot mix On-Demand and Spot Instances; each ASG must use a single purchasing option",
+      "A single Auto Scaling group can use mixed instances policies to combine On-Demand and Spot Instances, letting you set a base On-Demand capacity and fill additional capacity with Spot",
+      "Spot Instances can only be launched through a separate Spot Fleet and can never be part of a standard Auto Scaling group",
+      "Mixing On-Demand and Spot in the same ASG forces all instances to be billed at the On-Demand rate"
+    ],
+    "correct_index": 1,
+    "explanation_en": "EC2 Auto Scaling groups support a mixed instances policy, which lets you specify multiple instance types and combine On-Demand and Spot purchasing options within a single ASG. You can set a base number of On-Demand instances for guaranteed capacity and define a percentage split for additional instances to use Spot for cost savings, exactly matching the startup's requirement. Spot capacity is fully integrated into standard ASGs (not just legacy Spot Fleet), and each instance is billed according to its own actual purchasing option, not forced to all On-Demand rates.",
+    "explanation_es": "Los grupos de Auto Scaling de EC2 admiten una política de instancias mixtas, que permite especificar múltiples tipos de instancia y combinar las opciones de compra On-Demand y Spot dentro de un único ASG. Se puede establecer una capacidad base de instancias On-Demand para garantizar disponibilidad y definir un porcentaje para que la capacidad adicional use Spot y ahorre costos, exactamente lo que necesita la startup. La capacidad Spot está totalmente integrada en los ASG estándar (no solo en el antiguo Spot Fleet), y cada instancia se factura según su propia opción de compra real, no se fuerza a tarifas On-Demand para todas.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — mixed instances policies explicitly allow combining On-Demand and Spot within one ASG.\n- **C:** Wrong — Spot Fleet is a separate, older construct, but standard ASGs natively support Spot via mixed instances policies; it is not an either/or restriction.\n- **D:** Wrong — billing follows each instance's actual purchasing option; Spot instances in the mix are still billed at Spot rates, not forced to On-Demand pricing.",
+    "refs": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company migrates a fleet of EC2 instances from On-Demand to a 1-year No Upfront Standard Reserved Instance plan to save cost, expecting it to also improve fault tolerance. Which statement correctly evaluates this expectation?",
+    "options": [
+      "This is correct — Reserved Instances include an automatic multi-AZ failover feature that improves fault tolerance",
+      "This is incorrect — Reserved Instances are purely a billing discount mechanism and do not change the instance's availability, resiliency, or failover behavior",
+      "This is correct — committing to Reserved Instances guarantees AWS will never experience capacity shortages for those instances",
+      "This is incorrect — Reserved Instances actually reduce fault tolerance because they lock the instance to a single Availability Zone with no option for regional RIs"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Reserved Instances (regional or zonal) are a billing construct: they provide a discounted rate in exchange for a 1- or 3-year commitment, and optionally a capacity reservation if purchased as zonal RIs. They do not add any automatic failover, replication, or resiliency features — fault tolerance still depends on your architecture (multiple AZs, Auto Scaling, load balancing), independent of the purchasing option chosen. Regional RIs (the default/common choice) are not tied to a single AZ, so RIs don't inherently reduce fault tolerance either, but they also don't improve it.",
+    "explanation_es": "Las Reserved Instances (regionales o zonales) son un mecanismo de facturación: ofrecen una tarifa con descuento a cambio de un compromiso de 1 o 3 años, y opcionalmente una reserva de capacidad si se compran como RIs zonales. No añaden ninguna función automática de failover, replicación o resiliencia — la tolerancia a fallos sigue dependiendo de la arquitectura (múltiples AZs, Auto Scaling, balanceo de carga), independientemente de la opción de compra elegida. Las RIs regionales (la opción más común) no están atadas a una sola AZ, por lo que las RIs tampoco reducen inherentemente la tolerancia a fallos, pero tampoco la mejoran.",
+    "domain": "RES",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — RIs have no automatic multi-AZ failover feature; that's a myth conflating billing discounts with architectural resiliency.\n- **C:** Wrong — only a zonal RI reserves capacity in a specific AZ; it doesn't guarantee AWS-wide capacity availability, and regional RIs provide no capacity reservation guarantee at all.\n- **D:** Wrong — regional RIs (the typical choice) are NOT tied to a single AZ; only zonal RIs specify an AZ, and even then this is a capacity reservation feature, not a reduction in fault tolerance.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "An architect provisions an EBS gp3 volume for a database that needs more IOPS than the baseline 3,000 IOPS included with gp3, without increasing the volume size. What is the CORRECT way to achieve this?",
+    "options": [
+      "Switch to gp2, since gp2 allows IOPS to scale automatically with volume size beyond what gp3 supports",
+      "Provision additional IOPS independently of storage capacity, since gp3 allows IOPS (up to 16,000) and throughput to be configured separately from size",
+      "Increase the volume size, since gp3 IOPS is strictly tied to volume size just like gp2",
+      "This is not possible; only io1/io2 volumes allow IOPS above the baseline"
+    ],
+    "correct_index": 1,
+    "explanation_en": "A key distinguishing feature of gp3 (vs gp2) is that IOPS and throughput are provisioned independently of volume size: gp3 provides a baseline of 3,000 IOPS and 125 MiB/s at any size, and you can provision additional IOPS (up to 16,000) and throughput (up to 1,000 MiB/s) for an extra fee without resizing the volume. gp2, in contrast, ties IOPS to volume size using a burst-credit model (3 IOPS per GiB baseline, up to 16,000 IOPS, requiring a large volume to reach higher IOPS). io1/io2 do allow high IOPS too, but the statement that gp3 can't exceed baseline IOPS is false.",
+    "explanation_es": "Una característica clave que distingue a gp3 de gp2 es que las IOPS y el throughput se aprovisionan independientemente del tamaño del volumen: gp3 ofrece una base de 3,000 IOPS y 125 MiB/s en cualquier tamaño, y se pueden aprovisionar IOPS adicionales (hasta 16,000) y throughput (hasta 1,000 MiB/s) por un costo extra sin redimensionar el volumen. gp2, en cambio, ata las IOPS al tamaño del volumen usando un modelo de créditos de ráfaga (línea base de 3 IOPS por GiB, hasta 16,000 IOPS, requiriendo un volumen grande para alcanzar IOPS más altas). io1/io2 también permiten IOPS altas, pero la afirmación de que gp3 no puede superar la línea base de IOPS es falsa.",
+    "domain": "PERF",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — gp2's IOPS scaling with size is actually a limitation (burst-credit model), not an advantage over gp3; gp3 decouples IOPS from size entirely.\n- **C:** Wrong — this describes gp2's behavior, not gp3's; gp3 explicitly decouples size and IOPS/throughput provisioning.\n- **D:** Wrong — gp3 does support provisioning IOPS above baseline (up to 16,000) independent of size, so io1/io2 are not the only option.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-volume-types.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "Which combination of facts correctly distinguishes S3 Intelligent-Tiering from manually managed Lifecycle rules between S3 Standard and S3 Standard-IA? (Select TWO)",
+    "options": [
+      "S3 Intelligent-Tiering automatically moves objects between access tiers based on changing access patterns, without retrieval fees for moving between the frequent and infrequent access tiers",
+      "S3 Intelligent-Tiering charges a per-object monitoring and automation fee, whereas manual Lifecycle transitions to Standard-IA do not have this monitoring fee",
+      "Manually managed Lifecycle rules to Standard-IA automatically reverse the transition back to Standard if an object is accessed again",
+      "S3 Intelligent-Tiering requires you to know access patterns in advance to configure the correct tier thresholds"
+    ],
+    "correct_indices": [0, 1],
+    "multiple": true,
+    "explanation_en": "S3 Intelligent-Tiering monitors access patterns and automatically moves objects between the frequent-access and infrequent-access tiers (and optionally archive tiers) with no retrieval fees for those automatic moves, making it ideal for unpredictable access patterns. In exchange, it charges a small per-object monitoring and automation fee that manually configured Lifecycle rules to Standard-IA do not incur. A plain Lifecycle rule to Standard-IA is one-directional and does NOT automatically move objects back to Standard if they become frequently accessed again — you'd need to design that yourself or use Intelligent-Tiering instead. Intelligent-Tiering's main value proposition is precisely that you do NOT need to know access patterns in advance; it adapts automatically.",
+    "explanation_es": "S3 Intelligent-Tiering monitorea los patrones de acceso y mueve automáticamente los objetos entre el nivel de acceso frecuente e infrecuente (y opcionalmente niveles de archivo) sin cargos de recuperación por esos movimientos automáticos, lo que lo hace ideal para patrones de acceso impredecibles. A cambio, cobra una pequeña tarifa de monitoreo y automatización por objeto que las reglas de Lifecycle configuradas manualmente hacia Standard-IA no tienen. Una regla de Lifecycle simple hacia Standard-IA es unidireccional y NO mueve automáticamente los objetos de vuelta a Standard si vuelven a ser de acceso frecuente — eso habría que diseñarlo manualmente o usar Intelligent-Tiering en su lugar. La propuesta de valor principal de Intelligent-Tiering es precisamente que NO es necesario conocer los patrones de acceso de antemano; se adapta automáticamente.",
+    "domain": "COST",
+    "why": "- **C:** Wrong — manual Lifecycle transitions are one-way; there's no automatic reversal back to Standard on renewed access without Intelligent-Tiering or custom logic.\n- **D:** Wrong — this is backwards; Intelligent-Tiering is specifically designed for when access patterns are UNKNOWN or unpredictable, unlike manual lifecycle rules which require you to know the pattern.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A company configures an S3 Lifecycle rule to permanently delete non-current versions of objects in a versioning-enabled bucket after 90 days, and separately configures expiration of current versions after 365 days. An object is overwritten on day 10 after its original upload (creating a new current version and making the original a non-current version). When will the ORIGINAL version be permanently deleted under the non-current version rule?",
+    "options": [
+      "On day 90, counted from the original object's upload date",
+      "On day 100, which is 90 days after the object became non-current (day 10)",
+      "On day 365, since current and non-current version rules always use the same clock",
+      "Never, because non-current version expiration only applies to the most recent non-current version, not older ones"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Noncurrent version expiration rules count days from the moment an object version BECOMES noncurrent, not from its original upload date. Since the object was overwritten on day 10, the original version became noncurrent on day 10, and the 90-day noncurrent expiration period runs from that point, so permanent deletion occurs on day 100 (10 + 90). This is a separate, independent clock from the current-version expiration rule (365 days from upload), which applies only to the current version's lifecycle. Noncurrent version expiration applies to all noncurrent versions meeting the age threshold, not just the single most recent one.",
+    "explanation_es": "Las reglas de expiración de versiones no actuales cuentan los días desde el momento en que una versión del objeto SE CONVIERTE en no actual, no desde su fecha de carga original. Como el objeto fue sobrescrito el día 10, la versión original se volvió no actual el día 10, y el período de expiración de 90 días para versiones no actuales corre desde ese punto, por lo que la eliminación permanente ocurre el día 100 (10 + 90). Este es un reloj separado e independiente de la regla de expiración de la versión actual (365 días desde la carga), que aplica solo al ciclo de vida de la versión actual. La expiración de versiones no actuales aplica a todas las versiones no actuales que cumplan el umbral de antigüedad, no solo a la más reciente.",
+    "domain": "COST",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — the 90-day noncurrent clock starts when the version becomes noncurrent (day 10), not from the original upload date (day 0).\n- **C:** Wrong — current-version and noncurrent-version expiration rules run on independent clocks with different trigger events; they are not synchronized.\n- **D:** Wrong — noncurrent version expiration applies to ALL noncurrent versions that meet the age threshold, including older ones, not just the single most recent noncurrent version.",
+    "refs": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html",
+    "source": "reinforcement-trap"
+  },
+  {
+    "question": "A workload needs a boot volume for an EC2 instance and also needs the HIGHEST possible durability guarantee for that boot volume's data, independent of the instance's lifecycle. Which EBS volume type selection consideration is CORRECT?",
+    "options": [
+      "Instance store should be used as the boot volume because it offers the highest durability of all EC2 storage options",
+      "Any EBS volume type (gp3, gp2, io1, io2, or sc1 if large enough) used as a boot volume provides durability independent of the instance, but st1 and sc1 cannot be used as boot volumes at all",
+      "All HDD-backed EBS volumes (st1 and sc1) can be used as boot volumes, just with lower performance than SSD types",
+      "Only io2 Block Express can ever be used as a boot volume; all other EBS types are restricted to data volumes"
+    ],
+    "correct_index": 1,
+    "explanation_en": "Any SSD-backed EBS volume type (gp2, gp3, io1, io2) can serve as a boot volume and persists independently of the instance lifecycle (surviving stop/start), unlike instance store which is ephemeral and tied to the physical host. However, the HDD-backed EBS types — Throughput Optimized HDD (st1) and Cold HDD (sc1) — are explicitly NOT supported as boot volumes regardless of size, because they are designed for large, sequential, throughput-oriented workloads rather than the small random I/O patterns of OS boot processes. Instance store, while attached storage, is NOT more durable than EBS — it's the opposite, since its data is lost on stop/terminate/hardware failure.",
+    "explanation_es": "Cualquier tipo de volumen EBS respaldado por SSD (gp2, gp3, io1, io2) puede servir como volumen de arranque y persiste independientemente del ciclo de vida de la instancia (sobreviviendo detener/iniciar), a diferencia del instance store que es efímero y está atado al host físico. Sin embargo, los tipos EBS respaldados por HDD — Throughput Optimized HDD (st1) y Cold HDD (sc1) — explícitamente NO son compatibles como volúmenes de arranque sin importar el tamaño, porque están diseñados para cargas secuenciales grandes orientadas a throughput, no para los patrones de I/O aleatorios pequeños del proceso de arranque del SO. El instance store, aunque es almacenamiento conectado, NO es más durable que EBS — es lo contrario, ya que sus datos se pierden al detener/terminar/fallar el hardware.",
+    "domain": "RES",
+    "module": "reinforcement-trap",
+    "multiple": false,
+    "why": "- **A:** Wrong — instance store has the LOWEST durability of EC2 storage options since data is lost on stop, terminate, or host failure; it is not more durable than EBS.\n- **C:** Wrong — st1 and sc1 cannot be used as boot volumes at all, regardless of size or performance tradeoffs; this is an absolute restriction, not a performance consideration.\n- **D:** Wrong — multiple EBS types (gp2, gp3, io1, io2, and io2 Block Express) can all serve as boot volumes; it is not restricted to io2 Block Express alone.",
+    "refs": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-volume-types.html",
+    "source": "reinforcement-trap"
+  }
+]
