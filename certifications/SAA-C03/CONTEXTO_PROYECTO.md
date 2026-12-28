@@ -1,5 +1,5 @@
 # AWS SAA-C03 — Study Method
-> Última actualización: 2026-11-18
+> Última actualización: 2026-12-28
 
 ---
 
@@ -7,9 +7,9 @@
 - **Nombre:** Javier
 - **Objetivo actual:** Aprobar **AWS Certified Solutions Architect – Associate (SAA-C03)**
 - **Certificación previa:** CCP (CLF-C02) — ver [`../CCP/CONTEXTO_PROYECTO.md`](../CCP/CONTEXTO_PROYECTO.md)
-- **Ruta completa:** CCP ✅ → SAA-C03 🟡 (en curso) → DevOps/SecOps → Developer Associate → Security Specialty
+- **Ruta completa:** CCP ✅ → SAA-C03 🟡 (en curso) → Developer Associate → CloudOps Engineer Associate → DevOps Engineer Professional → (Security Specialty / SAP-C03 a futuro)
 - **Idioma:** Estudio en español, el examen viene en inglés
-- **Fuentes de estudio:** Preguntas y contenido de Udemy + contenido comunitario (ver abajo)
+- **Fuentes de estudio:** Contenido comunitario + revisión de examen propio + preguntas generadas y verificadas por auditoría de expertos de dominio
 
 ---
 
@@ -70,18 +70,42 @@ Glossary, Resources & Links.
 
 ---
 
-## Estado actual
+## Estado actual (2026-12-28)
 
-**2026-11-18:** Restructuración del repo completa (multi-certificación) + import del
-contenido comunitario de SAA-C03. Pendiente: auditoría módulo por módulo y fusión con
-Udemy + construcción/adaptación de la app de estudio para SAA-C03.
+**App funcional completa, con backend+frontend+SSO+labs en vivo**, no solo contenido
+estático. Resumen de lo construido:
 
----
+- **Banco de contenido:** 331 preguntas (145 comunidad + 87 generadas por auditoría de
+  expertos de dominio + 37 de revisión de examen real + 62 trampa/confusables de
+  refuerzo) + 216 flashcards. Todo etiquetado por `source` para poder auditar procedencia.
+  Soporta preguntas de selección múltiple (`Select TWO/THREE`).
+- **Dos formas de usarlo:**
+  - `aws-saa-study.html` — standalone, sin servidor, bilingüe EN/ES.
+  - `backend/` (FastAPI, puerto 8001) + `frontend/` (React/Vite, puerto 5174) — misma
+    arquitectura que CCP (JWT, aprobación de usuarios, rate limiting).
+- **SSO entre CCP y SAA-C03:** `JWT_SECRET` compartido entre ambos backends + token
+  viajando por URL (`?sso=`) al cambiar de app + auto-registro de usuario por correo.
+  Documentado en [`../../docs/adr/002-sso-shared-jwt-secret.md`](../../docs/adr/002-sso-shared-jwt-secret.md)
+  — incluye la advertencia de seguridad (solo válido para herramienta de un solo usuario).
+- **Labs Floci en vivo** (no solo instructivos): 8 demos reales ejecutables desde la UI
+  (`backend/floci_labs.py`) — S3, SQS FIFO, Kinesis, DynamoDB, Lambda, SNS (fan-out),
+  IAM/STS, CloudFormation. Requiere Docker + `docker run ... floci/floci:latest` corriendo.
+- **Punto de entrada único:** `http://localhost:3000` (portal, servido por
+  `scripts/start-all.ps1`) — selector de certificación, antes de entrar a CCP o SAA-C03.
+- **Material de refuerzo** en `community-content/reinforcement/`: 4 cheatsheets de
+  decisión, labs honestos (qué corre en Floci vs. qué es solo conceptual), guía de
+  razonamiento de escenarios, y `NOCHE-ANTES-DEL-EXAMEN.md` (chuleta condensada).
+- **Herramienta de ingesta:** `backend/add_questions.py` — agrega preguntas nuevas
+  (ej. de Udemy) a `content_data.py` y `aws-saa-study.html` en un solo paso, validando
+  esquema y evitando que ambos archivos se desincronicen.
+- **Tooling adicional (opcional, aditivo):** Docker Compose, Makefile, CI — ver sección
+  "Herramientas de desarrollo adicionales" en el README raíz del repo.
 
 ## Próximos pasos
 
-1. Revisar `community-content/DOMAIN_STUDY_PATHS.md` para el orden recomendado.
-2. Auditar/fusionar módulos empezando por los de mayor peso: Security, Resilience,
-   Performance, Cost.
-3. Incorporar preguntas adicionales de Udemy a `aws-saa-study.html` conforme se vayan
-   recibiendo, etiquetadas por fuente.
+1. Revisar `community-content/reinforcement/NOCHE-ANTES-DEL-EXAMEN.md` antes del examen.
+2. Las 37 preguntas `source: real-exam` están reformuladas desde el OCR de una revisión
+   propia — pendiente parafrasear aún más el texto para alejarlo de la fuente original.
+3. Incorporar preguntas adicionales de Udemy con `add_questions.py` conforme se reciban.
+4. Replicar el pase de diseño (iconos SVG, tipografía Fira Sans/Code) en CCP también,
+   una vez validado en SAA-C03.

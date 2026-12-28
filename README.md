@@ -106,6 +106,18 @@ automáticamente):
 - Antes de cada `push`: verificar que no haya secretos reales en los archivos nuevos
   (`git status`, revisar `.env*` contra `.gitignore`).
 
+## Novedades recientes (SAA-C03, 2026-12-28)
+
+- **331 preguntas + 216 flashcards**, incluyendo selección múltiple (`Select TWO/THREE`),
+  etiquetadas por fuente (comunidad / examen real / generado-verificado).
+- **SSO entre CCP y SAA-C03** (login único, cambio libre entre apps) — ver
+  [`docs/adr/002-sso-shared-jwt-secret.md`](docs/adr/002-sso-shared-jwt-secret.md).
+- **Labs Floci en vivo**: 8 demos ejecutables de verdad (no solo instructivos) — S3, SQS
+  FIFO, Kinesis, DynamoDB, Lambda, SNS, IAM/STS, CloudFormation.
+- **Portal como punto de entrada único**: `http://localhost:3000` (selector de
+  certificación), servido por `scripts/start-all.ps1` junto con todo lo demás.
+- Detalle completo en [`certifications/SAA-C03/CONTEXTO_PROYECTO.md`](certifications/SAA-C03/CONTEXTO_PROYECTO.md).
+
 ## Fuentes externas incorporadas
 
 - **SAA-C03**: contenido de [Thiago-code-lab/aws-certified-solutions-architect-associate-brasil](https://github.com/Thiago-code-lab/aws-certified-solutions-architect-associate-brasil)
@@ -114,3 +126,31 @@ automáticamente):
   cada ítem etiquetado por fuente en la app de estudio.
 - **SAP-C03** (referencia a futuro): [SAP-C03 Study Lab](https://main.d1nblfu28z82xu.amplifyapp.com/#/drill),
   app independiente no afiliada a AWS — ver `certifications/SAP-C03-Professional/CONTEXTO_PROYECTO.md`.
+
+## Herramientas de desarrollo adicionales (opcionales)
+
+`scripts/start-all.ps1` / `scripts/stop-all.ps1` siguen siendo la vía **principal y
+recomendada** para levantar el proyecto hoy — son las que están probadas contra el SSO
+entre CCP/SAA-C03, los labs de Floci y el banco de preguntas. Lo siguiente es tooling
+**nuevo, opcional y en paralelo**, pensado para más adelante (ej. arrancar en Linux/Mac,
+o preferir todo en contenedores):
+
+- **`docker-compose.yml`** (+ un `Dockerfile` por app): alternativa containerizada a
+  `start-all.ps1`. Cada servicio lee su propio `backend/.env` existente vía `env_file`
+  (no hay secretos inline en el compose). Floci sigue siendo un `docker run` aparte, no
+  forma parte de este compose. Uso: `docker compose up` (o `make compose-up`).
+  Validado con `docker compose config` — no se ejecutó `docker compose up` para no
+  chocar con los puertos de los servidores de desarrollo ya corriendo.
+- **`Makefile`**: wrappers simples (`make start` / `make stop` llaman a los scripts
+  `.ps1` existentes, `make validate` corre un chequeo de sintaxis Python + build de
+  ambos frontends sin dejar `dist/` commiteado, `make compose-up` / `make compose-down`
+  para la vía de Docker Compose). `make` no viene instalado por defecto en Windows —
+  ver el comentario al inicio del `Makefile` para instalarlo (Git Bash/WSL, Chocolatey
+  o winget) o simplemente copiar el comando de la receta.
+- **`.github/workflows/validate.yml`**: CI en GitHub que corre en cada push — chequeo de
+  sintaxis Python de ambos backends, build de ambos frontends, y validación de JSON de
+  `certs.config.json` y de `questions_incoming/*.json`. Solo tiene efecto una vez
+  pusheado (el repo ya es público en GitHub); no corre nada localmente.
+- **`docs/adr/`**: Architecture Decision Records — decisiones ya tomadas en el proyecto
+  (estructura multi-certificación, SSO vía JWT compartido, Floci para labs), documentadas
+  en formato corto contexto/decisión/consecuencias para no perder el porqué.
