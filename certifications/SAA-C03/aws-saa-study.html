@@ -4,12 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AWS SAA-C03 Study – Javier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Fira Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['"Fira Code"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    body{background:#0D1117;margin:0;}
+    body{background:#0D1117;margin:0;font-family:'Fira Sans',system-ui,-apple-system,'Segoe UI',sans-serif;}
+    .font-data{font-family:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;}
+    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+      outline:none;box-shadow:0 0 0 2px #0D1117,0 0 0 4px #fb923c;border-radius:0.375rem;
+    }
+    @media (prefers-reduced-motion: reduce){
+      *,*::before,*::after{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important;}
+    }
     .flip-card{perspective:1000px;cursor:pointer;}
     .flip-inner{transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;position:relative;}
     .flip-inner.flipped{transform:rotateY(180deg);}
@@ -26,6 +48,39 @@
 <div id="root"></div>
 <script type="text/babel">
 const {useState,useEffect,useCallback,useRef}=React;
+
+// ─── ICONS ──────────────────────────────────────────────────────────────
+// Diccionario de iconos SVG en línea (estilo Phosphor outline, stroke-based)
+// que sustituye el uso de emojis como iconos en toda la app.
+const ICON_PATHS={
+  cards:'M3 7.5A1.5 1.5 0 0 1 4.5 6h11A1.5 1.5 0 0 1 17 7.5v11A1.5 1.5 0 0 1 15.5 20h-11A1.5 1.5 0 0 1 3 18.5v-11Z M7 3.2l10.8 2.9a1.5 1.5 0 0 1 1.06 1.84l-2.36 8.8',
+  notePencil:'M6 4h9l4 4v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z M14 4v4h4 M9 13h6 M9 16.5h6 M9 9.5h3',
+  flask:'M9 2.5h6 M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3 M7.5 15h9',
+  chartUp:'M4 20V9 M10 20V4 M16 20v-7 M21 7.5 15.5 13 11 9 3 17',
+  confetti:'M4 20l5-14 M9 20l5-16 M15 4l5 16 M3 11h4 M14 3h4 M19 18h2 M6 16h2',
+  trophy:'M7 4h10v4a5 5 0 0 1-10 0V4Z M7 5H4.5A1.5 1.5 0 0 0 3 6.5 4 4 0 0 0 7 10 M17 5h2.5A1.5 1.5 0 0 1 21 6.5 4 4 0 0 1 17 10 M12 13v3 M9 20h6 M10 16.5h4v3.5h-4z',
+  book:'M12 6.5c-1.6-1.3-4-2-7-2v12.5c3 0 5.4.7 7 2 1.6-1.3 4-2 7-2V4.5c-3 0-5.4.7-7 2Z M12 6.5v12.5',
+  checkCircle:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z M8.5 12.2l2.3 2.3 4.7-5',
+  xCircle:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z M9 9l6 6 M15 9l-6 6',
+  retry:'M4 12a8 8 0 1 1 2.6 5.9 M4 12v5h5 M4 12V7',
+  warning:'M12 3 2 20h20L12 3Z M12 10v4 M12 17h.01',
+  check:'M5 12.5l4.5 4.5L19 7',
+};
+function Icon({name,size=20,className='',title}){
+  const d=ICON_PATHS[name];
+  if(!d)return null;
+  return (
+    <svg
+      width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"
+      className={className} role={title?'img':'presentation'} aria-hidden={title?undefined:true}
+      style={{display:'inline-block',verticalAlign:'middle',flexShrink:0}}
+    >
+      {title?<title>{title}</title>:null}
+      {d.split(' M').map((seg,i)=>(<path key={i} d={i===0?seg:'M'+seg}/>))}
+    </svg>
+  );
+}
 
 // ─── DOMAIN CONSTANTS (SAA-C03 official scored-content weights) ───────────
 const DOM_WEIGHT={SEC:30,RES:26,PERF:24,COST:20};
@@ -1299,7 +1354,7 @@ function SourceTag({src}){
 
 // ─── NAV ──────────────────────────────────────────────────────────────────
 function Nav({tab,setTab,lang,setLang}){
-  const tabs=[{id:'cards',label:'Flashcards',icon:'🃏'},{id:'sim',label:'Exam Sim',icon:'📝'},{id:'labs',label:'Labs Floci',icon:'🧪'},{id:'prog',label:'Progress',icon:'📈'}];
+  const tabs=[{id:'cards',label:'Flashcards',icon:'cards'},{id:'sim',label:'Exam Sim',icon:'notePencil'},{id:'labs',label:'Labs Floci',icon:'flask'},{id:'prog',label:'Progress',icon:'chartUp'}];
   return(
     <nav className="sticky top-0 z-50 border-b border-gray-800" style={{background:'#0D1117dd',backdropFilter:'blur(8px)'}}>
       <div className="max-w-3xl mx-auto px-3 py-3 flex items-center gap-3">
@@ -1307,9 +1362,9 @@ function Nav({tab,setTab,lang,setLang}){
         <div className="flex gap-1 flex-1">
           {tabs.map(t=>(
             <button key={t.id} onClick={()=>setTab(t.id)}
-              className={`flex-1 px-2 py-2 rounded-lg text-sm font-medium transition-all ${tab===t.id?'bg-orange-500 text-white':'text-gray-400 hover:text-white hover:bg-gray-800'}`}>
-              <span className="sm:hidden">{t.icon}</span>
-              <span className="hidden sm:inline">{t.icon} {t.label}</span>
+              className={`flex-1 px-2 py-2 rounded-lg text-sm font-medium cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${tab===t.id?'bg-orange-500 text-white':'text-gray-400 hover:text-white hover:bg-gray-800'}`}>
+              <span className="sm:hidden flex items-center justify-center"><Icon name={t.icon} size={18} title={t.label}/></span>
+              <span className="hidden sm:inline-flex items-center gap-1.5"><Icon name={t.icon} size={16}/> {t.label}</span>
             </button>
           ))}
         </div>
@@ -1348,14 +1403,14 @@ function Flashcards({lang}){
 
   if(done)return(
     <div className="max-w-lg mx-auto px-4 py-12 text-center fade-in">
-      <div className="text-5xl mb-4">🎉</div>
+      <Icon name="confetti" size={48} className="text-orange-400 mb-4"/>
       <h2 className="text-2xl font-bold text-white mb-6">Deck completed</h2>
       <div className="flex justify-center gap-8 mb-8">
-        <div><div className="text-3xl font-bold text-green-400">{known}</div><div className="text-gray-500 text-sm">Mastered</div></div>
-        <div><div className="text-3xl font-bold text-red-400">{review}</div><div className="text-gray-500 text-sm">To review</div></div>
-        <div><div className="text-3xl font-bold text-gray-500">{CARDS.length-known-review}</div><div className="text-gray-500 text-sm">Unreviewed</div></div>
+        <div><div className="text-3xl font-bold text-green-400 font-data">{known}</div><div className="text-gray-500 text-sm">Mastered</div></div>
+        <div><div className="text-3xl font-bold text-red-400 font-data">{review}</div><div className="text-gray-500 text-sm">To review</div></div>
+        <div><div className="text-3xl font-bold text-gray-500 font-data">{CARDS.length-known-review}</div><div className="text-gray-500 text-sm">Unreviewed</div></div>
       </div>
-      <button onClick={buildDeck} className="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold transition-all">Restart deck</button>
+      <button onClick={buildDeck} className="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D1117]">Restart deck</button>
     </div>
   );
   if(!card)return null;
@@ -1392,8 +1447,8 @@ function Flashcards({lang}){
         </div>
       </div>
       <div className="flex gap-3">
-        <button onClick={()=>mark('review')} className="flex-1 py-3 rounded-xl bg-red-900/40 border border-red-800 text-red-400 hover:bg-red-900/60 font-semibold transition-all">Review ✗</button>
-        <button onClick={()=>mark('known')} className="flex-1 py-3 rounded-xl bg-green-900/40 border border-green-800 text-green-400 hover:bg-green-900/60 font-semibold transition-all">Know it ✓</button>
+        <button onClick={()=>mark('review')} className="flex-1 py-3 rounded-xl bg-red-900/40 border border-red-800 text-red-400 hover:bg-red-900/60 font-semibold cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 flex items-center justify-center gap-1.5"><Icon name="xCircle" size={16}/>Review</button>
+        <button onClick={()=>mark('known')} className="flex-1 py-3 rounded-xl bg-green-900/40 border border-green-800 text-green-400 hover:bg-green-900/60 font-semibold cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 flex items-center justify-center gap-1.5"><Icon name="checkCircle" size={16}/>Know it</button>
       </div>
       <button onClick={()=>{setStatus({});buildDeck();}} className="w-full mt-3 text-xs text-gray-700 hover:text-gray-400 py-1 transition-all">Reset all progress</button>
     </div>
@@ -1475,7 +1530,7 @@ function Simulator({lang}){
             <span className={`text-xl font-bold ${last.sc>=720?'text-green-400':'text-red-400'}`}>{last.sc}</span>
           </div>
         )}
-        <button onClick={start} className="w-full py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold text-lg transition-all">Start exam</button>
+        <button onClick={start} className="w-full py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold text-lg cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D1117]">Start exam</button>
       </div>
     );
   }
@@ -1498,8 +1553,8 @@ function Simulator({lang}){
     return(
       <div className="max-w-2xl mx-auto px-4 py-5 fade-in">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-gray-500 text-sm">{cur+1}/{qs.length}</span>
-          <span className={`font-mono font-bold text-xl ${timerCol}`}>{fmtTime(timeLeft)}</span>
+          <span className="text-gray-500 text-sm font-data">{cur+1}/{qs.length}</span>
+          <span className={`font-data font-bold text-xl ${timerCol}`}>{fmtTime(timeLeft)}</span>
           <span className={`text-sm ${DC[q.d]}`}>{q.d}</span>
         </div>
         <div className="h-1 bg-gray-800 rounded-full mb-5"><div className="h-1 bg-orange-500 rounded-full transition-all" style={{width:`${(cur+1)/qs.length*100}%`}}/></div>
@@ -1516,28 +1571,28 @@ function Simulator({lang}){
             const isSel=selected.includes(i);
             return(
             <button key={i} onClick={()=>pick(i)}
-              className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all flex items-start gap-3 ${isSel?'border-orange-500 bg-orange-500/20 text-orange-300':'border-gray-700 bg-gray-800/60 text-gray-300 hover:border-orange-400 hover:bg-gray-800'}`}>
+              className={`w-full text-left px-4 py-3.5 rounded-xl border cursor-pointer transition-all duration-200 flex items-start gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${isSel?'border-orange-500 bg-orange-500/20 text-orange-300':'border-gray-700 bg-gray-800/60 text-gray-300 hover:border-orange-400 hover:bg-gray-800'}`}>
               {q.multiple
-                ?<span className={`mt-0.5 w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center ${isSel?'bg-orange-500 border-orange-500':'border-gray-500'}`}>{isSel?'✓':''}</span>
+                ?<span className={`mt-0.5 w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center ${isSel?'bg-orange-500 border-orange-500':'border-gray-500'}`}>{isSel?<Icon name="check" size={12}/>:''}</span>
                 :<span className={`mt-0.5 w-4 h-4 rounded-full border flex-shrink-0 ${isSel?'bg-orange-500 border-orange-500':'border-gray-500'}`}/>
               }
-              <span><span className="text-gray-500 font-mono mr-3">{['A','B','C','D','E'][i]}.</span>{opt}</span>
+              <span><span className="text-gray-500 font-data mr-3">{['A','B','C','D','E'][i]}.</span>{opt}</span>
             </button>);
           })}
         </div>
         <div className="flex justify-between mt-4">
-          <button onClick={()=>setCur(c=>Math.max(0,c-1))} disabled={cur===0} className="px-4 py-2 rounded-lg bg-gray-800 text-gray-500 hover:text-white disabled:opacity-30 text-sm transition-all">← Previous</button>
+          <button onClick={()=>setCur(c=>Math.max(0,c-1))} disabled={cur===0} className="px-4 py-2 rounded-lg bg-gray-800 text-gray-500 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed text-sm cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">← Previous</button>
           {q.multiple&&cur+1<qs.length&&
-            <button onClick={()=>setCur(c=>c+1)} disabled={selected.length===0} className="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 disabled:opacity-30 text-white text-sm font-semibold">Next →</button>
+            <button onClick={()=>setCur(c=>c+1)} disabled={selected.length===0} className="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 disabled:opacity-30 disabled:cursor-not-allowed text-white text-sm font-semibold cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Next →</button>
           }
           {q.multiple&&cur+1>=qs.length&&
-            <button onClick={finish} disabled={selected.length===0} className="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 disabled:opacity-30 text-white text-sm font-semibold">Finish</button>
+            <button onClick={finish} disabled={selected.length===0} className="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 disabled:opacity-30 disabled:cursor-not-allowed text-white text-sm font-semibold cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Finish</button>
           }
           {!q.multiple&&cur+1<qs.length&&
-            <button onClick={()=>setCur(c=>c+1)} className="px-4 py-2 rounded-lg bg-gray-800 text-gray-400 hover:text-white text-sm">Next →</button>
+            <button onClick={()=>setCur(c=>c+1)} className="px-4 py-2 rounded-lg bg-gray-800 text-gray-400 hover:text-white text-sm cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Next →</button>
           }
           {!q.multiple&&cur+1>=qs.length&&
-            <button onClick={finish} className="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold">Finish</button>
+            <button onClick={finish} className="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Finish</button>
           }
         </div>
       </div>
@@ -1550,10 +1605,10 @@ function Simulator({lang}){
     return(
       <div className="max-w-2xl mx-auto px-4 py-5 fade-in">
         <div className="text-center mb-7">
-          <div className="text-5xl mb-3">{passed?'🏆':'📚'}</div>
-          <div className={`text-5xl font-bold mb-1 ${passed?'text-green-400':'text-orange-400'}`}>{r.sc}</div>
+          <Icon name={passed?'trophy':'book'} size={44} className={passed?'text-orange-300 mb-3':'text-gray-500 mb-3'}/>
+          <div className={`text-5xl font-bold mb-1 font-data ${passed?'text-green-400':'text-orange-400'}`}>{r.sc}</div>
           <div className="text-gray-400">/1000 — {passed?'PASSED!':r.sc<720?`Need ~${720-r.sc} more pts`:''}</div>
-          <div className="text-gray-500 text-sm mt-1">{r.correct}/{r.total} correct ({Math.round(r.correct/r.total*100)}%)</div>
+          <div className="text-gray-500 text-sm mt-1 font-data">{r.correct}/{r.total} correct ({Math.round(r.correct/r.total*100)}%)</div>
           <div className="relative h-3 bg-gray-800 rounded-full overflow-hidden mt-4 max-w-xs mx-auto">
             <div className="absolute inset-0 bg-gradient-to-r from-red-600 via-yellow-500 to-green-500 opacity-25"/>
             <div className={`absolute h-full rounded-full transition-all ${passed?'bg-green-500':'bg-orange-500'}`} style={{width:`${Math.min(100,(r.sc-100)/900*100)}%`}}/>
@@ -1569,7 +1624,7 @@ function Simulator({lang}){
             return(<div key={d} className="mb-3">
               <div className="flex justify-between text-sm mb-1">
                 <span className={DC[d]}>{DN[d]}</span>
-                <span className="text-gray-400">{c}/{t} ({p}%)</span>
+                <span className="text-gray-400 font-data">{c}/{t} ({p}%)</span>
               </div>
               <div className="h-2 bg-gray-700 rounded-full"><div className={`h-2 rounded-full ${p>=70?'bg-green-500':p>=50?'bg-yellow-500':'bg-red-500'}`} style={{width:`${p}%`}}/></div>
             </div>);
@@ -1585,8 +1640,8 @@ function Simulator({lang}){
               <SourceTag src={q.src}/>
             </div>
             <p className="text-white text-sm mt-1 mb-3">{q.q}</p>
-            <p className="text-red-400 text-sm">{given.length?`✗ ${given.map(x=>q.opts[x]).join('; ')}`:'✗ Not answered'}</p>
-            <p className="text-green-400 text-sm">✓ {q.c.map(x=>q.opts[x]).join('; ')}</p>
+            <p className="text-red-400 text-sm flex items-start gap-1.5"><Icon name="xCircle" size={14} className="mt-0.5 shrink-0"/><span>{given.length?given.map(x=>q.opts[x]).join('; '):'Not answered'}</span></p>
+            <p className="text-green-400 text-sm flex items-start gap-1.5"><Icon name="checkCircle" size={14} className="mt-0.5 shrink-0"/><span>{q.c.map(x=>q.opts[x]).join('; ')}</span></p>
             <div className="mt-2">
               <Bilingual en={q.expEn} es={q.expEs} lang={lang} className="text-gray-400 text-xs italic"/>
             </div>
@@ -1594,7 +1649,7 @@ function Simulator({lang}){
           </div>);
         })}
         {qs.every((q,i)=>isCorrectAns(q,ans[i]))&&<p className="text-green-400 text-center py-4">All correct!</p>}
-        <button onClick={()=>setPhase('setup')} className="w-full mt-4 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold transition-all">New simulation</button>
+        <button onClick={()=>setPhase('setup')} className="w-full mt-4 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D1117]">New simulation</button>
       </div>
     );
   }
@@ -1605,7 +1660,7 @@ function Simulator({lang}){
 function FlociSetupCard(){
   return(
     <div className="bg-amber-900/20 border border-amber-800 rounded-xl p-4 mb-5 text-sm">
-      <p className="text-amber-300 font-semibold mb-2">🧪 Floci setup (local AWS emulator)</p>
+      <p className="text-amber-300 font-semibold mb-2 flex items-center gap-1.5"><Icon name="flask" size={16}/>Floci setup (local AWS emulator)</p>
       <p className="text-gray-300 mb-2">Floci lets you run these labs against a local, free emulation of AWS APIs — no real account or billing needed. Start it with Docker:</p>
       <pre className="bg-gray-950 text-amber-200 text-xs p-3 rounded-lg overflow-x-auto mb-2">{`docker run --rm -it -p 4566:4566 -p 4510-4559:4510-4559 \\\n  -v /var/run/docker.sock:/var/run/docker.sock \\\n  localstack/localstack`}</pre>
       <p className="text-gray-400 text-xs mb-1">Then point the AWS CLI at the local endpoint with dummy credentials:</p>
