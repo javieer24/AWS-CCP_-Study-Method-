@@ -1,34 +1,116 @@
-# AWS Study Method — Ruta de certificaciones de Javier
+# AWS Study Method
 
-Repositorio único con el método de estudio para la ruta completa de certificaciones AWS.
-Cada certificación vive en su propia carpeta bajo `certifications/`, con su propio
-contenido (teoría, flashcards, preguntas, labs) y, cuando aplica, su propia app de estudio.
+Repositorio con el método de estudio y preparación para la ruta completa de
+certificaciones AWS. Cada certificación vive en su propia carpeta bajo `certifications/`,
+con su propio contenido (teoría, flashcards, preguntas, labs) y, cuando aplica, su propia
+app de estudio.
 
 ## Ruta de certificaciones
 
-| # | Certificación | Estado | Carpeta |
-|---|----------------|--------|---------|
-| 1 | AWS Certified Cloud Practitioner (CLF-C02) | ✅ Completado (app funcional) | [`certifications/CCP/`](certifications/CCP/) |
-| 2 | AWS Certified Solutions Architect – Associate (SAA-C03) | 🟡 En curso | [`certifications/SAA-C03/`](certifications/SAA-C03/) |
-| 3 | AWS Certified DevOps Engineer / SysOps (según se decida) | ⏳ Pendiente | `certifications/DevOps-SecOps/` |
-| 4 | AWS Certified Developer – Associate | ⏳ Pendiente | `certifications/Developer/` |
-| 5 | AWS Certified Security – Specialty | ⏳ Pendiente | `certifications/Security-Specialty/` |
+Orden oficial AWS (AWS Certification Roadmap): Cloud Practitioner → Associate
+(Solutions Architect / Developer / CloudOps Engineer, en cualquier orden entre sí) →
+Professional (DevOps Engineer, requiere experiencia previa recomendada). Security
+Specialty y Solutions Architect Professional son certificaciones adicionales fuera de
+esa cadena lineal.
 
-Ver el contexto detallado de cada certificación en el `CONTEXTO_PROYECTO.md` de su propia carpeta.
+> Nota de vigencia (verificado 2026-11-18): **SOA-C02** (SysOps Administrator Associate)
+> fue retirado y renombrado **SOA-C03 "AWS Certified CloudOps Engineer – Associate"**.
+> **SAP-C02** fue retirado el 2026-11-16; **SAP-C03** es la versión vigente.
 
-## Método de trabajo (igual para cada certificación)
+```mermaid
+flowchart LR
+    CCP["AWS Certified\nCloud Practitioner\nCLF-C02\n✅ Completado"]
+    SAA["AWS Certified Solutions\nArchitect – Associate\nSAA-C03\n🟡 En curso"]
+    DEV["AWS Certified\nDeveloper – Associate\nDVA-C02\n⏳ Pendiente"]
+    CLOUDOPS["AWS Certified CloudOps\nEngineer – Associate\nSOA-C03\n⏳ Pendiente"]
+    DEVOPS["AWS Certified DevOps\nEngineer – Professional\nDOP-C02\n⏳ Pendiente"]
+    SEC["AWS Certified\nSecurity – Specialty\nSCS-C02\n⏳ Pendiente"]
+    SAP["AWS Certified Solutions\nArchitect – Professional\nSAP-C03\n🔭 Meta a futuro"]
 
-1. **Teoría** del servicio/dominio (propia + fuentes externas de calidad).
-2. **Lab práctico** cuando sea posible (Floci / emulador local de AWS, o AWS real en free tier).
-3. **Flashcards** y **preguntas de simulacro** con explicación.
-4. **Repaso por dominios débiles** antes del examen real.
-5. Actualizar el `CONTEXTO_PROYECTO.md` de la certificación en curso al cerrar cada sesión.
+    CCP --> SAA
+    SAA --> DEV
+    DEV --> CLOUDOPS
+    CLOUDOPS --> DEVOPS
+    SAA -.-> SEC
+    SAA -.-> SAP
+```
 
-## Herramientas compartidas
+| # | Certificación | Código | Estado | Carpeta |
+|---|----------------|--------|--------|---------|
+| 1 | AWS Certified Cloud Practitioner | CLF-C02 | ✅ Completado | [`certifications/CCP/`](certifications/CCP/) |
+| 2 | AWS Certified Solutions Architect – Associate | SAA-C03 | 🟡 En curso | [`certifications/SAA-C03/`](certifications/SAA-C03/) |
+| 3 | AWS Certified Developer – Associate | DVA-C02 | ⏳ Pendiente | [`certifications/Developer/`](certifications/Developer/) |
+| 4 | AWS Certified CloudOps Engineer – Associate | SOA-C03 | ⏳ Pendiente | [`certifications/CloudOps-Associate/`](certifications/CloudOps-Associate/) |
+| 5 | AWS Certified DevOps Engineer – Professional | DOP-C02 | ⏳ Pendiente | [`certifications/DevOps-Professional/`](certifications/DevOps-Professional/) |
+| 6 | AWS Certified Security – Specialty | SCS-C02 | ⏳ Pendiente | [`certifications/Security-Specialty/`](certifications/Security-Specialty/) |
+| 7 | AWS Certified Solutions Architect – Professional | SAP-C03 | 🔭 Meta a futuro | [`certifications/SAP-C03-Professional/`](certifications/SAP-C03-Professional/) |
 
-- **Floci**: emulador de AWS en Docker para labs locales sin costo (ver contexto de CCP para el setup, es reutilizable para cualquier certificación).
-- El stack de app (backend FastAPI + frontend React/Vite, o la versión HTML standalone) usado en CCP es la plantilla de referencia para construir la app de cada nueva certificación — se adapta, no se reinventa desde cero.
+Dominios/pesos oficiales por certificación en su propio `CONTEXTO_PROYECTO.md` —
+varios están marcados como "no confirmados contra el exam guide PDF oficial" y deben
+verificarse antes de usarse como referencia de estudio seria.
+
+## Estructura del repositorio
+
+```mermaid
+flowchart TD
+    ROOT["AWS-CCP_-Study-Method-/"]
+    ROOT --> README["README.md"]
+    ROOT --> CERTS["certifications/"]
+    CERTS --> CCPD["CCP/\naws-ccp-study.html, backend/, frontend/,\nDocumentation/, labs-floci/"]
+    CERTS --> SAAD["SAA-C03/\naws-saa-study.html, community-content/\n(31 módulos: README, cheatsheet,\nflashcards, questions, lab, links)"]
+    CERTS --> DEVD["Developer/"]
+    CERTS --> SYSD["CloudOps-Associate/"]
+    CERTS --> DOPD["DevOps-Professional/"]
+    CERTS --> SECD["Security-Specialty/"]
+    CERTS --> SAPD["SAP-C03-Professional/"]
+```
+
+## Método de estudio (igual para cada certificación)
+
+1. **Teoría** del servicio/dominio, con fuente citada (exam guide oficial de AWS,
+   documentación de AWS, o repositorio comunitario identificado).
+2. **Lab práctico** cuando sea posible, con [Floci](https://github.com/floci-io/floci)
+   (emulador local de AWS vía Docker, sin necesidad de cuenta AWS) o AWS real en free tier
+   cuando el servicio no esté soportado por Floci.
+3. **Flashcards** y **preguntas de simulacro** con explicación, etiquetadas por fuente
+   (comunidad / Udemy / generado) para poder auditarlas.
+4. **Repaso dirigido** a los dominios con mayor peso oficial en el examen y a los puntos
+   débiles detectados en simulacros.
+
+### Floci — setup
+
+```bash
+docker run -d --name floci -p 4566:4566 \
+  -v /var/run/docker.sock:/var/run/docker.sock -u root \
+  floci/floci:latest
+
+# AWS CLI apuntando al emulador local, sin cuenta real:
+aws --endpoint-url=http://localhost:4566 <servicio> <comando>
+# Credenciales dummy: aws_access_key_id=test / aws_secret_access_key=test / region=us-east-1
+```
+
+## Metodología de commits
+
+Git lo maneja exclusivamente el autor del repositorio. Convención sugerida (no aplicada
+automáticamente):
+
+- **Conventional Commits** (`tipo(ámbito): descripción breve`):
+  `feat`, `fix`, `docs`, `refactor`, `content`, `chore`.
+  Ejemplos: `content(saa-c03): importar módulos de community-content`,
+  `docs(readme): añadir diagramas de roadmap y estructura`,
+  `fix(ccp): rotar credenciales expuestas en historial`.
+- **Un commit por unidad lógica**: una importación de contenido, una corrección de
+  seguridad, una actualización de app, por separado — no mezclar.
+- **Ámbito = carpeta de certificación** (`ccp`, `saa-c03`, `developer`, etc.) cuando el
+  cambio es específico de una, o `repo`/`readme` cuando es transversal.
+- Antes de cada `push`: verificar que no haya secretos reales en los archivos nuevos
+  (`git status`, revisar `.env*` contra `.gitignore`).
 
 ## Fuentes externas incorporadas
 
-- **SAA-C03**: contenido comunitario de [Thiago-code-lab/aws-certified-solutions-architect-associate-brasil](https://github.com/Thiago-code-lab/aws-certified-solutions-architect-associate-brasil) (rama `saa-c03-english`), copiado en `certifications/SAA-C03/community-content/`. Se usa como base de teoría/preguntas/flashcards a depurar y fusionar con apuntes propios y preguntas de Udemy.
+- **SAA-C03**: contenido de [Thiago-code-lab/aws-certified-solutions-architect-associate-brasil](https://github.com/Thiago-code-lab/aws-certified-solutions-architect-associate-brasil)
+  (rama `saa-c03-english`), en `certifications/SAA-C03/community-content/`. Base de
+  teoría/preguntas/flashcards, depurada y fusionada con contenido propio y de Udemy,
+  cada ítem etiquetado por fuente en la app de estudio.
+- **SAP-C03** (referencia a futuro): [SAP-C03 Study Lab](https://main.d1nblfu28z82xu.amplifyapp.com/#/drill),
+  app independiente no afiliada a AWS — ver `certifications/SAP-C03-Professional/CONTEXTO_PROYECTO.md`.
