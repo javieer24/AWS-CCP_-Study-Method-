@@ -23,6 +23,14 @@ export default function Sidebar({ isOpen, onClose }) {
     navigate('/login')
   }
 
+  // SSO: pasa el token actual como ?sso= a la app hermana (SAA-C03) para entrar
+  // ya logueado, sin pedir credenciales de nuevo. Puerto fijo según certs.config.json.
+  const handleSwitchCert = () => {
+    const token = localStorage.getItem('token')
+    const targetUrl = 'http://localhost:5174'
+    window.location.href = token ? `${targetUrl}/?sso=${encodeURIComponent(token)}` : targetUrl
+  }
+
   const linkClasses = ({ isActive }) =>
     `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
       isActive
@@ -81,6 +89,17 @@ export default function Sidebar({ isOpen, onClose }) {
             </NavLink>
           ))}
         </nav>
+
+        {/* Cambiar de certificación (SSO) */}
+        <div className="px-4 pb-2">
+          <button
+            onClick={handleSwitchCert}
+            className="w-full flex items-center gap-2 px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-800 border border-gray-700 rounded-lg text-sm transition-colors"
+          >
+            <span>⇄</span>
+            <span>Cambiar certificación (SAA-C03)</span>
+          </button>
+        </div>
 
         {/* Información del usuario y logout */}
         <div className="p-4 border-t border-gray-800">

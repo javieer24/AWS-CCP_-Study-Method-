@@ -102,8 +102,34 @@ def get_current_user(
             detail="Token invalido o expirado"
         )
 
-    user_id = payload.get("sub")
-    user = db.query(User).filter(User.id == int(user_id)).first()
+    email = payload.get("email")
+    user = None
+    if email:
+        # SSO entre apps: ambos backends comparten JWT_SECRET, por lo que un token
+        # válido emitido por la app hermana (CCP/SAA-C03) también es válido aquí.
+        # Se busca por email (identificador estable entre ambas apps) en vez de por
+        # id local, ya que los ids autoincrementales no se corresponden entre apps.
+        user = db.query(User).filter(User.email == email).first()
+        if not user:
+            # Auto-aprovisionamiento SSO: no existe usuario local con este email, pero
+            # el token es válido (firmado con el mismo secreto compartido), lo cual ya
+            # demuestra una sesión legítima en la app hermana. Se crea el usuario local
+            # activo, sin pasar por el flujo de solicitud/aprobación de acceso, con una
+            # contraseña aleatoria inutilizable (solo se accede vía SSO, nunca con esa
+            # contraseña). Esto es seguro únicamente porque es una herramienta personal
+            # de un solo usuario — nunca debe hacerse así en una app multiusuario real.
+            user = User(
+                name=email.split("@")[0],
+                email=email,
+                hashed_password=hash_password(os.urandom(32).hex()),
+                is_active=True,
+            )
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+    else:
+        user_id = payload.get("sub")
+        user = db.query(User).filter(User.id == int(user_id)).first()
 
     if not user or not user.is_active:
         raise HTTPException(
