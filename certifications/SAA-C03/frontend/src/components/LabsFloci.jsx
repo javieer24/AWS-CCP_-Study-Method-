@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react'
 import { axios } from '../context/AuthContext'
 import { Icon } from './icons'
+import LabsIntroWizard from './LabsIntroWizard'
 
 const DEMOS = [
   {
@@ -154,6 +155,65 @@ const DEMOS = [
     color: 'border-emerald-700',
   },
 ]
+
+// Nivel sugerido de cada demo — es solo una sugerencia visual de orden, NUNCA
+// una restricción: las 16 demos siguen siempre completas y ejecutables sin
+// importar qué respondió el usuario en el wizard (ver LabsIntroWizard.jsx).
+const DEMO_TIER = {
+  s3: 'easy',
+  'sqs-fifo': 'easy',
+  kinesis: 'easy',
+  dynamodb: 'intermediate',
+  lambda: 'intermediate',
+  sns: 'intermediate',
+  'secrets-manager': 'intermediate',
+  route53: 'intermediate',
+  'iam-sts': 'advanced',
+  cloudformation: 'advanced',
+  'step-functions': 'advanced',
+  eventbridge: 'advanced',
+  ec2: 'advanced',
+  'api-gateway': 'advanced',
+  kms: 'advanced',
+  cloudwatch: 'advanced',
+}
+
+const TIER_META = {
+  easy: { label: '🟢 Nivel fácil', route: 'easy' },
+  intermediate: { label: '🟡 Nivel intermedio', route: 'intermediate' },
+  advanced: { label: '🔴 Nivel avanzado', route: 'advanced' },
+}
+
+const DEFAULT_TIER_ORDER = ['easy', 'intermediate', 'advanced']
+
+// Agrupa las 16 demos existentes por nivel y antepone el nivel elegido en el
+// wizard (si lo hay) — solo reordena los grupos, nunca quita ni añade demos.
+// Dentro de cada grupo se preserva el orden original del array DEMOS.
+function buildTierGroups(preferredRoute) {
+  const order = preferredRoute
+    ? [preferredRoute, ...DEFAULT_TIER_ORDER.filter((t) => t !== preferredRoute)]
+    : DEFAULT_TIER_ORDER
+
+  return order
+    .map((tier) => ({
+      tier,
+      meta: TIER_META[tier],
+      demos: DEMOS.filter((d) => DEMO_TIER[d.key] === tier),
+    }))
+    .filter((group) => group.demos.length > 0)
+}
+
+const WIZARD_DISMISSED_KEY = 'labs_wizard_dismissed'
+const WIZARD_PREFS_KEY = 'labs_wizard_prefs'
+
+function readStoredPrefs() {
+  try {
+    const raw = window.sessionStorage.getItem(WIZARD_PREFS_KEY)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
 
 // Temas que el usuario ya documentó como NO fiablemente emulados por Floci.
 const NOT_LIVE = [
@@ -1229,6 +1289,40 @@ export default function LabsFloci() {
   const [results, setResults] = useState({})
   const [running, setRunning] = useState(null)
 
+  // Wizard introductorio: se muestra una vez por sesión (sessionStorage),
+  // o cuando el usuario pulsa "Cambiar preferencias". Sus respuestas solo
+  // afectan el ORDEN/agrupación visual de las demos de abajo — nunca las
+  // oculta ni cambia su lógica de ejecución (runDemo no se toca).
+  const [wizardPrefs, setWizardPrefs] = useState(() => readStoredPrefs())
+  const [showWizard, setShowWizard] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(WIZARD_DISMISSED_KEY) !== '1'
+    } catch {
+      return true
+    }
+  })
+
+  const dismissWizard = () => {
+    try {
+      window.sessionStorage.setItem(WIZARD_DISMISSED_KEY, '1')
+    } catch {
+      // sessionStorage no disponible (modo privado, etc.) — no es crítico
+    }
+    setShowWizard(false)
+  }
+
+  const handleWizardComplete = (prefs) => {
+    setWizardPrefs(prefs)
+    try {
+      window.sessionStorage.setItem(WIZARD_PREFS_KEY, JSON.stringify(prefs))
+    } catch {
+      // ignorar — el orden seguirá funcionando en memoria para esta sesión
+    }
+    dismissWizard()
+  }
+
+  const tierGroups = buildTierGroups(wizardPrefs?.route)
+
   const checkHealth = async () => {
     setCheckingHealth(true)
     try {
@@ -1277,6 +1371,22 @@ export default function LabsFloci() {
         instructivo: es el resultado real devuelto por Floci.
       </p>
 
+      {/* Wizard introductorio (una vez por sesión) */}
+      {showWizard && (
+        <LabsIntroWizard onComplete={handleWizardComplete} onSkip={dismissWizard} />
+      )}
+
+      {!showWizard && (
+        <div className="mb-4">
+          <button
+            onClick={() => setShowWizard(true)}
+            className="text-xs text-cyan-300 hover:text-cyan-200 underline underline-offset-2 cursor-pointer"
+          >
+            Cambiar preferencias
+          </button>
+        </div>
+      )}
+
       {/* Estado de Floci */}
       <div
         className={`rounded-xl p-4 mb-6 border ${
@@ -1317,38 +1427,46 @@ export default function LabsFloci() {
         )}
       </div>
 
-      {/* Demos */}
-      <div className="space-y-4">
-        {DEMOS.map((demo) => (
-          <div key={demo.key} className={`bg-gray-900 border ${demo.color} rounded-xl p-4`}>
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-white font-semibold flex items-center gap-2">
-                  {demo.key === 'lambda' ? (
-                    <span className="text-lg leading-none w-5 text-center" aria-hidden="true">λ</span>
-                  ) : (
-                    <demo.icon size={20} weight="regular" className="text-orange-300 shrink-0" aria-hidden="true" />
-                  )}
-                  {demo.title}
-                </h3>
-                <p className="text-gray-400 text-sm mt-1">{demo.description}</p>
-              </div>
-              <button
-                onClick={() => runDemo(demo)}
-                disabled={running === demo.key}
-                className="shrink-0 bg-orange-600 hover:bg-orange-500 disabled:bg-gray-700 disabled:cursor-not-allowed text-white text-sm font-semibold px-4 py-2 rounded-lg whitespace-nowrap cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
-              >
-                {running === demo.key ? 'Ejecutando…' : 'Ejecutar demo'}
-              </button>
+      {/* Demos — agrupadas por nivel sugerido (solo orden/visual, ninguna
+          demo se oculta: las 16 siguen presentes y ejecutables siempre). */}
+      <div className="space-y-6">
+        {tierGroups.map((group) => (
+          <div key={group.tier}>
+            <h2 className="text-sm font-semibold text-gray-300 mb-3">{group.meta.label}</h2>
+            <div className="space-y-4">
+              {group.demos.map((demo) => (
+                <div key={demo.key} className={`bg-gray-900 border ${demo.color} rounded-xl p-4`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-white font-semibold flex items-center gap-2">
+                        {demo.key === 'lambda' ? (
+                          <span className="text-lg leading-none w-5 text-center" aria-hidden="true">λ</span>
+                        ) : (
+                          <demo.icon size={20} weight="regular" className="text-orange-300 shrink-0" aria-hidden="true" />
+                        )}
+                        {demo.title}
+                      </h3>
+                      <p className="text-gray-400 text-sm mt-1">{demo.description}</p>
+                    </div>
+                    <button
+                      onClick={() => runDemo(demo)}
+                      disabled={running === demo.key}
+                      className="shrink-0 bg-orange-600 hover:bg-orange-500 disabled:bg-gray-700 disabled:cursor-not-allowed text-white text-sm font-semibold px-4 py-2 rounded-lg whitespace-nowrap cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+                    >
+                      {running === demo.key ? 'Ejecutando…' : 'Ejecutar demo'}
+                    </button>
+                  </div>
+                  {(() => {
+                    const Animation = ANIMATIONS[demo.key]
+                    const result = results[demo.key]
+                    return Animation && result && !result.error ? <Animation result={result} /> : null
+                  })()}
+                  <ResultPanel result={results[demo.key]} />
+                  {demo.key === 's3' && <S3Reference />}
+                  {demo.key === 'ec2' && <Ec2Reference />}
+                </div>
+              ))}
             </div>
-            {(() => {
-              const Animation = ANIMATIONS[demo.key]
-              const result = results[demo.key]
-              return Animation && result && !result.error ? <Animation result={result} /> : null
-            })()}
-            <ResultPanel result={results[demo.key]} />
-            {demo.key === 's3' && <S3Reference />}
-            {demo.key === 'ec2' && <Ec2Reference />}
           </div>
         ))}
       </div>

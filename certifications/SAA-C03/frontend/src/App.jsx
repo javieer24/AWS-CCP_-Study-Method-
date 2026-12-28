@@ -3,6 +3,7 @@
 import React from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import useTimeTracking from './hooks/useTimeTracking'
 
 import Login from './components/Login'
 import RequestAccess from './components/RequestAccess'
@@ -79,6 +80,9 @@ function AdminRoute({ children }) {
 // Componente principal con lógica de enrutamiento
 function AppRoutes() {
   const { loading, backendReady, user, isAdmin } = useAuth()
+
+  // Registro de tiempo de estudio por módulo (localStorage, global a toda la app).
+  useTimeTracking()
 
   if (loading) return <LoadingScreen />
   if (!backendReady) return <BackendError />

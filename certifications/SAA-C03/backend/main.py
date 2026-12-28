@@ -1,7 +1,9 @@
 # main.py — Servidor principal FastAPI con todos los endpoints (AWS SAA-C03)
 
 import io
+import json
 import os
+import random
 from datetime import datetime, timedelta
 from typing import Optional
 
@@ -14,7 +16,7 @@ from sqlalchemy.orm import Session
 from dotenv import load_dotenv
 
 from database import engine, get_db, Base
-from models import AccessRequest, User, LoginAttempt
+from models import AccessRequest, User, LoginAttempt, StudyTimeEntry, SimulatorProgress
 from auth import hash_password, verify_password, create_access_token, decode_token
 from email_service import notify_admin_new_request, notify_user_approved
 from content_data import QUESTIONS_DATA, FLASHCARDS_DATA
@@ -94,6 +96,10 @@ class AdminLoginSchema(BaseModel):
 
 class ApproveUserSchema(BaseModel):
     password: str  # Contraseña que el admin define para el usuario
+
+class StudyTimeDeltaSchema(BaseModel):
+    module_label: str
+    delta_seconds: int
 
 # ─── Seguridad HTTP Bearer ───────────────────────────────────────────────────
 
@@ -610,17 +616,63 @@ def get_flashcards(domain: Optional[str] = None, _user=Depends(get_current_user)
 
 
 @app.get("/content/simulator")
-def get_simulator_exam(_user=Depends(get_current_user)):
+def get_simulator_exam(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
     """
     Simulacro de examen: selecciona 65 preguntas (tamano real del examen SAA-C03)
     respetando aproximadamente el peso oficial de cada dominio.
+
+    Rotacion: se prioriza por dominio las preguntas aun no vistas en el ciclo
+    actual del usuario (tabla SimulatorProgress.seen_ids). Si un dominio no
+    tiene suficientes preguntas no vistas, se completa con ya vistas (mas
+    antiguas primero, por orden de QUESTIONS_DATA) para no repetir de mas.
+    Cuando TODAS las preguntas del banco (331) ya fueron vistas, se reinicia
+    el ciclo (nueva "vuelta"/lap) antes de seleccionar.
     """
     exam_size = 65
+    all_ids = [q["id"] for q in QUESTIONS_DATA]
+
+    progress = db.query(SimulatorProgress).filter(
+        SimulatorProgress.user_id == current_user.id
+    ).first()
+    if not progress:
+        progress = SimulatorProgress(user_id=current_user.id, seen_ids="[]", lap=1)
+        db.add(progress)
+        db.commit()
+        db.refresh(progress)
+
+    try:
+        seen_ids = set(json.loads(progress.seen_ids or "[]"))
+    except (ValueError, TypeError):
+        seen_ids = set()
+
+    # Si ya se vio todo el banco, se reinicia el ciclo (nueva vuelta).
+    if seen_ids.issuperset(all_ids):
+        seen_ids = set()
+        progress.lap = (progress.lap or 1) + 1
+
     selected = []
     for domain, weight in DOMAIN_WEIGHTS.items():
         count = round(exam_size * weight / 100)
         domain_questions = [q for q in QUESTIONS_DATA if q["domain"] == domain]
-        selected.extend(domain_questions[:count])
+        unseen = [q for q in domain_questions if q["id"] not in seen_ids]
+        already_seen = [q for q in domain_questions if q["id"] in seen_ids]
+
+        random.shuffle(unseen)
+        picked = unseen[:count]
+        if len(picked) < count:
+            remaining = count - len(picked)
+            random.shuffle(already_seen)
+            picked.extend(already_seen[:remaining])
+        selected.extend(picked)
+
+    for q in selected:
+        seen_ids.add(q["id"])
+
+    progress.seen_ids = json.dumps(sorted(seen_ids))
+    db.commit()
 
     return {
         "title": "Simulacro de Examen — AWS SAA-C03",
@@ -630,6 +682,28 @@ def get_simulator_exam(_user=Depends(get_current_user)):
         "max_score": 1000,
         "questions": selected
     }
+
+
+@app.get("/content/simulator/progress")
+def get_simulator_progress(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Progreso de rotacion del simulacro: cuantas de las 331 preguntas ya se vieron en el ciclo actual."""
+    total_bank = len(QUESTIONS_DATA)
+    progress = db.query(SimulatorProgress).filter(
+        SimulatorProgress.user_id == current_user.id
+    ).first()
+
+    if not progress:
+        return {"seen": 0, "total": total_bank, "lap": 1}
+
+    try:
+        seen_ids = json.loads(progress.seen_ids or "[]")
+    except (ValueError, TypeError):
+        seen_ids = []
+
+    return {"seen": len(seen_ids), "total": total_bank, "lap": progress.lap or 1}
 
 # ─── Endpoint de PDF — Guia de Estudio Completa ──────────────────────────────
 
@@ -907,3 +981,58 @@ def labs_floci_cloudwatch(_user: User = Depends(get_current_user)):
 def labs_floci_route53(_user: User = Depends(get_current_user)):
     """Demo en vivo: hosted zone privada, registro A, lectura real del registro y cleanup."""
     return _run_lab(floci_labs.run_route53_demo)
+
+
+# ─── Tiempo de estudio — persistencia en backend (cross-origin, multi-app) ──
+# Reemplaza/complementa el tracking puramente localStorage: el frontend (SAA-C03
+# y el portal en localhost:3000, otro origen) puede leer el total autoritativo
+# via GET, y el hook de tracking envia deltas periodicos via POST.
+
+@app.post("/study-time")
+def post_study_time(
+    data: StudyTimeDeltaSchema,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Incrementa (no reemplaza) el acumulado de segundos de un usuario para un
+    modulo. Upsert: crea la fila si no existe, o suma al valor existente.
+    """
+    if data.delta_seconds <= 0 or not data.module_label:
+        return {"message": "Sin cambios", "module_label": data.module_label, "seconds": 0}
+
+    entry = db.query(StudyTimeEntry).filter(
+        StudyTimeEntry.user_id == current_user.id,
+        StudyTimeEntry.module_label == data.module_label
+    ).first()
+
+    if entry:
+        entry.seconds = (entry.seconds or 0) + data.delta_seconds
+    else:
+        entry = StudyTimeEntry(
+            user_id=current_user.id,
+            module_label=data.module_label,
+            seconds=data.delta_seconds
+        )
+        db.add(entry)
+
+    db.commit()
+    db.refresh(entry)
+
+    return {"message": "Tiempo registrado", "module_label": entry.module_label, "seconds": entry.seconds}
+
+
+@app.get("/study-time")
+def get_study_time(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Retorna el desglose de tiempo de estudio por modulo del usuario autenticado."""
+    entries = db.query(StudyTimeEntry).filter(
+        StudyTimeEntry.user_id == current_user.id
+    ).order_by(StudyTimeEntry.seconds.desc()).all()
+
+    modules = [{"label": e.module_label, "seconds": e.seconds or 0} for e in entries]
+    total_seconds = sum(m["seconds"] for m in modules)
+
+    return {"modules": modules, "total_seconds": total_seconds}

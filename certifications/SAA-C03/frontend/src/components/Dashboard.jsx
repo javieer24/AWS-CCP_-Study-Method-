@@ -1,6 +1,6 @@
 // Dashboard.jsx — Contenedor principal del área de estudio
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Routes, Route, Link, useParams } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Quiz from './Quiz'
@@ -12,12 +12,49 @@ import LabsFloci from './LabsFloci'
 import { useAuth } from '../context/AuthContext'
 import { axios } from '../context/AuthContext'
 import { Icon } from './icons'
+import { readTimeTrackingData, clearTimeTrackingData, formatDuration } from '../hooks/useTimeTracking'
 
 // Pantalla de bienvenida del dashboard
 function Home() {
   const { user } = useAuth()
   const [downloadingPdf, setDownloadingPdf] = useState(false)
   const [pdfError, setPdfError] = useState('')
+  const [timeData, setTimeData] = useState(() => readTimeTrackingData())
+
+  // Al montar, intenta traer el total autoritativo del backend (persistido,
+  // visible cross-origin desde el portal). Si falla (backend caído, red,
+  // token vencido), se queda con lo que ya había en localStorage — nunca rompe.
+  useEffect(() => {
+    let cancelled = false
+    axios.get('/study-time')
+      .then((res) => {
+        if (cancelled) return
+        const modules = res.data?.modules || []
+        if (modules.length === 0) return
+        const merged = {}
+        modules.forEach(({ label, seconds }) => {
+          if (label && seconds > 0) merged[label] = seconds
+        })
+        setTimeData(merged)
+      })
+      .catch(() => {
+        // Fallback silencioso: se mantiene el valor leído de localStorage.
+      })
+    return () => { cancelled = true }
+  }, [])
+
+  const handleResetTimeTracking = () => {
+    const confirmed = window.confirm(
+      '¿Reiniciar las métricas de tiempo de estudio? Esto borra solo el registro local de este navegador, no se puede deshacer.'
+    )
+    if (!confirmed) return
+    clearTimeTrackingData()
+    setTimeData({})
+  }
+
+  const timeEntries = Object.entries(timeData).filter(([, seconds]) => seconds > 0)
+  const totalSeconds = timeEntries.reduce((sum, [, seconds]) => sum + seconds, 0)
+  const sortedTimeEntries = [...timeEntries].sort((a, b) => b[1] - a[1])
 
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true)
@@ -171,6 +208,60 @@ function Home() {
             <p className="text-gray-300 text-sm">{card.description}</p>
           </Link>
         ))}
+      </div>
+
+      {/* Tiempo de estudio (localStorage, solo este navegador) */}
+      <div className="mt-6 bg-gray-800 rounded-xl p-5 border border-gray-700">
+        <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+          <h3 className="text-gray-200 font-semibold flex items-center gap-2">
+            <Icon.Chart size={18} weight="regular" className="text-orange-400" aria-hidden="true" />
+            Tu tiempo de estudio
+          </h3>
+          {timeEntries.length > 0 && (
+            <button
+              onClick={handleResetTimeTracking}
+              className="text-xs text-gray-400 hover:text-red-400 border border-gray-700 hover:border-red-700 rounded-lg px-3 py-1.5 cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-800"
+            >
+              Reiniciar métricas
+            </button>
+          )}
+        </div>
+
+        {timeEntries.length === 0 ? (
+          <p className="text-gray-500 text-sm">
+            Aún no hay datos de tiempo — empieza a estudiar y vuelve aquí.
+          </p>
+        ) : (
+          <>
+            <p className="text-gray-400 text-sm mb-4">
+              Total acumulado:{' '}
+              <span className="font-data text-orange-300 font-semibold">
+                {formatDuration(totalSeconds)}
+              </span>
+            </p>
+            <div className="space-y-2">
+              {sortedTimeEntries.map(([label, seconds]) => {
+                const pct = totalSeconds > 0 ? Math.round((seconds / totalSeconds) * 100) : 0
+                return (
+                  <div key={label}>
+                    <div className="flex items-center justify-between text-sm mb-1">
+                      <span className="text-gray-300 truncate pr-2">{label}</span>
+                      <span className="font-data text-gray-400 shrink-0">
+                        {formatDuration(seconds)} · {pct}%
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-orange-500 rounded-full"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Consejos del examen */}

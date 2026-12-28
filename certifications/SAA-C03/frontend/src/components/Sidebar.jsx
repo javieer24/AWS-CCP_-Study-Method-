@@ -5,7 +5,10 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Icon } from './icons'
 
-const navItems = [
+// Ítems de navegación agrupados en dos secciones colapsables. Las rutas y
+// componentes son exactamente los mismos de antes — esto es solo una
+// reorganización visual del sidebar, no un cambio de enrutamiento.
+const teoricaItems = [
   { path: '/dashboard', label: 'Inicio', icon: Icon.Home, end: true },
   { path: '/dashboard/simulacro', label: 'Simulacro (65 preg.)', icon: Icon.Simulacro },
   { path: '/dashboard/dominio/SEC', label: 'Security (30%)', icon: Icon.Security },
@@ -14,6 +17,9 @@ const navItems = [
   { path: '/dashboard/dominio/COST', label: 'Cost Optimization (20%)', icon: Icon.Cost },
   { path: '/dashboard/flashcards', label: 'Flashcards', icon: Icon.Flashcards },
   { path: '/dashboard/plan', label: 'Plan Zero to Hero', icon: Icon.Plan },
+]
+
+const labsItems = [
   { path: '/dashboard/labs', label: 'Labs Floci (en vivo)', icon: Icon.Labs },
 ]
 
@@ -32,6 +38,12 @@ export default function Sidebar({ isOpen, onClose }) {
     const token = localStorage.getItem('token')
     const targetUrl = 'http://localhost:5173'
     window.location.href = token ? `${targetUrl}/?sso=${encodeURIComponent(token)}` : targetUrl
+  }
+
+  // Volver al portal (selector de certificaciones). Navegación simple, sin SSO:
+  // el portal tiene su propio login/sesión independiente.
+  const handleGoToPortal = () => {
+    window.location.href = 'http://localhost:3000'
   }
 
   const linkClasses = ({ isActive }) =>
@@ -78,23 +90,63 @@ export default function Sidebar({ isOpen, onClose }) {
         </div>
 
         {/* Navegación */}
-        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.end}
-              className={linkClasses}
-              onClick={onClose}
-            >
-              <item.icon size={20} weight="regular" className="shrink-0" aria-hidden="true" />
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
+        <nav className="flex-1 p-4 space-y-3 overflow-y-auto">
+          <details className="group" open>
+            <summary className="flex items-center justify-between px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 cursor-pointer select-none hover:text-gray-300">
+              <span>📖 Teórica</span>
+              <span className="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span>
+            </summary>
+            <div className="mt-1 space-y-1">
+              {teoricaItems.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.end}
+                  className={linkClasses}
+                  onClick={onClose}
+                >
+                  <item.icon size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
+          </details>
+
+          <details className="group" open>
+            <summary className="flex items-center justify-between px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 cursor-pointer select-none hover:text-gray-300">
+              <span>🧪 Labs</span>
+              <span className="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span>
+            </summary>
+            <div className="mt-1 space-y-1">
+              {labsItems.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.end}
+                  className={linkClasses}
+                  onClick={onClose}
+                >
+                  <item.icon size={20} weight="regular" className="shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
+          </details>
         </nav>
 
+        {/* Volver al portal (todas las certificaciones) */}
+        <div className="px-4 pt-2">
+          <button
+            onClick={handleGoToPortal}
+            className="w-full flex items-center gap-2 px-3 py-2 text-orange-300 hover:text-white hover:bg-orange-900/40 border border-orange-800 rounded-lg text-sm font-medium cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+          >
+            <Icon.Home size={18} weight="regular" aria-hidden="true" />
+            <span>Inicio (todas las certificaciones)</span>
+          </button>
+        </div>
+
         {/* Cambiar de certificación (SSO) */}
-        <div className="px-4 pb-2">
+        <div className="px-4 pt-2 pb-2">
           <button
             onClick={handleSwitchCert}
             className="w-full flex items-center gap-2 px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-800 border border-gray-700 rounded-lg text-sm cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"

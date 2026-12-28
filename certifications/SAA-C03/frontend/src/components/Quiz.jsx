@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { axios } from '../context/AuthContext'
 import { Icon } from './icons'
+import ServiceGraph from './ServiceGraph'
 
 // Mapa estatico para que Tailwind detecte las clases en build (evita clases dinamicas)
 const PROGRESS_BAR_COLORS = {
@@ -245,6 +246,9 @@ export default function Quiz({ endpoint, title: fallbackTitle, accentColor = 'or
                     {q.why}
                   </p>
                 )}
+                {q.serviceGraph && (
+                  <ServiceGraph nodes={q.serviceGraph.nodes} edges={q.serviceGraph.edges} />
+                )}
               </div>
             )
           })}
@@ -319,6 +323,9 @@ export default function Quiz({ endpoint, title: fallbackTitle, accentColor = 'or
               {isCorrect(qId) ? '¡Correcto!' : 'Incorrecto'}
             </p>
             <p className="text-gray-300 text-xs">{current.explanation}</p>
+            {current.serviceGraph && (
+              <ServiceGraph nodes={current.serviceGraph.nodes} edges={current.serviceGraph.edges} />
+            )}
           </div>
         )}
       </div>
