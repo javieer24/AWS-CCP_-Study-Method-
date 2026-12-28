@@ -12,14 +12,15 @@ Input format: a JSON file containing a list of objects shaped like:
 {
     "question": "...",                 # required, non-empty string
     "options": ["...", "...", "...", "..."],  # required, 4+ non-empty strings
-    "correct_index": 0,                 # required, int, 0-based index into options
+    "correct_index": 0,                 # required if multiple=false, 0-based index into options
+    "correct_indices": [0, 2],          # required if multiple=true, list of 2+ 0-based indices
     "explanation_en": "...",            # required, non-empty string
     "explanation_es": "...",            # required, non-empty string
     "domain": "SEC",                    # required, one of SEC/RES/PERF/COST
     "module": "udemy-import",           # optional, defaults to "udemy-import"
     "why": "...",                       # optional, markdown bullet explanation
     "refs": "...",                      # optional, reference link/text
-    "multiple": false                   # optional, defaults to false
+    "multiple": false                   # optional, defaults to false. Set true for "select N" questions
 }
 
 See questions_incoming/example.json for a working sample.
@@ -81,13 +82,35 @@ def validate_entry(entry, index):
     if len(options) > len(OPTION_LETTERS):
         raise ValidationError(f"entry #{index}: too many options (max {len(OPTION_LETTERS)})")
 
-    correct_index = entry.get("correct_index")
-    if not isinstance(correct_index, int) or isinstance(correct_index, bool):
-        raise ValidationError(f"entry #{index}: 'correct_index' must be an integer")
-    if not (0 <= correct_index < len(options)):
-        raise ValidationError(
-            f"entry #{index}: 'correct_index' {correct_index} out of range for {len(options)} options"
-        )
+    multiple = entry.get("multiple", False)
+    if not isinstance(multiple, bool):
+        raise ValidationError(f"entry #{index}: 'multiple' must be a boolean if provided")
+
+    if multiple:
+        correct_indices = entry.get("correct_indices")
+        if not isinstance(correct_indices, list) or len(correct_indices) < 2:
+            raise ValidationError(
+                f"entry #{index}: 'correct_indices' must be a list of 2+ integers when 'multiple' is true"
+            )
+        for ci in correct_indices:
+            if not isinstance(ci, int) or isinstance(ci, bool):
+                raise ValidationError(f"entry #{index}: every entry in 'correct_indices' must be an integer")
+            if not (0 <= ci < len(options)):
+                raise ValidationError(
+                    f"entry #{index}: 'correct_indices' value {ci} out of range for {len(options)} options"
+                )
+        if len(set(correct_indices)) != len(correct_indices):
+            raise ValidationError(f"entry #{index}: 'correct_indices' must not contain duplicates")
+        correct_index_list = sorted(set(correct_indices))
+    else:
+        correct_index = entry.get("correct_index")
+        if not isinstance(correct_index, int) or isinstance(correct_index, bool):
+            raise ValidationError(f"entry #{index}: 'correct_index' must be an integer")
+        if not (0 <= correct_index < len(options)):
+            raise ValidationError(
+                f"entry #{index}: 'correct_index' {correct_index} out of range for {len(options)} options"
+            )
+        correct_index_list = [correct_index]
 
     explanation_en = entry.get("explanation_en")
     if not isinstance(explanation_en, str) or not explanation_en.strip():
@@ -107,10 +130,6 @@ def validate_entry(entry, index):
     if not isinstance(module, str) or not module.strip():
         raise ValidationError(f"entry #{index}: 'module' must be a non-empty string if provided")
 
-    multiple = entry.get("multiple", False)
-    if not isinstance(multiple, bool):
-        raise ValidationError(f"entry #{index}: 'multiple' must be a boolean if provided")
-
     why = entry.get("why")
     if why is not None and not isinstance(why, str):
         raise ValidationError(f"entry #{index}: 'why' must be a string or null if provided")
@@ -119,10 +138,14 @@ def validate_entry(entry, index):
     if refs is not None and not isinstance(refs, str):
         raise ValidationError(f"entry #{index}: 'refs' must be a string or null if provided")
 
+    source = entry.get("source", DEFAULT_SOURCE_PY)
+    if not isinstance(source, str) or not source.strip():
+        raise ValidationError(f"entry #{index}: 'source' must be a non-empty string if provided")
+
     return {
         "question": question.strip(),
         "options": [o.strip() for o in options],
-        "correct_index": correct_index,
+        "correct_index_list": correct_index_list,
         "explanation_en": explanation_en.strip(),
         "explanation_es": explanation_es.strip(),
         "domain": domain,
@@ -130,6 +153,7 @@ def validate_entry(entry, index):
         "multiple": multiple,
         "why": why.strip() if why else None,
         "refs": refs.strip() if refs else None,
+        "source": source.strip(),
     }
 
 
@@ -156,12 +180,12 @@ def next_ids(current_questions, count):
 def build_py_dict_literal(new_id, entry):
     letters = OPTION_LETTERS[: len(entry["options"])]
     options = [{"id": letters[i], "text": entry["options"][i]} for i in range(len(entry["options"]))]
-    correct = [letters[entry["correct_index"]]]
+    correct = [letters[i] for i in entry["correct_index_list"]]
     record = {
         "id": new_id,
         "domain": entry["domain"],
         "module": entry["module"],
-        "source": DEFAULT_SOURCE_PY,
+        "source": entry.get("source", DEFAULT_SOURCE_PY),
         "question": entry["question"],
         "options": options,
         "correct": correct,
@@ -193,10 +217,11 @@ def build_js_object_literal(new_id, entry):
         f"id:{js_template_literal(new_id)}",
         f"mod:{js_template_literal(entry['module'])}",
         f"d:{js_template_literal(entry['domain'])}",
-        f"src:{js_template_literal(DEFAULT_SOURCE_JS)}",
+        f"src:{js_template_literal(entry.get('source', DEFAULT_SOURCE_JS))}",
         f"q:{js_template_literal(entry['question'])}",
         f"opts:[{opts_js}]",
-        f"c:{entry['correct_index']}",
+        f"c:[{','.join(str(i) for i in entry['correct_index_list'])}]",
+        f"multiple:{'true' if entry['multiple'] else 'false'}",
         f"expEn:{js_template_literal(entry['explanation_en'])}",
         f"expEs:{js_template_literal(entry['explanation_es'])}",
         f"why:{js_string_or_null(entry['why'])}",
