@@ -12,6 +12,8 @@
 import io
 import json
 import time
+import urllib.error
+import urllib.request
 import uuid
 import zipfile
 from typing import Any, Dict
@@ -35,6 +37,23 @@ SNS_FANOUT_QUEUE_NAME = "saa-c03-lab-fanout-queue"
 IAM_ROLE_NAME = "saa-c03-lab-role"
 CFN_STACK_NAME = "saa-c03-lab-stack"
 CFN_BUCKET_NAME = "saa-c03-lab-cfn-bucket"
+SFN_STATE_MACHINE_NAME = "saa-c03-lab-workflow"
+EVB_BUS_NAME = "saa-c03-lab-bus"
+EVB_RULE_NAME = "saa-c03-lab-rule"
+EVB_QUEUE_NAME = "saa-c03-lab-events-queue"
+SECRET_NAME = "saa-c03-lab-secret"
+EC2_ROLE_NAME = "saa-c03-lab-ec2-role"
+EC2_INSTANCE_PROFILE_NAME = "saa-c03-lab-ec2-profile"
+EC2_IMAGE_ID = "ami-alpine"  # catálogo Floci: imagen mínima y rápida de arrancar
+EC2_INSTANCE_TYPE = "t2.micro"
+APIGW_NAME = "saa-c03-lab-api"
+APIGW_STAGE = "demo"
+KMS_ALIAS_NAME = "alias/saa-c03-lab-key"
+CW_NAMESPACE = "SAAC03Lab"
+CW_METRIC_NAME = "ErrorCount"
+CW_ALARM_NAME = "saa-c03-lab-alarm"
+R53_ZONE_NAME = "saa-c03-lab.internal"
+R53_RECORD_NAME = "app.saa-c03-lab.internal"
 
 
 class FlociUnavailableError(Exception):
@@ -579,3 +598,676 @@ def run_cloudformation_demo() -> Dict[str, Any]:
     steps.append({"step": "cleanup", "final_status": final_status})
 
     return {"demo": "cloudformation", "steps": steps}
+
+
+# ─── Step Functions: workflow secuencial real, historial de transiciones ──
+
+@_wrap_errors
+def run_step_functions_demo() -> Dict[str, Any]:
+    """Crea una state machine Standard de 3 estados (Validate → Process →
+    Notify, todos Pass states), arranca una ejecución real, hace poll hasta
+    SUCCEEDED y devuelve el historial real de transiciones (nombres de
+    estado + timestamps) tal cual lo entrega Floci. Limpia la state
+    machine al final."""
+    sfn = _client("stepfunctions")
+    steps = []
+
+    definition = {
+        "Comment": "Workflow demo SAA-C03: validar -> procesar -> notificar",
+        "StartAt": "Validate",
+        "States": {
+            "Validate": {
+                "Type": "Pass",
+                "Result": {"status": "validado"},
+                "ResultPath": "$.validate",
+                "Next": "Process",
+            },
+            "Process": {
+                "Type": "Pass",
+                "Result": {"status": "procesado"},
+                "ResultPath": "$.process",
+                "Next": "Notify",
+            },
+            "Notify": {
+                "Type": "Pass",
+                "Result": {"status": "notificado"},
+                "ResultPath": "$.notify",
+                "End": True,
+            },
+        },
+    }
+
+    try:
+        existing = sfn.list_state_machines().get("stateMachines", [])
+        for sm in existing:
+            if sm["name"] == SFN_STATE_MACHINE_NAME:
+                sfn.delete_state_machine(stateMachineArn=sm["stateMachineArn"])
+    except Exception:
+        pass
+
+    created = sfn.create_state_machine(
+        name=SFN_STATE_MACHINE_NAME,
+        definition=json.dumps(definition),
+        roleArn="arn:aws:iam::000000000000:role/sfn-lab-role",
+        type="STANDARD",
+    )
+    state_machine_arn = created["stateMachineArn"]
+    steps.append({"step": "create_state_machine", "state_machine_arn": state_machine_arn})
+
+    execution = sfn.start_execution(
+        stateMachineArn=state_machine_arn,
+        input=json.dumps({"pedido_id": "saa-c03-demo-1"}),
+    )
+    execution_arn = execution["executionArn"]
+    steps.append({"step": "start_execution", "execution_arn": execution_arn})
+
+    final_status = "RUNNING"
+    for _ in range(20):
+        desc = sfn.describe_execution(executionArn=execution_arn)
+        final_status = desc["status"]
+        if final_status in ("SUCCEEDED", "FAILED", "TIMED_OUT", "ABORTED"):
+            output = desc.get("output")
+            break
+        time.sleep(0.3)
+    else:
+        output = None
+    steps.append({"step": "poll_execution", "status": final_status, "output": output})
+
+    history = sfn.get_execution_history(executionArn=execution_arn, maxResults=50)
+    transitions = []
+    for event in history.get("events", []):
+        etype = event["type"]
+        if etype in ("PassStateEntered", "PassStateExited", "ExecutionStarted", "ExecutionSucceeded"):
+            state_name = None
+            details = event.get("stateEnteredEventDetails") or event.get("stateExitedEventDetails")
+            if details:
+                state_name = details.get("name")
+            transitions.append({
+                "type": etype,
+                "state": state_name,
+                "timestamp": str(event["timestamp"]),
+            })
+    steps.append({"step": "execution_history", "transitions": transitions})
+
+    sfn.delete_state_machine(stateMachineArn=state_machine_arn)
+    steps.append({"step": "cleanup", "ok": True})
+
+    return {"demo": "step_functions", "steps": steps}
+
+
+# ─── EventBridge: bus + regla con patrón + target SQS — solo lo que ─────────
+# ─── matchea el patrón llega a destino ─────────────────────────────────────
+
+@_wrap_errors
+def run_eventbridge_demo() -> Dict[str, Any]:
+    """Crea un event bus personalizado, una regla con un patrón de evento
+    que filtra por 'detail-type', y como target una cola SQS. Publica un
+    evento que SÍ matchea el patrón y otro que NO matchea, y muestra que
+    solo el evento que matchea llega realmente a la cola. Limpia bus,
+    regla y cola al final."""
+    events = _client("events")
+    sqs = _client("sqs")
+    steps = []
+
+    try:
+        events.create_event_bus(Name=EVB_BUS_NAME)
+    except ClientError:
+        pass
+    steps.append({"step": "create_event_bus", "bus_name": EVB_BUS_NAME})
+
+    queue = sqs.create_queue(QueueName=EVB_QUEUE_NAME)
+    queue_url = queue["QueueUrl"]
+    queue_arn = sqs.get_queue_attributes(
+        QueueUrl=queue_url, AttributeNames=["QueueArn"]
+    )["Attributes"]["QueueArn"]
+    steps.append({"step": "create_queue", "queue_url": queue_url, "queue_arn": queue_arn})
+
+    policy = {
+        "Version": "2012-10-17",
+        "Statement": [{
+            "Effect": "Allow",
+            "Principal": {"Service": "events.amazonaws.com"},
+            "Action": "sqs:SendMessage",
+            "Resource": queue_arn,
+        }],
+    }
+    sqs.set_queue_attributes(QueueUrl=queue_url, Attributes={"Policy": json.dumps(policy)})
+
+    event_pattern = {"source": ["saa.c03.lab"], "detail-type": ["PedidoCreado"]}
+    events.put_rule(
+        Name=EVB_RULE_NAME,
+        EventBusName=EVB_BUS_NAME,
+        EventPattern=json.dumps(event_pattern),
+        State="ENABLED",
+    )
+    steps.append({"step": "put_rule", "rule_name": EVB_RULE_NAME, "pattern": event_pattern})
+
+    events.put_targets(
+        Rule=EVB_RULE_NAME,
+        EventBusName=EVB_BUS_NAME,
+        Targets=[{"Id": "saa-c03-lab-target", "Arn": queue_arn}],
+    )
+    steps.append({"step": "put_targets", "target": "sqs:" + EVB_QUEUE_NAME})
+
+    matching_event = {
+        "Source": "saa.c03.lab",
+        "DetailType": "PedidoCreado",
+        "Detail": json.dumps({"pedido_id": "saa-c03-demo-1", "monto": 250}),
+        "EventBusName": EVB_BUS_NAME,
+    }
+    non_matching_event = {
+        "Source": "saa.c03.lab",
+        "DetailType": "PedidoCancelado",  # No matchea el patrón de la regla
+        "Detail": json.dumps({"pedido_id": "saa-c03-demo-2"}),
+        "EventBusName": EVB_BUS_NAME,
+    }
+    put_resp = events.put_events(Entries=[matching_event, non_matching_event])
+    steps.append({
+        "step": "put_events",
+        "sent": [
+            {"detail_type": "PedidoCreado", "matches_pattern": True},
+            {"detail_type": "PedidoCancelado", "matches_pattern": False},
+        ],
+        "failed_entry_count": put_resp.get("FailedEntryCount", 0),
+    })
+
+    received = []
+    for _ in range(6):
+        resp = sqs.receive_message(QueueUrl=queue_url, MaxNumberOfMessages=10, WaitTimeSeconds=1)
+        for msg in resp.get("Messages", []):
+            received.append(json.loads(msg["Body"]))
+            sqs.delete_message(QueueUrl=queue_url, ReceiptHandle=msg["ReceiptHandle"])
+        if received:
+            break
+        time.sleep(0.4)
+
+    arrived_detail_types = []
+    for msg in received:
+        detail_type = msg.get("detail-type") or msg.get("DetailType")
+        arrived_detail_types.append(detail_type)
+    steps.append({
+        "step": "receive_from_queue",
+        "arrived_detail_types": arrived_detail_types,
+        "only_matching_arrived": arrived_detail_types == ["PedidoCreado"],
+    })
+
+    try:
+        events.remove_targets(Rule=EVB_RULE_NAME, EventBusName=EVB_BUS_NAME, Ids=["saa-c03-lab-target"])
+        events.delete_rule(Name=EVB_RULE_NAME, EventBusName=EVB_BUS_NAME)
+        events.delete_event_bus(Name=EVB_BUS_NAME)
+        sqs.delete_queue(QueueUrl=queue_url)
+        steps.append({"step": "cleanup", "ok": True})
+    except Exception as exc:
+        steps.append({"step": "cleanup", "ok": False, "error": str(exc)})
+
+    return {"demo": "eventbridge", "steps": steps}
+
+
+# ─── Secrets Manager: crear, leer, rotar manualmente (nueva versión) ──────
+
+@_wrap_errors
+def run_secrets_manager_demo() -> Dict[str, Any]:
+    """Crea un secreto (credenciales de BD simuladas), lo recupera,
+    rota su valor con put_secret_value (nueva versión AWSCURRENT) y
+    muestra el cambio de versión real. Patrón de examen: usar Secrets
+    Manager en vez de credenciales hardcodeadas. Limpia el secreto
+    al final (con eliminación forzada, sin ventana de recuperación)."""
+    sm = _client("secretsmanager")
+    steps = []
+
+    try:
+        sm.delete_secret(SecretId=SECRET_NAME, ForceDeleteWithoutRecovery=True)
+    except Exception:
+        pass
+
+    initial_value = {"username": "admin", "password": "demo-pwd-v1"}
+    created = sm.create_secret(Name=SECRET_NAME, SecretString=json.dumps(initial_value))
+    secret_arn = created["ARN"]
+    initial_version_id = created["VersionId"]
+    steps.append({"step": "create_secret", "secret_arn": secret_arn, "version_id": initial_version_id})
+
+    fetched = sm.get_secret_value(SecretId=SECRET_NAME)
+    steps.append({
+        "step": "get_secret_value",
+        "version_id": fetched["VersionId"],
+        "secret_value": json.loads(fetched["SecretString"]),
+    })
+
+    rotated_value = {"username": "admin", "password": "demo-pwd-v2-rotada"}
+    rotated = sm.put_secret_value(
+        SecretId=SECRET_NAME,
+        SecretString=json.dumps(rotated_value),
+        VersionStages=["AWSCURRENT"],
+    )
+    rotated_version_id = rotated["VersionId"]
+    steps.append({
+        "step": "put_secret_value_rotate",
+        "new_version_id": rotated_version_id,
+        "version_changed": rotated_version_id != initial_version_id,
+    })
+
+    fetched_after = sm.get_secret_value(SecretId=SECRET_NAME)
+    steps.append({
+        "step": "get_secret_value_after_rotation",
+        "version_id": fetched_after["VersionId"],
+        "secret_value": json.loads(fetched_after["SecretString"]),
+    })
+
+    sm.delete_secret(SecretId=SECRET_NAME, ForceDeleteWithoutRecovery=True)
+    steps.append({"step": "cleanup", "ok": True})
+
+    return {"demo": "secrets_manager", "steps": steps}
+
+
+# ─── EC2: instancia real en Docker + rol IAM vía instance profile ──────────
+
+@_wrap_errors
+def run_ec2_demo() -> Dict[str, Any]:
+    """Crea un rol IAM + instance profile, lanza una instancia EC2 (Floci
+    corre cada instancia como un contenedor Docker real), espera a que
+    quede 'running', y muestra el campo IamInstanceProfile real devuelto
+    por describe_instances — el concepto de examen 'rol de instancia EC2
+    vs credenciales hardcodeadas'. Floci expone IMDS (169.254.169.254)
+    dentro del propio contenedor de la instancia, un flujo de red interno
+    al que este proceso backend no tiene ruta directa; por eso la demo
+    se limita a lo verificable por API: el instance profile realmente
+    adjunto a la instancia en vuelo, en vez de fabricar una respuesta de
+    credenciales temporales. Termina la instancia y limpia el rol al final."""
+    iam = _client("iam")
+    ec2 = boto3.client(
+        "ec2",
+        endpoint_url=FLOCI_ENDPOINT,
+        region_name=REGION,
+        config=BotoConfig(connect_timeout=3, read_timeout=60, retries={"max_attempts": 1}),
+        **DUMMY_CREDS,
+    )
+    steps = []
+
+    # Limpieza previa por si quedó algo de una corrida anterior.
+    try:
+        iam.remove_role_from_instance_profile(
+            InstanceProfileName=EC2_INSTANCE_PROFILE_NAME, RoleName=EC2_ROLE_NAME
+        )
+    except Exception:
+        pass
+    try:
+        iam.delete_instance_profile(InstanceProfileName=EC2_INSTANCE_PROFILE_NAME)
+    except Exception:
+        pass
+    try:
+        iam.detach_role_policy(
+            RoleName=EC2_ROLE_NAME, PolicyArn="arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"
+        )
+    except Exception:
+        pass
+    try:
+        iam.delete_role(RoleName=EC2_ROLE_NAME)
+    except Exception:
+        pass
+
+    trust_policy = {
+        "Version": "2012-10-17",
+        "Statement": [{
+            "Effect": "Allow",
+            "Principal": {"Service": "ec2.amazonaws.com"},
+            "Action": "sts:AssumeRole",
+        }],
+    }
+    role = iam.create_role(
+        RoleName=EC2_ROLE_NAME,
+        AssumeRolePolicyDocument=json.dumps(trust_policy),
+        Description="Rol demo SAA-C03 via Floci, para instance profile de EC2",
+    )
+    role_arn = role["Role"]["Arn"]
+    policy_arn = "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"
+    iam.attach_role_policy(RoleName=EC2_ROLE_NAME, PolicyArn=policy_arn)
+    steps.append({"step": "create_role", "role_arn": role_arn, "attached_policy": policy_arn})
+
+    profile = iam.create_instance_profile(InstanceProfileName=EC2_INSTANCE_PROFILE_NAME)
+    profile_arn = profile["InstanceProfile"]["Arn"]
+    iam.add_role_to_instance_profile(
+        InstanceProfileName=EC2_INSTANCE_PROFILE_NAME, RoleName=EC2_ROLE_NAME
+    )
+    steps.append({"step": "create_instance_profile", "instance_profile_arn": profile_arn})
+
+    # El profile tarda un instante en estar listo para asociarse a una instancia.
+    time.sleep(1)
+
+    run = ec2.run_instances(
+        ImageId=EC2_IMAGE_ID,
+        InstanceType=EC2_INSTANCE_TYPE,
+        MinCount=1,
+        MaxCount=1,
+        IamInstanceProfile={"Name": EC2_INSTANCE_PROFILE_NAME},
+    )
+    instance_id = run["Instances"][0]["InstanceId"]
+    steps.append({
+        "step": "run_instances",
+        "instance_id": instance_id,
+        "image_id": EC2_IMAGE_ID,
+        "instance_type": EC2_INSTANCE_TYPE,
+    })
+
+    state = "pending"
+    iam_profile_field = None
+    for _ in range(40):
+        desc = ec2.describe_instances(InstanceIds=[instance_id])
+        instance = desc["Reservations"][0]["Instances"][0]
+        state = instance["State"]["Name"]
+        iam_profile_field = instance.get("IamInstanceProfile")
+        if state == "running":
+            break
+        time.sleep(1)
+    steps.append({
+        "step": "wait_running",
+        "state": state,
+        "iam_instance_profile": iam_profile_field,
+    })
+
+    terminate = ec2.terminate_instances(InstanceIds=[instance_id])
+    term_state = terminate["TerminatingInstances"][0]["CurrentState"]["Name"]
+    for _ in range(20):
+        if term_state == "terminated":
+            break
+        time.sleep(1)
+        desc = ec2.describe_instances(InstanceIds=[instance_id])
+        term_state = desc["Reservations"][0]["Instances"][0]["State"]["Name"]
+    steps.append({"step": "terminate_instances", "final_state": term_state})
+
+    try:
+        iam.remove_role_from_instance_profile(
+            InstanceProfileName=EC2_INSTANCE_PROFILE_NAME, RoleName=EC2_ROLE_NAME
+        )
+        iam.delete_instance_profile(InstanceProfileName=EC2_INSTANCE_PROFILE_NAME)
+        iam.detach_role_policy(RoleName=EC2_ROLE_NAME, PolicyArn=policy_arn)
+        iam.delete_role(RoleName=EC2_ROLE_NAME)
+        steps.append({"step": "cleanup", "ok": True})
+    except Exception as exc:
+        steps.append({"step": "cleanup", "ok": False, "error": str(exc)})
+
+    return {"demo": "ec2", "steps": steps}
+
+
+# ─── API Gateway: REST API con integración MOCK, deploy e invocación real ──
+
+@_wrap_errors
+def run_api_gateway_demo() -> Dict[str, Any]:
+    """Crea una REST API con un recurso /demo y método GET con integración
+    MOCK (sin Lambda), la despliega a un stage y la invoca de verdad contra
+    el endpoint execute-api que Floci expone en localhost:4566. Muestra la
+    respuesta real devuelta por el gateway. Limpia la API al final."""
+    apigw = _client("apigateway")
+    steps = []
+
+    # Limpieza previa: borra cualquier API de corridas anteriores con el mismo nombre.
+    try:
+        existing = apigw.get_rest_apis().get("items", [])
+        for api in existing:
+            if api.get("name") == APIGW_NAME:
+                apigw.delete_rest_api(restApiId=api["id"])
+    except Exception:
+        pass
+
+    api = apigw.create_rest_api(name=APIGW_NAME, description="Demo SAA-C03 via Floci: REST API con integración MOCK")
+    api_id = api["id"]
+    steps.append({"step": "create_rest_api", "api_id": api_id, "name": APIGW_NAME})
+
+    resources = apigw.get_resources(restApiId=api_id)
+    root_id = next(r["id"] for r in resources["items"] if r["path"] == "/")
+
+    resource = apigw.create_resource(restApiId=api_id, parentId=root_id, pathPart="demo")
+    resource_id = resource["id"]
+    steps.append({"step": "create_resource", "path": "/demo", "resource_id": resource_id})
+
+    apigw.put_method(
+        restApiId=api_id, resourceId=resource_id, httpMethod="GET", authorizationType="NONE"
+    )
+    apigw.put_integration(
+        restApiId=api_id,
+        resourceId=resource_id,
+        httpMethod="GET",
+        type="MOCK",
+        requestTemplates={"application/json": '{"statusCode": 200}'},
+    )
+    steps.append({"step": "put_method_and_mock_integration", "http_method": "GET", "integration_type": "MOCK"})
+
+    response_body = {"message": "Hola desde API Gateway (integración MOCK) via Floci", "exam_topic": "resource policies / method de API Gateway"}
+    apigw.put_method_response(
+        restApiId=api_id, resourceId=resource_id, httpMethod="GET", statusCode="200"
+    )
+    apigw.put_integration_response(
+        restApiId=api_id,
+        resourceId=resource_id,
+        httpMethod="GET",
+        statusCode="200",
+        responseTemplates={"application/json": json.dumps(response_body)},
+    )
+    steps.append({"step": "put_method_response_and_integration_response", "status_code": "200"})
+
+    apigw.create_deployment(restApiId=api_id, stageName=APIGW_STAGE)
+    invoke_url = f"{FLOCI_ENDPOINT}/restapis/{api_id}/{APIGW_STAGE}/_user_request_/demo"
+    steps.append({"step": "create_deployment", "stage": APIGW_STAGE, "invoke_url": invoke_url})
+
+    try:
+        with urllib.request.urlopen(invoke_url, timeout=10) as resp:
+            status_code = resp.status
+            body = resp.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        status_code = exc.code
+        body = exc.read().decode("utf-8", errors="replace")
+    steps.append({
+        "step": "invoke_real_request",
+        "status_code": status_code,
+        "response_body": body,
+    })
+
+    apigw.delete_rest_api(restApiId=api_id)
+    steps.append({"step": "cleanup", "ok": True})
+
+    return {"demo": "api_gateway", "steps": steps}
+
+
+# ─── KMS: clave simétrica real, cifrado/descifrado, alias, rotación ───────
+
+@_wrap_errors
+def run_kms_demo() -> Dict[str, Any]:
+    """Crea una clave KMS simétrica (AES-256-GCM real en Floci), cifra un
+    texto plano pequeño, lo descifra y muestra que el round-trip es exacto
+    (el concepto de examen 'KMS: envelope encryption, no se expone la
+    clave'). Crea un alias amigable y activa/consulta la rotación
+    automática real de la clave. Floci no permite borrar una clave KMS de
+    forma inmediata (igual que AWS real): en vez de eso se programa su
+    eliminación con la ventana mínima de 7 días (schedule_key_deletion),
+    que es inofensiva en un emulador local de un solo uso — no se intenta
+    forzar un borrado inmediato que no existe en la API real."""
+    kms = _client("kms")
+    steps = []
+
+    try:
+        kms.delete_alias(AliasName=KMS_ALIAS_NAME)
+    except Exception:
+        pass
+
+    created = kms.create_key(Description="Clave demo SAA-C03 via Floci (envelope encryption)")
+    key_id = created["KeyMetadata"]["KeyId"]
+    key_arn = created["KeyMetadata"]["Arn"]
+    steps.append({"step": "create_key", "key_id": key_id, "key_arn": key_arn})
+
+    plaintext = b"Secreto de examen SAA-C03: 123-456"
+    ciphertext = kms.encrypt(KeyId=key_id, Plaintext=plaintext)["CiphertextBlob"]
+    steps.append({"step": "encrypt", "ciphertext_bytes": len(ciphertext)})
+
+    decrypted = kms.decrypt(CiphertextBlob=ciphertext)["Plaintext"]
+    steps.append({
+        "step": "decrypt",
+        "roundtrip_ok": decrypted == plaintext,
+        "plaintext": decrypted.decode("utf-8", errors="replace"),
+    })
+
+    kms.create_alias(AliasName=KMS_ALIAS_NAME, TargetKeyId=key_id)
+    steps.append({"step": "create_alias", "alias": KMS_ALIAS_NAME})
+
+    kms.enable_key_rotation(KeyId=key_id)
+    rotation = kms.get_key_rotation_status(KeyId=key_id)
+    steps.append({
+        "step": "key_rotation_status",
+        "rotation_enabled": rotation.get("KeyRotationEnabled"),
+        "rotation_period_days": rotation.get("RotationPeriodInDays"),
+    })
+
+    kms.delete_alias(AliasName=KMS_ALIAS_NAME)
+    deletion = kms.schedule_key_deletion(KeyId=key_id, PendingWindowInDays=7)
+    steps.append({
+        "step": "schedule_key_deletion",
+        "pending_window_days": 7,
+        "deletion_date": str(deletion.get("DeletionDate")),
+        "note": "KMS no permite borrado inmediato (ni en AWS real ni en Floci); se programa con la ventana mínima de 7 días.",
+    })
+
+    return {"demo": "kms", "steps": steps}
+
+
+# ─── CloudWatch: métrica custom + alarma real que transiciona a ALARM ─────
+
+@_wrap_errors
+def run_cloudwatch_demo() -> Dict[str, Any]:
+    """Publica una métrica custom, crea una alarma con un umbral que el
+    propio dato publicado rompe, y hace poll sobre describe_alarms para
+    mostrar la transición REAL de estado (OK/INSUFFICIENT_DATA -> ALARM)
+    que el evaluador de alarmas de Floci ejecuta cada ~10s — no se simula
+    ninguna transición que no ocurra de verdad. Limpia la alarma al final."""
+    cw = _client("cloudwatch")
+    steps = []
+
+    try:
+        cw.delete_alarms(AlarmNames=[CW_ALARM_NAME])
+    except Exception:
+        pass
+
+    cw.put_metric_data(
+        Namespace=CW_NAMESPACE,
+        MetricData=[{"MetricName": CW_METRIC_NAME, "Value": 42, "Unit": "Count"}],
+    )
+    steps.append({"step": "put_metric_data", "namespace": CW_NAMESPACE, "metric": CW_METRIC_NAME, "value": 42})
+
+    cw.put_metric_alarm(
+        AlarmName=CW_ALARM_NAME,
+        Namespace=CW_NAMESPACE,
+        MetricName=CW_METRIC_NAME,
+        Statistic="Sum",
+        Period=10,
+        EvaluationPeriods=1,
+        Threshold=10,
+        ComparisonOperator="GreaterThanThreshold",
+        TreatMissingData="notBreaching",
+    )
+    steps.append({
+        "step": "put_metric_alarm",
+        "alarm": CW_ALARM_NAME,
+        "threshold": 10,
+        "comparison": "GreaterThanThreshold",
+    })
+
+    transitions = []
+    final_state = "UNKNOWN"
+    for _ in range(20):
+        desc = cw.describe_alarms(AlarmNames=[CW_ALARM_NAME])["MetricAlarms"][0]
+        state = desc["StateValue"]
+        if not transitions or transitions[-1]["state"] != state:
+            transitions.append({"state": state, "reason": desc.get("StateReason")})
+        final_state = state
+        if state == "ALARM":
+            break
+        time.sleep(2)
+    steps.append({
+        "step": "poll_alarm_state",
+        "observed_transitions": transitions,
+        "final_state": final_state,
+        "note": "Transición real observada contra el evaluador de alarmas de Floci (periodo de evaluación de 10s), sin simulación.",
+    })
+
+    cw.delete_alarms(AlarmNames=[CW_ALARM_NAME])
+    steps.append({"step": "cleanup", "ok": True})
+
+    return {"demo": "cloudwatch", "steps": steps}
+
+
+# ─── Route 53: zona privada, registro A, lectura real, cleanup ────────────
+
+@_wrap_errors
+def run_route53_demo() -> Dict[str, Any]:
+    """Crea una hosted zone privada asociada a la VPC por defecto, crea un
+    registro A, lo lee de vuelta con list_resource_record_sets (prueba de
+    que el registro existe y es consultable vía API) y limpia el registro
+    y la zona al final. No se demuestran políticas de enrutamiento
+    (weighted/failover): son un concepto de configuración, no algo que
+    tenga sentido ejecutar en vivo contra un único registro simple."""
+    r53 = _client("route53")
+    ec2 = _client("ec2")
+    steps = []
+
+    default_vpc = ec2.describe_vpcs(Filters=[{"Name": "is-default", "Values": ["true"]}])["Vpcs"]
+    if not default_vpc:
+        default_vpc = ec2.describe_vpcs()["Vpcs"]
+    vpc_id = default_vpc[0]["VpcId"]
+    steps.append({"step": "find_default_vpc", "vpc_id": vpc_id})
+
+    # Limpieza previa por si quedó algo de una corrida anterior.
+    try:
+        existing = r53.list_hosted_zones().get("HostedZones", [])
+        for z in existing:
+            if z["Name"].rstrip(".") == R53_ZONE_NAME:
+                zid = z["Id"]
+                recs = r53.list_resource_record_sets(HostedZoneId=zid)["ResourceRecordSets"]
+                for rr in recs:
+                    if rr["Type"] not in ("NS", "SOA"):
+                        r53.change_resource_record_sets(
+                            HostedZoneId=zid,
+                            ChangeBatch={"Changes": [{"Action": "DELETE", "ResourceRecordSet": rr}]},
+                        )
+                r53.delete_hosted_zone(Id=zid)
+    except Exception:
+        pass
+
+    created = r53.create_hosted_zone(
+        Name=R53_ZONE_NAME,
+        CallerReference=str(uuid.uuid4()),
+        VPC={"VPCRegion": REGION, "VPCId": vpc_id},
+        HostedZoneConfig={"Comment": "Zona privada demo SAA-C03 via Floci", "PrivateZone": True},
+    )
+    zone_id = created["HostedZone"]["Id"]
+    steps.append({
+        "step": "create_private_hosted_zone",
+        "zone_id": zone_id,
+        "zone_name": R53_ZONE_NAME,
+        "private": created["HostedZone"].get("Config", {}).get("PrivateZone"),
+    })
+
+    record = {
+        "Name": R53_RECORD_NAME,
+        "Type": "A",
+        "TTL": 60,
+        "ResourceRecords": [{"Value": "10.0.0.5"}],
+    }
+    r53.change_resource_record_sets(
+        HostedZoneId=zone_id,
+        ChangeBatch={"Changes": [{"Action": "CREATE", "ResourceRecordSet": record}]},
+    )
+    steps.append({"step": "create_a_record", "name": R53_RECORD_NAME, "value": "10.0.0.5"})
+
+    listing = r53.list_resource_record_sets(HostedZoneId=zone_id)["ResourceRecordSets"]
+    found = next((rr for rr in listing if rr["Name"].rstrip(".") == R53_RECORD_NAME), None)
+    steps.append({
+        "step": "list_resource_record_sets",
+        "record_found": found is not None,
+        "resolved_value": found["ResourceRecords"][0]["Value"] if found else None,
+    })
+
+    r53.change_resource_record_sets(
+        HostedZoneId=zone_id,
+        ChangeBatch={"Changes": [{"Action": "DELETE", "ResourceRecordSet": record}]},
+    )
+    r53.delete_hosted_zone(Id=zone_id)
+    steps.append({"step": "cleanup", "ok": True})
+
+    return {"demo": "route53", "steps": steps}

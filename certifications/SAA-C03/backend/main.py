@@ -859,3 +859,51 @@ def labs_floci_iam_sts(_user: User = Depends(get_current_user)):
 def labs_floci_cloudformation(_user: User = Depends(get_current_user)):
     """Demo en vivo: stack de CloudFormation con un bucket S3, deploy y cleanup."""
     return _run_lab(floci_labs.run_cloudformation_demo)
+
+
+@app.post("/labs/floci/step-functions")
+def labs_floci_step_functions(_user: User = Depends(get_current_user)):
+    """Demo en vivo: state machine de 3 estados (Validate→Process→Notify), ejecución real y su historial de transiciones."""
+    return _run_lab(floci_labs.run_step_functions_demo)
+
+
+@app.post("/labs/floci/eventbridge")
+def labs_floci_eventbridge(_user: User = Depends(get_current_user)):
+    """Demo en vivo: event bus + regla con patrón + target SQS; solo el evento que matchea el patrón llega a la cola."""
+    return _run_lab(floci_labs.run_eventbridge_demo)
+
+
+@app.post("/labs/floci/secrets-manager")
+def labs_floci_secrets_manager(_user: User = Depends(get_current_user)):
+    """Demo en vivo: crear un secreto, leerlo, rotarlo (nueva versión) y mostrar el cambio real de versión."""
+    return _run_lab(floci_labs.run_secrets_manager_demo)
+
+
+@app.post("/labs/floci/ec2")
+def labs_floci_ec2(_user: User = Depends(get_current_user)):
+    """Demo en vivo: instancia EC2 (contenedor Docker real en Floci) con un rol IAM vía instance profile, running y terminate."""
+    return _run_lab(floci_labs.run_ec2_demo)
+
+
+@app.post("/labs/floci/api-gateway")
+def labs_floci_api_gateway(_user: User = Depends(get_current_user)):
+    """Demo en vivo: REST API con integración MOCK, deploy a un stage e invocación real contra el endpoint execute-api."""
+    return _run_lab(floci_labs.run_api_gateway_demo)
+
+
+@app.post("/labs/floci/kms")
+def labs_floci_kms(_user: User = Depends(get_current_user)):
+    """Demo en vivo: clave KMS simétrica real, cifrado/descifrado (envelope encryption), alias y rotación."""
+    return _run_lab(floci_labs.run_kms_demo)
+
+
+@app.post("/labs/floci/cloudwatch")
+def labs_floci_cloudwatch(_user: User = Depends(get_current_user)):
+    """Demo en vivo: métrica custom + alarma con transición real de estado observada via describe_alarms."""
+    return _run_lab(floci_labs.run_cloudwatch_demo)
+
+
+@app.post("/labs/floci/route53")
+def labs_floci_route53(_user: User = Depends(get_current_user)):
+    """Demo en vivo: hosted zone privada, registro A, lectura real del registro y cleanup."""
+    return _run_lab(floci_labs.run_route53_demo)

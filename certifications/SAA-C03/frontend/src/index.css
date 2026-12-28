@@ -45,6 +45,42 @@ textarea:focus-visible,
   border-radius: 0.375rem;
 }
 
+/* Animaciones de los labs Floci (SQS FIFO, Kinesis, S3) — visualizan datos
+   reales devueltos por el backend, no son decorativas. Usan animation-fill-mode:
+   forwards para quedarse en el estado final, y la regla de prefers-reduced-motion
+   de abajo las deja casi instantáneas (0.001ms) sin romper el estado final. */
+@keyframes labs-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes labs-fade-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes labs-fly-in-x {
+  from { opacity: 0; transform: translateX(-36px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes labs-pulse-scale {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+@keyframes labs-arrow-grow {
+  from { opacity: 0; transform: scaleX(0.2); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+.labs-anim-item {
+  opacity: 0;
+  animation-fill-mode: forwards;
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 /* Respeta la preferencia de movimiento reducido del usuario */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -54,5 +90,13 @@ textarea:focus-visible,
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Las animaciones de los labs Floci usan animation-delay para escalonar
+     la secuencia (p.ej. orden real de SQS/Kinesis). Con movimiento reducido
+     eliminamos también el delay para que el estado final se vea de golpe,
+     en vez de seguir revelándose en secuencia. */
+  .labs-anim-item {
+    animation-delay: 0s !important;
   }
 }

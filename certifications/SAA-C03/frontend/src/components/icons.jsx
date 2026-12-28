@@ -36,6 +36,14 @@ import {
   BookOpen,
   Confetti,
   CheckSquare,
+  FlowArrow,
+  Broadcast,
+  LockKey,
+  HardDrives,
+  Path,
+  Vault,
+  Gauge,
+  Globe,
 } from '@phosphor-icons/react'
 
 // Iconos de dominio del examen (nav, tarjetas de dashboard, plan de estudio).
@@ -81,4 +89,12 @@ export const Icon = {
   Book: BookOpen,
   Confetti,
   CheckSquare,
+  Workflow: FlowArrow,
+  Bus: Broadcast,
+  Secret: LockKey,
+  Server: HardDrives,
+  Route: Path,
+  Vault,
+  Alarm: Gauge,
+  Dns: Globe,
 }
