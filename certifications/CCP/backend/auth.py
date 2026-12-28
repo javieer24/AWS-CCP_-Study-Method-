@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Configuración de JWT
-JWT_SECRET = os.getenv("JWT_SECRET", "clave_secreta_insegura_cambiar_en_produccion")
+JWT_SECRET = os.environ["JWT_SECRET"]  # falla al iniciar si no está definido en .env
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 24  # Token válido por 24 horas
 

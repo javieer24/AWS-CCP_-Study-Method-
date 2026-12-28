@@ -1,5 +1,4 @@
-# Contexto del Proyecto — AWS CCP Study App
-> Documento para retomar el trabajo en nueva sesión de Claude Code.
+# AWS CCP (CLF-C02) — Study Method
 > Última actualización: 2026-05-14
 
 ---
@@ -236,20 +235,3 @@ aws --endpoint-url=http://localhost:4566 s3 ls
 - 112 flashcards (ids 1–112) cubriendo D1, D2, D3, D4
 - 160 preguntas simulacro (ids 1–160) con explicaciones
 - 9 secciones de repaso rápido actualizadas con todos los servicios
-
----
-
-## Contexto para Claude en nueva sesión
-
-> Si eres Claude y estás leyendo esto: Este es el proyecto de estudio de Javier para el
-> examen AWS CCP (CLF-C02). Lleva 2 intentos fallidos (639 y 657 puntos, necesita 700).
->
-> El método de trabajo es: teoría del servicio → lab en Floci → añadir flashcards y
-> preguntas al archivo `aws-ccp-study.html` → actualizar memoria.
->
-> Hemos cubierto 69 servicios. Faltan 15. Estamos empezando por los más difíciles.
-> Los últimos cubiertos fueron Control Tower y Security Hub (2026-05-14).
->
-> El siguiente paso es cubrir los 15 restantes y luego construir una app Flask.
-> Javier estudia en español. Es desarrollador con conocimientos técnicos.
-> Docker/Floci ya está configurado. Todo el contexto técnico está en este archivo.
