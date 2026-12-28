@@ -18,6 +18,7 @@ from models import AccessRequest, User, LoginAttempt
 from auth import hash_password, verify_password, create_access_token, decode_token
 from email_service import notify_admin_new_request, notify_user_approved
 from content_data import QUESTIONS_DATA, FLASHCARDS_DATA
+import floci_labs
 
 load_dotenv()
 
@@ -112,8 +113,34 @@ def get_current_user(
             detail="Token invalido o expirado"
         )
 
-    user_id = payload.get("sub")
-    user = db.query(User).filter(User.id == int(user_id)).first()
+    email = payload.get("email")
+    user = None
+    if email:
+        # SSO entre apps: ambos backends comparten JWT_SECRET, por lo que un token
+        # válido emitido por la app hermana (CCP/SAA-C03) también es válido aquí.
+        # Se busca por email (identificador estable entre ambas apps) en vez de por
+        # id local, ya que los ids autoincrementales no se corresponden entre apps.
+        user = db.query(User).filter(User.email == email).first()
+        if not user:
+            # Auto-aprovisionamiento SSO: no existe usuario local con este email, pero
+            # el token es válido (firmado con el mismo secreto compartido), lo cual ya
+            # demuestra una sesión legítima en la app hermana. Se crea el usuario local
+            # activo, sin pasar por el flujo de solicitud/aprobación de acceso, con una
+            # contraseña aleatoria inutilizable (solo se accede vía SSO, nunca con esa
+            # contraseña). Esto es seguro únicamente porque es una herramienta personal
+            # de un solo usuario — nunca debe hacerse así en una app multiusuario real.
+            user = User(
+                name=email.split("@")[0],
+                email=email,
+                hashed_password=hash_password(os.urandom(32).hex()),
+                is_active=True,
+            )
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+    else:
+        user_id = payload.get("sub")
+        user = db.query(User).filter(User.id == int(user_id)).first()
 
     if not user or not user.is_active:
         raise HTTPException(
@@ -765,3 +792,70 @@ def download_study_guide(_user=Depends(get_current_user)):
             "Content-Type": "application/pdf"
         }
     )
+
+
+# ─── Labs Floci — ejecución en vivo de demos AWS sobre el emulador local ────
+# Requiere Docker + Floci corriendo en localhost:4566. Si no está disponible,
+# cada endpoint responde 503 con un mensaje claro (nunca 500 ni crash).
+
+@app.get("/labs/floci/health")
+def labs_floci_health(_user: User = Depends(get_current_user)):
+    """Comprueba si Floci está corriendo. No requiere que esté activo."""
+    return floci_labs.check_floci_health()
+
+
+def _run_lab(fn):
+    try:
+        return fn()
+    except floci_labs.FlociUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Error ejecutando el lab: {exc}")
+
+
+@app.post("/labs/floci/s3")
+def labs_floci_s3(_user: User = Depends(get_current_user)):
+    """Demo en vivo: bucket S3, objeto, URL prefirmada y lifecycle rule."""
+    return _run_lab(floci_labs.run_s3_demo)
+
+
+@app.post("/labs/floci/sqs-fifo")
+def labs_floci_sqs_fifo(_user: User = Depends(get_current_user)):
+    """Demo en vivo: cola SQS FIFO con MessageGroupId y orden garantizado."""
+    return _run_lab(floci_labs.run_sqs_fifo_demo)
+
+
+@app.post("/labs/floci/kinesis")
+def labs_floci_kinesis(_user: User = Depends(get_current_user)):
+    """Demo en vivo: stream de Kinesis con partition keys por shard."""
+    return _run_lab(floci_labs.run_kinesis_demo)
+
+
+@app.post("/labs/floci/dynamodb")
+def labs_floci_dynamodb(_user: User = Depends(get_current_user)):
+    """Demo en vivo: tabla DynamoDB con clave compuesta y query por partición."""
+    return _run_lab(floci_labs.run_dynamodb_demo)
+
+
+@app.post("/labs/floci/lambda")
+def labs_floci_lambda(_user: User = Depends(get_current_user)):
+    """Demo en vivo: función Lambda inline, invocación síncrona y respuesta real."""
+    return _run_lab(floci_labs.run_lambda_demo)
+
+
+@app.post("/labs/floci/sns")
+def labs_floci_sns(_user: User = Depends(get_current_user)):
+    """Demo en vivo: fan-out de SNS a una cola SQS suscrita."""
+    return _run_lab(floci_labs.run_sns_demo)
+
+
+@app.post("/labs/floci/iam-sts")
+def labs_floci_iam_sts(_user: User = Depends(get_current_user)):
+    """Demo en vivo: rol IAM, política adjunta y credenciales temporales via STS."""
+    return _run_lab(floci_labs.run_iam_sts_demo)
+
+
+@app.post("/labs/floci/cloudformation")
+def labs_floci_cloudformation(_user: User = Depends(get_current_user)):
+    """Demo en vivo: stack de CloudFormation con un bucket S3, deploy y cleanup."""
+    return _run_lab(floci_labs.run_cloudformation_demo)
