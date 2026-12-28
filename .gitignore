@@ -1,5 +1,7 @@
 # ========================
 # CREDENCIALES Y SECRETOS
+# Nunca ignorar .env.example / *.env.example: deben quedar versionados
+# como plantilla pública sin valores reales. Solo se ignoran los .env reales.
 # ========================
 .env
 .env.local
@@ -7,8 +9,8 @@
 .env.development
 .env.production
 *.env
-.env.example
-*.env.example
+!.env.example
+!*.env.example
 
 # Documentos internos sensibles
 docs/internal/
