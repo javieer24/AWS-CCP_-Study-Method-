@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AWS Study Portal</title>
+<title>&#161;Elige tu certificacion! &mdash; AWS Study Portal</title>
 <style>
   :root{
     --bg:#0D1117;
@@ -198,12 +198,12 @@
 <body>
 
 <header>
-  <h1>AWS Certification Study Portal</h1>
-  <p>Punto de entrada unico a todos los metodos de estudio</p>
+  <h1>&#161;A que certificacion quieres entrar?</h1>
+  <p>Elige tu camino. Este portal es el punto de entrada unico a todos los metodos de estudio AWS.</p>
 </header>
 
 <main>
-  <h2 class="section-title">Certificaciones</h2>
+  <h2 class="section-title">Elige tu certificacion</h2>
   <div id="cards" class="grid">
     <div class="error-box">Cargando certificaciones...</div>
   </div>
@@ -220,7 +220,9 @@
 (function () {
   const cardsEl = document.getElementById('cards');
   const roadmapEl = document.getElementById('roadmap');
-  const CONFIG_PATH = '../certs.config.json';
+  // './' cuando el portal se sirve por HTTP en localhost:3000 (start-all.ps1 copia
+  // certs.config.json aqui mismo); '../' cuando se abre el archivo directo (file://).
+  const CONFIG_PATH = location.protocol === 'file:' ? '../certs.config.json' : './certs.config.json';
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, function (c) {
@@ -298,7 +300,7 @@
       a.href = 'http://localhost:' + frontendPort;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
-      a.textContent = 'Abrir app (puerto ' + frontendPort + ')';
+      a.textContent = 'Entrar a ' + (cert.name && cert.id ? cert.id.toUpperCase() : cert.id);
       links.appendChild(a);
     }
 

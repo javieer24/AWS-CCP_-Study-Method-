@@ -1,0 +1,59 @@
+# CI validation — OPTIONAL, runs on GitHub only (no effect on local dev).
+# Checks Python syntax, frontend builds, and JSON validity. Does not deploy
+# or touch start-all.ps1 / Render / the live apps in any way.
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile CCP backend
+        run: python -m py_compile certifications/CCP/backend/*.py
+      - name: Compile SAA-C03 backend
+        run: python -m py_compile certifications/SAA-C03/backend/*.py
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app:
+          - certifications/CCP/frontend
+          - certifications/SAA-C03/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        working-directory: ${{ matrix.app }}
+        run: npm install
+      - name: Build
+        working-directory: ${{ matrix.app }}
+        run: npm run build
+
+  json-validity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate certs.config.json
+        run: python -c "import json; json.load(open('certs.config.json'))"
+      - name: Validate questions_incoming JSON files
+        run: |
+          shopt -s nullglob
+          files=(certifications/*/backend/questions_incoming/*.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No questions_incoming/*.json files found, skipping."
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            echo "Checking $f"
+            python -c "import json,sys; json.load(open(sys.argv[1]))" "$f"
+          done

@@ -57,7 +57,7 @@ if (Test-Path $pidFile) {
 if (Test-Path $configPath) {
     $config = Get-Content $configPath -Raw | ConvertFrom-Json
     $activeCerts = $config.certifications | Where-Object { $_.status -eq 'active' }
-    $ports = @()
+    $ports = @(3000)  # portal (home) port
     foreach ($cert in $activeCerts) {
         if ($cert.backendPort)  { $ports += $cert.backendPort }
         if ($cert.frontendPort) { $ports += $cert.frontendPort }

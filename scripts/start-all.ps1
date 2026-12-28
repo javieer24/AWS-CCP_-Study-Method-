@@ -119,8 +119,27 @@ foreach ($cert in $activeCerts) {
     $runningEntries += [PSCustomObject]@{ id = $cert.id; type = 'frontend'; pid = $proc.Id; port = $cert.frontendPort; title = $title }
 }
 
+# --- Portal (punto de entrada único, siempre en el mismo puerto) ---
+# Solo sirve la carpeta portal/ (nunca la raiz del repo: esta contiene .env con
+# secretos reales, y http.server no tiene autenticacion). Para que portal/index.html
+# pueda leer certs.config.json, se copia una copia local dentro de portal/ antes de
+# levantar el servidor. --bind 127.0.0.1 evita exponerlo en la red local.
+$portalDir = Join-Path $repoRoot 'portal'
+$portalPort = 3000
+if ((Test-Path $portalDir) -and -not (Test-PortInUse -Port $portalPort)) {
+    Copy-Item -Path $configPath -Destination (Join-Path $portalDir 'certs.config.json') -Force
+    $title = "portal"
+    $cmd = "`$Host.UI.RawUI.WindowTitle = '$title'; Set-Location '$portalDir'; python -m http.server $portalPort --bind 127.0.0.1"
+    $proc = Start-Process powershell -ArgumentList @('-NoExit', '-Command', $cmd) -WindowStyle Normal -PassThru
+    Write-Host "Portal (home) starting on http://localhost:$portalPort (PID $($proc.Id))" -ForegroundColor Magenta
+    $runningEntries += [PSCustomObject]@{ id = 'portal'; type = 'portal'; pid = $proc.Id; port = $portalPort; title = $title }
+} elseif (Test-PortInUse -Port $portalPort) {
+    Write-Warning "Port $portalPort already in use. Skipping portal (already running?)."
+}
+
 $runningEntries | ConvertTo-Json | Set-Content -Path $pidFile -Encoding UTF8
 
 Write-Host ""
 Write-Host "Done. $($runningEntries.Count) process(es) launched in separate windows." -ForegroundColor Cyan
+Write-Host "Abre SIEMPRE http://localhost:$portalPort primero -- es el punto de entrada unico." -ForegroundColor Yellow
 Write-Host "Run scripts\stop-all.ps1 (same -ExecutionPolicy Bypass trick) to stop everything." -ForegroundColor Cyan

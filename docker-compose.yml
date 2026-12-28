@@ -1,0 +1,73 @@
+# docker-compose.yml — OPTIONAL, opt-in alternative startup path.
+#
+# scripts/start-all.ps1 remains the PRIMARY, SUPPORTED way to run this repo today
+# (it is what the SSO flow between CCP/SAA-C03, the portal, and the question banks
+# have been tested against). This compose file is an additive, cross-platform
+# alternative for later — e.g. running on Linux/Mac, or wanting everything in
+# containers instead of separate PowerShell windows. Nothing here replaces or
+# changes start-all.ps1 / stop-all.ps1 / certs.config.json.
+#
+# Floci (the local AWS emulator used for hands-on labs) is NOT part of this file.
+# It is a system dependency, started on its own as documented in the root README:
+#
+#   docker run -d --name floci -p 4566:4566 \
+#     -v /var/run/docker.sock:/var/run/docker.sock -u root \
+#     floci/floci:latest
+#
+# Each app reads its own secrets from its existing backend/.env (never committed;
+# see backend/.env.example in each folder). This file does not inline any secret
+# values — env_file only points at the file that already exists on disk.
+#
+# Usage: docker compose up   (or `make compose-up`)
+#        docker compose config   validates this file without starting anything.
+
+services:
+  ccp-backend:
+    build:
+      context: ./certifications/CCP/backend
+    env_file:
+      - ./certifications/CCP/backend/.env
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ccp-frontend:
+    build:
+      context: ./certifications/CCP/frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - ccp-backend
+
+  saa-backend:
+    build:
+      context: ./certifications/SAA-C03/backend
+    env_file:
+      - ./certifications/SAA-C03/backend/.env
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  saa-frontend:
+    build:
+      context: ./certifications/SAA-C03/frontend
+    ports:
+      - "5174:5174"
+    depends_on:
+      - saa-backend
+
+  portal:
+    build:
+      context: ./portal
+    ports:
+      - "3000:3000"
