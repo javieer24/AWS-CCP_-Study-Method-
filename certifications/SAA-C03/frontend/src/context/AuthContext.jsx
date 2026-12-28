@@ -20,8 +20,29 @@ export function AuthProvider({ children }) {
 
   // Al montar el componente, verificar si hay sesión guardada
   useEffect(() => {
+    consumeSsoToken()
     checkBackendHealth()
   }, [])
+
+  // SSO entre apps hermanas: si llegamos con ?sso=<jwt> (link desde la otra app),
+  // guardamos ese token como propio y limpiamos la URL para no dejarlo visible
+  // en la barra de direcciones ni en el historial.
+  const consumeSsoToken = () => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const ssoToken = params.get('sso')
+      if (ssoToken) {
+        localStorage.setItem('token', ssoToken)
+        localStorage.removeItem('adminToken')
+        params.delete('sso')
+        const query = params.toString()
+        const newUrl = window.location.pathname + (query ? `?${query}` : '') + window.location.hash
+        window.history.replaceState({}, '', newUrl)
+      }
+    } catch {
+      // Si algo falla (ej. entorno sin window.history), seguimos sin SSO
+    }
+  }
 
   // Verificar que el backend esté disponible (importante para Render cold start)
   const checkBackendHealth = async () => {

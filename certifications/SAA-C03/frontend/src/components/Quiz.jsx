@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { axios } from '../context/AuthContext'
+import { Icon } from './icons'
 
 // Mapa estatico para que Tailwind detecte las clases en build (evita clases dinamicas)
 const PROGRESS_BAR_COLORS = {
@@ -149,11 +150,13 @@ export default function Quiz({ endpoint, title: fallbackTitle, accentColor = 'or
     return (
       <div className="p-6 max-w-2xl mx-auto">
         <div className="bg-gray-800 rounded-2xl p-8 border border-gray-700 text-center">
-          <div className="text-6xl mb-4">{passed ? '🎉' : '📚'}</div>
+          {passed
+            ? <Icon.Confetti size={56} weight="regular" className="text-green-400 mx-auto mb-4" aria-hidden="true" />
+            : <Icon.Book size={56} weight="regular" className="text-orange-400 mx-auto mb-4" aria-hidden="true" />}
           <h2 className="text-2xl font-bold text-white mb-2">
             {passed ? '¡Excelente trabajo!' : 'Sigue practicando'}
           </h2>
-          <div className={`text-5xl font-bold my-6 ${passed ? 'text-green-400' : 'text-orange-400'}`}>
+          <div className={`text-5xl font-bold my-6 font-data ${passed ? 'text-green-400' : 'text-orange-400'}`}>
             {score}/{totalQuestions}
           </div>
           <p className="text-gray-300 text-lg mb-2">{percentage}% de respuestas correctas</p>
@@ -165,13 +168,13 @@ export default function Quiz({ endpoint, title: fallbackTitle, accentColor = 'or
           <div className="flex gap-3 justify-center flex-wrap">
             <button
               onClick={() => setShowReview(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-800"
             >
               Ver revisión completa
             </button>
             <button
               onClick={restartQuiz}
-              className="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-6 rounded-lg"
+              className="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-6 rounded-lg cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-800"
             >
               Repetir cuestionario
             </button>
@@ -190,7 +193,7 @@ export default function Quiz({ endpoint, title: fallbackTitle, accentColor = 'or
           <h2 className="text-xl font-bold text-white">Revisión completa</h2>
           <button
             onClick={restartQuiz}
-            className="text-sm bg-orange-500 hover:bg-orange-600 text-white py-1.5 px-4 rounded-lg"
+            className="text-sm bg-orange-500 hover:bg-orange-600 text-white py-1.5 px-4 rounded-lg cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
           >
             Repetir
           </button>
@@ -233,8 +236,9 @@ export default function Quiz({ endpoint, title: fallbackTitle, accentColor = 'or
                     )
                   })}
                 </div>
-                <p className="text-gray-400 text-xs bg-gray-800 rounded-lg p-3">
-                  💡 {q.explanation}
+                <p className="text-gray-400 text-xs bg-gray-800 rounded-lg p-3 flex items-start gap-1.5">
+                  <Icon.Tip size={14} weight="regular" className="text-orange-400 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{q.explanation}</span>
                 </p>
                 {q.why && (
                   <p className="text-gray-500 text-xs bg-gray-800/60 rounded-lg p-3 mt-2 whitespace-pre-line">
@@ -279,7 +283,8 @@ export default function Quiz({ endpoint, title: fallbackTitle, accentColor = 'or
       <div className="bg-gray-800 rounded-2xl p-6 border border-gray-700 mb-4">
         {current.multiple && (
           <div className="inline-flex items-center gap-1.5 bg-blue-900/50 border border-blue-700 text-blue-300 text-xs px-3 py-1 rounded-full mb-3">
-            ☑️ Selecciona {current.correct.length} respuestas
+            <Icon.CheckSquare size={14} weight="regular" aria-hidden="true" />
+            Selecciona {current.correct.length} respuestas
           </div>
         )}
 
@@ -292,7 +297,7 @@ export default function Quiz({ endpoint, title: fallbackTitle, accentColor = 'or
               key={opt.id}
               onClick={() => toggleOption(qId, opt.id, current.multiple)}
               disabled={isCurrentSubmitted}
-              className={`w-full text-left flex items-start gap-3 p-3 rounded-xl border transition-all ${getOptionStyle(qId, opt.id, current)}`}
+              className={`w-full text-left flex items-start gap-3 p-3 rounded-xl border transition-all duration-200 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${getOptionStyle(qId, opt.id, current)}`}
             >
               <span className="font-bold text-sm min-w-[20px]">{opt.id}.</span>
               <span className="text-sm">{opt.text}</span>
@@ -307,8 +312,11 @@ export default function Quiz({ endpoint, title: fallbackTitle, accentColor = 'or
               ? 'bg-green-900/30 border-green-700 text-green-300'
               : 'bg-red-900/30 border-red-700 text-red-300'
           }`}>
-            <p className="font-semibold mb-1">
-              {isCorrect(qId) ? '✅ ¡Correcto!' : '❌ Incorrecto'}
+            <p className="font-semibold mb-1 flex items-center gap-1.5">
+              {isCorrect(qId)
+                ? <Icon.Success size={16} weight="regular" aria-hidden="true" />
+                : <Icon.Error size={16} weight="regular" aria-hidden="true" />}
+              {isCorrect(qId) ? '¡Correcto!' : 'Incorrecto'}
             </p>
             <p className="text-gray-300 text-xs">{current.explanation}</p>
           </div>
@@ -320,7 +328,7 @@ export default function Quiz({ endpoint, title: fallbackTitle, accentColor = 'or
         <button
           onClick={() => setCurrentIndex(i => Math.max(0, i - 1))}
           disabled={currentIndex === 0}
-          className="px-4 py-2 text-sm text-gray-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
+          className="px-4 py-2 text-sm text-gray-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 rounded"
         >
           ← Anterior
         </button>
@@ -330,23 +338,24 @@ export default function Quiz({ endpoint, title: fallbackTitle, accentColor = 'or
             <button
               onClick={confirmAnswer}
               disabled={!canConfirm}
-              className="bg-orange-500 hover:bg-orange-600 disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-semibold py-2 px-5 rounded-lg text-sm"
+              className="bg-orange-500 hover:bg-orange-600 disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-semibold py-2 px-5 rounded-lg text-sm cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
             >
               Confirmar
             </button>
           ) : currentIndex < totalQuestions - 1 ? (
             <button
               onClick={() => setCurrentIndex(i => i + 1)}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-5 rounded-lg text-sm"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-5 rounded-lg text-sm cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
             >
               Siguiente →
             </button>
           ) : (
             <button
               onClick={finishQuiz}
-              className="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-5 rounded-lg text-sm"
+              className="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-5 rounded-lg text-sm cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 inline-flex items-center gap-1.5"
             >
-              Ver resultado 🎯
+              Ver resultado
+              <Icon.Simulacro size={16} weight="regular" aria-hidden="true" />
             </button>
           )}
         </div>

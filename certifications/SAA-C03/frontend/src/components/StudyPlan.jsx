@@ -1,6 +1,7 @@
 // StudyPlan.jsx — Plan de estudio Zero to Hero para el examen SAA-C03
 
 import React, { useState } from 'react'
+import { Icon } from './icons'
 
 const phases = [
   {
@@ -10,7 +11,7 @@ const phases = [
     domain: 'Security',
     pct: '30%',
     color: 'red',
-    icon: '🔐',
+    icon: Icon.Security,
     topics: [
       'IAM: usuarios, grupos, roles, políticas, instance profiles',
       'Modelo de responsabilidad compartida aplicado a EC2, S3, RDS',
@@ -28,7 +29,7 @@ const phases = [
     domain: 'Resilience',
     pct: '26%',
     color: 'blue',
-    icon: '🛡️',
+    icon: Icon.Resilience,
     topics: [
       'Multi-AZ vs Multi-Region: RDS Multi-AZ, Read Replicas, Aurora Global Database',
       'Auto Scaling + Elastic Load Balancing para alta disponibilidad',
@@ -46,7 +47,7 @@ const phases = [
     domain: 'Performance',
     pct: '24%',
     color: 'green',
-    icon: '⚡',
+    icon: Icon.Performance,
     topics: [
       'Tipos de instancia EC2 y cuándo usar cada familia',
       'EBS: gp3 vs io2 vs st1 vs sc1, IOPS y throughput',
@@ -64,7 +65,7 @@ const phases = [
     domain: 'Cost Optimization + Simulacros',
     pct: '20% + repaso',
     color: 'purple',
-    icon: '💰',
+    icon: Icon.Cost,
     topics: [
       'Opciones de precio EC2: On-Demand, Reserved, Savings Plans, Spot, Dedicated Host',
       'S3 Lifecycle policies y clases de almacenamiento por costo',
@@ -125,7 +126,7 @@ export default function StudyPlan() {
             { label: 'Precio', value: '$150 USD' },
           ].map(({ label, value }) => (
             <div key={label}>
-              <p className="text-orange-300 font-bold text-lg">{value}</p>
+              <p className="text-orange-300 font-bold text-lg font-data">{value}</p>
               <p className="text-gray-400 text-xs">{label}</p>
             </div>
           ))}
@@ -142,11 +143,11 @@ export default function StudyPlan() {
             <div key={p.phase} className={`rounded-xl border ${c.border} overflow-hidden`}>
               {/* Header */}
               <button
-                className={`w-full flex items-center justify-between p-4 text-left ${c.header} hover:opacity-90 transition-opacity`}
+                className={`w-full flex items-center justify-between p-4 text-left cursor-pointer ${c.header} hover:opacity-90 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950`}
                 onClick={() => toggle(p.phase)}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{p.icon}</span>
+                  <p.icon size={24} weight="regular" className={c.title} aria-hidden="true" />
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className={`font-bold ${c.title}`}>{p.label} — {p.domain}</span>

@@ -8,8 +8,10 @@ import DomainQuiz from './DomainQuiz'
 import Simulator from './Simulator'
 import MemoCards from './MemoCards'
 import StudyPlan from './StudyPlan'
+import LabsFloci from './LabsFloci'
 import { useAuth } from '../context/AuthContext'
 import { axios } from '../context/AuthContext'
+import { Icon } from './icons'
 
 // Pantalla de bienvenida del dashboard
 function Home() {
@@ -40,7 +42,7 @@ function Home() {
   const cards = [
     {
       to: '/dashboard/simulacro',
-      icon: '🎯',
+      icon: Icon.Simulacro,
       title: 'Simulacro de Examen',
       description: '65 preguntas ponderadas por dominio, igual que el examen real (130 min)',
       color: 'from-purple-900 to-purple-800',
@@ -48,7 +50,7 @@ function Home() {
     },
     {
       to: '/dashboard/dominio/SEC',
-      icon: '🔐',
+      icon: Icon.Security,
       title: 'Security — 30%',
       description: 'IAM, cifrado, KMS, Security Groups, GuardDuty y mas',
       color: 'from-red-900 to-red-800',
@@ -56,7 +58,7 @@ function Home() {
     },
     {
       to: '/dashboard/dominio/RES',
-      icon: '🛡️',
+      icon: Icon.Resilience,
       title: 'Resilience — 26%',
       description: 'Multi-AZ, DR, backups, RPO/RTO, mensajeria desacoplada',
       color: 'from-blue-900 to-blue-800',
@@ -64,7 +66,7 @@ function Home() {
     },
     {
       to: '/dashboard/dominio/PERF',
-      icon: '⚡',
+      icon: Icon.Performance,
       title: 'Performance — 24%',
       description: 'EC2, EBS, S3, CloudFront, caching y escalabilidad',
       color: 'from-green-900 to-green-800',
@@ -72,7 +74,7 @@ function Home() {
     },
     {
       to: '/dashboard/dominio/COST',
-      icon: '💰',
+      icon: Icon.Cost,
       title: 'Cost Optimization — 20%',
       description: 'Modelos de precio, lifecycle policies, Cost Explorer',
       color: 'from-orange-900 to-orange-800',
@@ -80,7 +82,7 @@ function Home() {
     },
     {
       to: '/dashboard/flashcards',
-      icon: '🧠',
+      icon: Icon.Flashcards,
       title: 'Flashcards',
       description: '198 tarjetas de repaso rapido para antes del examen',
       color: 'from-pink-900 to-pink-800',
@@ -88,11 +90,19 @@ function Home() {
     },
     {
       to: '/dashboard/plan',
-      icon: '📅',
+      icon: Icon.Plan,
       title: 'Plan Zero to Hero',
       description: '12 semanas / 4 fases para preparar el examen desde cero',
       color: 'from-teal-900 to-teal-800',
       border: 'border-teal-700'
+    },
+    {
+      to: '/dashboard/labs',
+      icon: Icon.Labs,
+      title: 'Labs Floci (en vivo)',
+      description: 'Ejecuta demos reales de S3, SQS FIFO y Kinesis contra Floci',
+      color: 'from-cyan-900 to-cyan-800',
+      border: 'border-cyan-700'
     },
   ]
 
@@ -100,8 +110,9 @@ function Home() {
     <div className="p-6 max-w-4xl mx-auto">
       {/* Saludo */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">
-          ¡Bienvenido, {user?.name?.split(' ')[0]}! 👋
+        <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+          ¡Bienvenido, {user?.name?.split(' ')[0]}!
+          <Icon.Wave size={24} weight="regular" className="text-orange-400" aria-hidden="true" />
         </h1>
         <p className="text-gray-400 mt-1">
           Prepárate para obtener tu certificación AWS Solutions Architect Associate
@@ -110,10 +121,10 @@ function Home() {
 
       {/* Badge del examen */}
       <div className="bg-gradient-to-r from-orange-900/50 to-yellow-900/50 border border-orange-700 rounded-xl p-4 mb-6 flex items-start gap-4">
-        <div className="text-4xl">🏆</div>
+        <Icon.Trophy size={36} weight="duotone" className="text-orange-300 shrink-0" aria-hidden="true" />
         <div className="flex-1">
           <h2 className="text-orange-300 font-bold">AWS Certified Solutions Architect — Associate (SAA-C03)</h2>
-          <p className="text-gray-400 text-sm mt-1">
+          <p className="text-gray-400 text-sm mt-1 font-data">
             Examen de 65 preguntas · 130 minutos · Puntaje minimo: 720/1000 · Precio: $150 USD
           </p>
           <p className="text-gray-500 text-xs mt-1">
@@ -127,7 +138,7 @@ function Home() {
         <button
           onClick={handleDownloadPdf}
           disabled={downloadingPdf}
-          className="w-full sm:w-auto flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-500 disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-semibold px-5 py-2.5 rounded-xl transition-colors"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-500 disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer disabled:cursor-not-allowed transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
         >
           {downloadingPdf ? (
             <>
@@ -136,7 +147,7 @@ function Home() {
             </>
           ) : (
             <>
-              <span>📄</span>
+              <Icon.Pdf size={18} weight="regular" aria-hidden="true" />
               <span>Descargar Guia PDF</span>
             </>
           )}
@@ -153,9 +164,9 @@ function Home() {
           <Link
             key={card.to}
             to={card.to}
-            className={`bg-gradient-to-br ${card.color} border ${card.border} rounded-xl p-5 hover:scale-[1.02] transition-transform`}
+            className={`bg-gradient-to-br ${card.color} border ${card.border} rounded-xl p-5 cursor-pointer hover:scale-[1.02] transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950`}
           >
-            <div className="text-3xl mb-3">{card.icon}</div>
+            <card.icon size={28} weight="regular" className="text-white/90 mb-3" aria-hidden="true" />
             <h3 className="text-white font-bold mb-1">{card.title}</h3>
             <p className="text-gray-300 text-sm">{card.description}</p>
           </Link>
@@ -164,7 +175,10 @@ function Home() {
 
       {/* Consejos del examen */}
       <div className="mt-6 bg-gray-800 rounded-xl p-5 border border-gray-700">
-        <h3 className="text-gray-200 font-semibold mb-3">💡 Temas mas evaluados en el examen</h3>
+        <h3 className="text-gray-200 font-semibold mb-3 flex items-center gap-2">
+          <Icon.Tip size={18} weight="regular" className="text-orange-400" aria-hidden="true" />
+          Temas mas evaluados en el examen
+        </h3>
         <ul className="text-gray-400 text-sm space-y-1">
           <li>• IAM: roles de instancia, principio de minimo privilegio, politicas con alcance preciso</li>
           <li>• Alta disponibilidad: Multi-AZ, Auto Scaling, Load Balancing</li>
@@ -203,9 +217,10 @@ export default function Dashboard() {
         <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-gray-900 border-b border-gray-800">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="text-gray-300 hover:text-white p-1"
+            className="text-gray-300 hover:text-white p-1 cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 rounded"
+            aria-label="Abrir menú"
           >
-            ☰
+            <Icon.Menu size={22} weight="regular" aria-hidden="true" />
           </button>
           <span className="text-white font-semibold">AWS SAA-C03 Study</span>
           <div className="w-8" /> {/* Espaciador */}
@@ -221,6 +236,7 @@ export default function Dashboard() {
             <Route path="flashcards/:domain" element={<DomainFlashcardsRoute />} />
             <Route path="banco" element={<Quiz endpoint="/content/questions" title="Banco de Preguntas" />} />
             <Route path="plan" element={<StudyPlan />} />
+            <Route path="labs" element={<LabsFloci />} />
           </Routes>
         </main>
       </div>

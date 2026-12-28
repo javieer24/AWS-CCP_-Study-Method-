@@ -3,16 +3,18 @@
 import React from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { Icon } from './icons'
 
 const navItems = [
-  { path: '/dashboard', label: 'Inicio', icon: '🏠', end: true },
-  { path: '/dashboard/simulacro', label: 'Simulacro (65 preg.)', icon: '🎯' },
-  { path: '/dashboard/dominio/SEC', label: 'Security (30%)', icon: '🔐' },
-  { path: '/dashboard/dominio/RES', label: 'Resilience (26%)', icon: '🛡️' },
-  { path: '/dashboard/dominio/PERF', label: 'Performance (24%)', icon: '⚡' },
-  { path: '/dashboard/dominio/COST', label: 'Cost Optimization (20%)', icon: '💰' },
-  { path: '/dashboard/flashcards', label: 'Flashcards', icon: '🧠' },
-  { path: '/dashboard/plan', label: 'Plan Zero to Hero', icon: '📅' },
+  { path: '/dashboard', label: 'Inicio', icon: Icon.Home, end: true },
+  { path: '/dashboard/simulacro', label: 'Simulacro (65 preg.)', icon: Icon.Simulacro },
+  { path: '/dashboard/dominio/SEC', label: 'Security (30%)', icon: Icon.Security },
+  { path: '/dashboard/dominio/RES', label: 'Resilience (26%)', icon: Icon.Resilience },
+  { path: '/dashboard/dominio/PERF', label: 'Performance (24%)', icon: Icon.Performance },
+  { path: '/dashboard/dominio/COST', label: 'Cost Optimization (20%)', icon: Icon.Cost },
+  { path: '/dashboard/flashcards', label: 'Flashcards', icon: Icon.Flashcards },
+  { path: '/dashboard/plan', label: 'Plan Zero to Hero', icon: Icon.Plan },
+  { path: '/dashboard/labs', label: 'Labs Floci (en vivo)', icon: Icon.Labs },
 ]
 
 export default function Sidebar({ isOpen, onClose }) {
@@ -24,8 +26,16 @@ export default function Sidebar({ isOpen, onClose }) {
     navigate('/login')
   }
 
+  // SSO: pasa el token actual como ?sso= a la app hermana (CCP) para entrar
+  // ya logueado, sin pedir credenciales de nuevo. Puerto fijo según certs.config.json.
+  const handleSwitchCert = () => {
+    const token = localStorage.getItem('token')
+    const targetUrl = 'http://localhost:5173'
+    window.location.href = token ? `${targetUrl}/?sso=${encodeURIComponent(token)}` : targetUrl
+  }
+
   const linkClasses = ({ isActive }) =>
-    `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+    `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
       isActive
         ? 'bg-orange-500 text-white'
         : 'text-gray-300 hover:bg-gray-700 hover:text-white'
@@ -77,11 +87,22 @@ export default function Sidebar({ isOpen, onClose }) {
               className={linkClasses}
               onClick={onClose}
             >
-              <span className="text-lg">{item.icon}</span>
+              <item.icon size={20} weight="regular" className="shrink-0" aria-hidden="true" />
               <span>{item.label}</span>
             </NavLink>
           ))}
         </nav>
+
+        {/* Cambiar de certificación (SSO) */}
+        <div className="px-4 pb-2">
+          <button
+            onClick={handleSwitchCert}
+            className="w-full flex items-center gap-2 px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-800 border border-gray-700 rounded-lg text-sm cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
+          >
+            <Icon.SwitchCert size={18} weight="regular" aria-hidden="true" />
+            <span>Cambiar certificación (CCP)</span>
+          </button>
+        </div>
 
         {/* Información del usuario y logout */}
         <div className="p-4 border-t border-gray-800">
@@ -96,9 +117,9 @@ export default function Sidebar({ isOpen, onClose }) {
           </div>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3 py-2 text-gray-400 hover:text-red-400 hover:bg-gray-800 rounded-lg text-sm transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-2 text-gray-400 hover:text-red-400 hover:bg-gray-800 rounded-lg text-sm cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
           >
-            <span>🚪</span>
+            <Icon.Logout size={18} weight="regular" aria-hidden="true" />
             <span>Cerrar sesión</span>
           </button>
         </div>
