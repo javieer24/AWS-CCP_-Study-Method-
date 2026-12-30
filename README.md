@@ -38,9 +38,9 @@ flowchart LR
 | # | Certificación | Código | Estado | Carpeta |
 |---|----------------|--------|--------|---------|
 | 1 | AWS Certified Cloud Practitioner | CLF-C02 | ✅ Completado | [`certifications/CCP/`](certifications/CCP/) |
-| 2 | AWS Certified Solutions Architect – Associate | SAA-C03 | 🟡 En curso | [`certifications/SAA-C03/`](certifications/SAA-C03/) |
+| 2 | AWS Certified Solutions Architect – Associate | SAA-C03 | ✅ Aprobada (29 dic 2026) | [`certifications/SAA-C03/`](certifications/SAA-C03/) |
 | 3 | AWS Certified Developer – Associate | DVA-C02 | ⏳ Pendiente | [`certifications/Developer/`](certifications/Developer/) |
-| 4 | AWS Certified CloudOps Engineer – Associate | SOA-C03 | ⏳ Pendiente | [`certifications/CloudOps-Associate/`](certifications/CloudOps-Associate/) |
+| 4 | AWS Certified CloudOps Engineer – Associate | SOA-C03 | 🟡 En curso (meta 20 mar 2027) | [`certifications/CloudOps-Associate/`](certifications/CloudOps-Associate/) |
 | 5 | AWS Certified DevOps Engineer – Professional | DOP-C02 | ⏳ Pendiente | [`certifications/DevOps-Professional/`](certifications/DevOps-Professional/) |
 | 6 | AWS Certified Security – Specialty | SCS-C02 | ⏳ Pendiente | [`certifications/Security-Specialty/`](certifications/Security-Specialty/) |
 | 7 | AWS Certified Solutions Architect – Professional | SAP-C03 | 🔭 Meta a futuro | [`certifications/SAP-C03-Professional/`](certifications/SAP-C03-Professional/) |
@@ -117,6 +117,17 @@ automáticamente):
 - **Portal como punto de entrada único**: `http://localhost:3000` (selector de
   certificación), servido por `scripts/start-all.ps1` junto con todo lo demás.
 - Detalle completo en [`certifications/SAA-C03/CONTEXTO_PROYECTO.md`](certifications/SAA-C03/CONTEXTO_PROYECTO.md).
+
+## Licencia y aviso
+
+- **Código** (apps, scripts, portal, labs): [PolyForm Noncommercial 1.0.0](LICENSE). Uso
+  educativo y sin fines de lucro. No es open source según la OSI.
+- **Contenido de estudio propio** (preguntas, cheatsheets, guías, flashcards):
+  [CC BY-NC-SA 4.0](LICENSE-CONTENT.md).
+- **Contenido de terceros** (`community-content/`): MIT, con su aviso original.
+- Este proyecto es independiente y **no está afiliado ni respaldado por Amazon Web Services**.
+  Las marcas mencionadas pertenecen a sus dueños.
+- Material de cursos de pago no forma parte del repositorio.
 
 ## Fuentes externas incorporadas
 

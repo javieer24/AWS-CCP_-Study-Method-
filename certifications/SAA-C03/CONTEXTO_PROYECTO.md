@@ -70,7 +70,9 @@ Glossary, Resources & Links.
 
 ---
 
-## Estado actual (2026-12-28)
+## Estado actual (2026-12-30)
+
+**Certificación obtenida:** aprobada el 29 de diciembre de 2026 (vigencia hasta el 29 de diciembre de 2029). Siguiente etapa: CloudOps Engineer Associate, ver [`../CloudOps-Associate/CONTEXTO_PROYECTO.md`](../CloudOps-Associate/CONTEXTO_PROYECTO.md).
 
 **App funcional completa, con backend+frontend+SSO+labs en vivo**, no solo contenido
 estático. Resumen de lo construido:
