@@ -1,0 +1,21 @@
+Licencia del código de este repositorio
+
+El código propio de este repositorio (apps backend y frontend, scripts, portal, herramientas
+de ingesta y labs de Floci) se distribuye bajo la PolyForm Noncommercial License 1.0.0.
+
+Texto oficial: https://polyformproject.org/licenses/noncommercial/1.0.0/
+
+En resumen: puedes usar, copiar, modificar y compartir este código con fines personales,
+educativos, de investigación y sin fines de lucro. No puedes usarlo con fines comerciales.
+
+Excepciones por origen del contenido:
+
+- certifications/SAA-C03/community-content/ es contenido de terceros bajo licencia MIT
+  (ver su propio archivo LICENSE). Conserva su aviso de copyright original.
+- El contenido de texto (preguntas, cheatsheets, labs, flashcards) propio se rige por
+  CC BY-NC-SA 4.0, ver LICENSE-CONTENT.md.
+- Este repositorio no incluye material de cursos de pago ni de terceros sin permiso.
+
+Este proyecto es independiente y no está afiliado, respaldado ni patrocinado por Amazon Web
+Services, Inc. "AWS", "Amazon", "CloudWatch", "Floci" y otros nombres son marcas de sus
+respectivos dueños y se mencionan solo con fines descriptivos.
